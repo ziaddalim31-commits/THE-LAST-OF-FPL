@@ -12,6 +12,7 @@ const FPL_BASE = "https://fantasy.premierleague.com/api";
 const LIVE_TTL_MS = 45 * 1000;
 const PICKS_TTL_MS = 15 * 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
+const ELEMENT_TYPES_TTL_MS = 10 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 6000;
 const TOTAL_BUDGET_MS = 8000;
 const PICK_CONCURRENCY = 4;
@@ -20,7 +21,8 @@ const PICK_GAP_MS = 180;
 const cache = {
     live: new Map(),
     picks: new Map(),
-    events: { at: 0, data: null }
+    events: { at: 0, data: null },
+    elementTypes: { at: 0, data: null }
 };
 
 const USER_AGENT =
@@ -100,6 +102,28 @@ function chooseCurrentEvent(events) {
     );
 }
 
+async function getElementTypes(deadline) {
+    const now = Date.now();
+    if (cache.elementTypes.data && now - cache.elementTypes.at < ELEMENT_TYPES_TTL_MS) {
+        return { ok: true, types: cache.elementTypes.data, stale: false };
+    }
+    const result = await fplFetch("/bootstrap-static/", deadline);
+    if (!result.ok) {
+        if (cache.elementTypes.data) return { ok: true, types: cache.elementTypes.data, stale: true };
+        return result;
+    }
+    const types = new Map();
+    for (const player of result.data.elements || []) {
+        const type = Number(player.element_type);
+        if (Number.isInteger(Number(player.id)) && type >= 1 && type <= 4) {
+            types.set(Number(player.id), type);
+        }
+    }
+    if (!types.size) return { ok: false, error: "element_types_unavailable" };
+    cache.elementTypes = { at: now, data: types };
+    return { ok: true, types, stale: false };
+}
+
 async function getLiveElements(gw, deadline) {
     const now = Date.now();
     const cached = cache.live.get(gw);
@@ -161,7 +185,7 @@ async function getAllPicks(entryIds, gw, deadline) {
     return results;
 }
 
-function scoreEntry(picksPayload, elements) {
+function scoreEntry(picksPayload, elements, elementTypes, applyAutosubs) {
     const picks = picksPayload && Array.isArray(picksPayload.picks) ? picksPayload.picks : null;
     if (!picks) return { points: null, onField: 0, cost: 0, error: "picks_unavailable" };
 
@@ -170,40 +194,109 @@ function scoreEntry(picksPayload, elements) {
     let missing = 0;
     let viceCaptainPoints = null;
     const benchPoints = [];
+    const ordered = picks.slice().sort((a, b) => Number(a.position) - Number(b.position));
+    const starters = ordered.filter(pick => Number(pick.position) >= 1 && Number(pick.position) <= 11);
+    const bench = ordered.filter(pick => Number(pick.position) >= 12 && Number(pick.position) <= 15);
+    const substitutions = [];
+    let autosubsCalculated = false;
 
-    for (const pick of picks) {
+    for (const pick of ordered) {
         const position = Number(pick.position);
         if (!Number.isFinite(position) || position < 1) continue;
-
         const element = elements.get(Number(pick.element)) || null;
+        if (pick.is_vice_captain) viceCaptainPoints = element ? element.points : null;
+        if (position > 11) benchPoints.push(element ? element.points : null);
+        else if (!element) missing += 1;
+    }
 
-        if (pick.is_vice_captain) {
-            viceCaptainPoints = element ? element.points : null;
+    if (applyAutosubs && elementTypes instanceof Map && starters.length === 11 && bench.length === 4 && ordered.every(pick => elementTypes.has(Number(pick.element)))) {
+        const typeOf = pick => elementTypes.get(Number(pick.element)) || 0;
+        const minutesOf = pick => Number(elements.get(Number(pick.element))?.minutes) || 0;
+        const actual = starters.map(pick => ({ pick }));
+        const usedBench = new Set();
+
+        const formationIsValid = lineup => {
+            const counts = { 2: 0, 3: 0, 4: 0 };
+            for (const item of lineup) {
+                const type = typeOf(item.pick);
+                if (type >= 2 && type <= 4) counts[type]++;
+            }
+            return counts[2] >= 3 && counts[2] <= 5 &&
+                counts[3] >= 2 && counts[3] <= 5 &&
+                counts[4] >= 1 && counts[4] <= 3;
+        };
+
+        const startingKeeper = actual.find(item => typeOf(item.pick) === 1);
+        const benchKeeper = bench.find(pick => typeOf(pick) === 1);
+        if (startingKeeper && minutesOf(startingKeeper.pick) === 0 &&
+            benchKeeper && minutesOf(benchKeeper) > 0) {
+            const outId = Number(startingKeeper.pick.element);
+            startingKeeper.pick = benchKeeper;
+            usedBench.add(Number(benchKeeper.element));
+            substitutions.push({ out: outId, in: Number(benchKeeper.element) });
         }
 
-        if (position > 11) {
-            benchPoints.push(element ? element.points : null);
-            continue;
+        const outfieldBench = bench.filter(pick => typeOf(pick) >= 2 && typeOf(pick) <= 4);
+        // FPL processes outfield substitutes in the bench order (position 13 to 15).
+        for (const substitute of outfieldBench) {
+            const substituteId = Number(substitute.element);
+            if (usedBench.has(substituteId) || minutesOf(substitute) <= 0) continue;
+            const absentOutfield = actual
+                .filter(item => typeOf(item.pick) >= 2 && typeOf(item.pick) <= 4 && minutesOf(item.pick) === 0)
+                .sort((a, b) => Number(a.pick.position) - Number(b.pick.position));
+            for (const absent of absentOutfield) {
+                const previousPick = absent.pick;
+                absent.pick = substitute;
+                if (formationIsValid(actual)) {
+                    usedBench.add(substituteId);
+                    substitutions.push({ out: Number(previousPick.element), in: substituteId });
+                    break;
+                }
+                absent.pick = previousPick;
+            }
         }
 
-        // Tournament scoring: starting XI only; captain multiplier is capped at x2.
-        const multiplier = Math.min(Number(pick.multiplier) || 0, 2);
-        if (multiplier <= 0) continue;
+        // Wait for every fixture to finish before applying substitutions.
+        // Keep the tournament's existing x2 captain cap and transfer-hit rules.
+        const captain = starters.find(pick => pick.is_captain === true);
+        const viceCaptain = starters.find(pick => pick.is_vice_captain === true);
+        const captainPlayed = Boolean(captain && minutesOf(captain) > 0);
+        const vicePlayed = Boolean(viceCaptain && minutesOf(viceCaptain) > 0);
+        const captaincyId = captainPlayed
+            ? Number(captain.element)
+            : (vicePlayed ? Number(viceCaptain.element) : null);
 
-        if (!element) {
-            missing += 1;
-            continue;
+        total = 0;
+        onField = 0;
+        for (const item of actual) {
+            const element = elements.get(Number(item.pick.element)) || null;
+            if (!element) {
+                missing += 1;
+                continue;
+            }
+            const multiplier = captaincyId !== null && Number(item.pick.element) === captaincyId ? 2 : 1;
+            total += element.points * multiplier;
+            if (minutesOf(item.pick) > 0) onField++;
         }
-
-        total += element.points * multiplier;
-        onField += 1;
+        autosubsCalculated = true;
+    } else {
+        for (const pick of starters) {
+            const element = elements.get(Number(pick.element)) || null;
+            if (!element) continue;
+            const multiplier = Math.min(Number(pick.multiplier) || 0, 2);
+            if (multiplier <= 0) continue;
+            total += element.points * multiplier;
+            onField += 1;
+        }
     }
 
     if (missing > 0) {
         return {
             points: null, onField, cost: 0, error: "element_missing",
             vice_captain_points: viceCaptainPoints,
-            bench_points: benchPoints.length === 4 ? benchPoints : null
+            bench_points: benchPoints.length === 4 ? benchPoints : null,
+            autosubs_calculated: autosubsCalculated,
+            autosubs: substitutions
         };
     }
 
@@ -217,7 +310,9 @@ function scoreEntry(picksPayload, elements) {
         cost,
         error: null,
         vice_captain_points: viceCaptainPoints,
-        bench_points: benchPoints.length === 4 ? benchPoints : null
+        bench_points: benchPoints.length === 4 ? benchPoints : null,
+        autosubs_calculated: autosubsCalculated,
+        autosubs: substitutions
     };
 }
 
@@ -302,6 +397,12 @@ module.exports = async function handler(req, res) {
         });
     }
 
+    const elementTypesResult = event && event.finished === true
+        ? await getElementTypes(deadline)
+        : { ok: false, error: "gameweek_not_finished" };
+    const autosubsReady = Boolean(event && event.finished === true && elementTypesResult.ok);
+    if (elementTypesResult.stale) stale = true;
+
     const entries = Object.keys(FPL_LINKS).map(playerId => ({
         playerId,
         entryId: FPL_LINKS[playerId]
@@ -329,7 +430,7 @@ module.exports = async function handler(req, res) {
         }
 
         if (picksResult.stale) stale = true;
-        const score = scoreEntry(picksResult.data, liveResult.elements);
+        const score = scoreEntry(picksResult.data, liveResult.elements, elementTypesResult.types, autosubsReady);
 
         players[playerId] = {
             fpl_entry_id: entryId,
@@ -337,6 +438,8 @@ module.exports = async function handler(req, res) {
             on_field: score.onField,
             vice_captain_points: score.vice_captain_points,
             bench_points: score.bench_points,
+            autosubs_calculated: score.autosubs_calculated,
+            autosubs: score.autosubs,
             stale: Boolean(picksResult.stale),
             error: score.error
         };
@@ -352,6 +455,7 @@ module.exports = async function handler(req, res) {
         status,
         final,
         data_checked: Boolean(event && event.data_checked),
+        autosubs_ready: autosubsReady,
         provisional: !final,
         stale,
         updated_at: new Date(liveResult.at).toISOString(),
@@ -361,7 +465,9 @@ module.exports = async function handler(req, res) {
             "Tournament scoring uses the starting XI only; bench points are excluded except for the official tie-break.",
             "Captain multiplier is capped at x2. Bench Boost and Triple Captain bonuses are not applied.",
             "Transfer hits (entry_history.event_transfers_cost) are deducted.",
-            "Automatic substitutions are not applied by this tournament scoring model.",
+            ...(autosubsReady
+                ? ["Automatic substitutions and vice-captain handover are calculated after all gameweek fixtures finish."]
+                : ["Automatic substitutions are intentionally held until every gameweek fixture has finished."]),
             ...(final ? [] : ["FPL has not marked this gameweek as fully checked; results cannot be approved yet."])
         ]
     }, "public, s-maxage=30, stale-while-revalidate=60");

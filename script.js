@@ -1462,6 +1462,10 @@ function ensureLiveMeta() {
             ? `Last update ${stamp}`
             : `Updated ${stamp}`;
 
+    const autosubsNote = liveState.data && liveState.data.autosubs_ready
+        ? "Autosubs calculated after all gameweek fixtures finish"
+        : "Autosubs pending until all gameweek fixtures finish";
+
     meta.classList.toggle("is-stale", Boolean(liveState.stale) && !unavailable);
     meta.classList.toggle("is-error", unavailable);
     meta.innerHTML = unavailable
@@ -1475,7 +1479,7 @@ function ensureLiveMeta() {
         <span class="live-dot" aria-hidden="true"></span>
         <span class="live-label">${label}</span>
         <span class="live-stamp">${stampText}</span>
-        <span class="live-note">Bench (incl. Bench Boost) &amp; Triple Captain bonus excluded · Captain ×2 · Hits deducted · Autosubs not calculated</span>
+        <span class="live-note">Bench (incl. Bench Boost) &amp; Triple Captain bonus excluded · Captain ×2 · Hits deducted · ${autosubsNote}</span>
     `;
 
     return meta;
@@ -1509,7 +1513,7 @@ function applyLiveScores() {
 
             const chip = document.createElement("span");
             chip.className = "match-live-score" + (liveState.stale ? " is-stale" : "");
-            chip.title = "Provisional live score — starting XI only (no Bench Boost); captain ×2 (no Triple Captain bonus); transfer hits deducted; autosubs not applied";
+            chip.title = "Provisional live score — no Bench Boost or Triple Captain bonus; captain ×2; transfer hits deducted; " + (liveState.data.autosubs_ready ? "automatic substitutions calculated" : "automatic substitutions pending until all fixtures finish");
             chip.setAttribute("aria-label", "Provisional live score: " + record.points + " points");
             chip.innerHTML = `<strong>${escapeHTML(record.points)}</strong><small>LIVE</small>`;
 
