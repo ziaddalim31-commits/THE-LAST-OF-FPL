@@ -808,7 +808,7 @@ function filterStandings(status = null, button = null) {
         const matchesFilter =
             activeStatusFilter === "ALL" ||
             (activeStatusFilter === "INFECTED"
-                ? isInfectedPlayer(player)
+                ? isInfectedPlayer(player) && player.is_active === true && !isEliminated(player)
                 : getDisplayState(player) === activeStatusFilter);
 
         return matchesSearch && matchesFilter;
