@@ -599,7 +599,7 @@ function renderInfected() {
     const container = document.getElementById("infectedDossier");
     const totalElement = document.getElementById("infectedTotal");
 
-    const cases = roster.filter(isInfectedPlayer);
+    const cases = roster.filter(player => isInfectedPlayer(player) && player.is_active === true && !isEliminated(player));
     const loaded = playersLoadedFromDatabase;
     const caseCount = loaded ? String(cases.length).padStart(2, "0") : "—";
 
@@ -710,7 +710,7 @@ function syncFilterLabels() {
         SAFE: roster.filter(player => getDisplayState(player) === "SAFE").length,
         NORMAL: roster.filter(player => getDisplayState(player) === "NORMAL").length,
         DANGER: roster.filter(player => getDisplayState(player) === "DANGER").length,
-        INFECTED: roster.filter(isInfectedPlayer).length
+        INFECTED: roster.filter(player => isInfectedPlayer(player) && player.is_active === true && !isEliminated(player)).length
     };
 
     document.querySelectorAll("[data-filter]").forEach(button => {
@@ -876,7 +876,7 @@ function syncJourneyLedger() {
     const normalCount = roster.filter(p => getDisplayState(p) === "NORMAL").length;
     const dangerCount = roster.filter(p => getDisplayState(p) === "DANGER").length;
     const eliminatedCount = roster.filter(isEliminated).length;
-    const infectedCount = roster.filter(isInfectedPlayer).length;
+    const infectedCount = roster.filter(player => isInfectedPlayer(player) && player.is_active === true && !isEliminated(player)).length;
     const activePlayers = roster.filter(p => p.is_active === true).length;
     const heartsTotal = roster.reduce((total, player) => total + getPlayerHearts(player), 0);
 
@@ -983,6 +983,53 @@ function syncJourneyLedger() {
     setDashboardText("homeFeaturedMeta", featuredSurvivor
         ? "Highest-ranked active survivor by the official standings order."
         : "The featured survivor is selected from verified active player records.");
+
+    // Chapter II closes after GW14. Keep Chapter III sealed until its ruleset is configured.
+    const chapterTwoCompleted = Number(currentGameweek?.gw_number) === 14 &&
+        String(currentGameweek?.status || "").toUpperCase() === "COMPLETED";
+    if (chapterTwoCompleted) {
+        const sector = document.querySelector(".nav-sector strong");
+        if (sector) sector.textContent = "COMPLETED";
+
+        const chapterEyebrow = document.querySelector(".dash-chapter");
+        if (chapterEyebrow) chapterEyebrow.textContent = "CHAPTER II / THE INFECTION — COMPLETE";
+
+        const intro = document.querySelector(".dash-intro");
+        if (intro) intro.textContent = "Chapter II is complete. The final standings are recorded. The tournament is now paused until Chapter III rules are officially configured.";
+
+        const fieldReport = document.querySelector(".dash-hero-foot");
+        if (fieldReport) fieldReport.textContent = "FIELD REPORT // CHAPTER II COMPLETE · GW14 FINAL";
+
+        const operationsLabel = document.querySelector(".dash-ops-top span:first-child");
+        if (operationsLabel) operationsLabel.textContent = "CHAPTER II FINAL REPORT";
+
+        const chapterRow = document.querySelector(".c2-active-file");
+        if (chapterRow) {
+            chapterRow.classList.remove("active-now");
+            chapterRow.classList.add("completed");
+            const badge = chapterRow.querySelector(".chap-status-badge");
+            if (badge) {
+                badge.textContent = "COMPLETED";
+                badge.classList.remove("active-tag");
+            }
+            const flag = chapterRow.querySelector(".c2-current-flag");
+            if (flag) flag.textContent = "Chapter Complete";
+        }
+
+        const activeGroup = document.querySelector('[data-group="active"]');
+        if (activeGroup) {
+            activeGroup.dataset.group = "completed";
+            const label = activeGroup.querySelector(".c2-label");
+            const count = activeGroup.querySelector(".c2-group-count");
+            if (label) label.textContent = "Completed Chapter";
+            if (count) count.textContent = "01 File // Closed";
+        }
+
+        const completedJourney = document.getElementById("journeyCompleted");
+        const activeJourney = document.getElementById("journeyActive");
+        if (completedJourney) completedJourney.textContent = "03";
+        if (activeJourney) activeJourney.textContent = "00";
+    }
 
     syncFilterLabels();
     publishDebugState();
