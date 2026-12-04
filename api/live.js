@@ -209,7 +209,7 @@ function scoreEntry(picksPayload, elements, elementTypes, applyAutosubs) {
         else if (!element) missing += 1;
     }
 
-    if (applyAutosubs && elementTypes instanceof Map && starters.length === 11 && bench.length === 4) {
+    if (applyAutosubs && elementTypes instanceof Map && starters.length === 11 && bench.length === 4 && ordered.every(pick => elementTypes.has(Number(pick.element)))) {
         const typeOf = pick => elementTypes.get(Number(pick.element)) || 0;
         const minutesOf = pick => Number(elements.get(Number(pick.element))?.minutes) || 0;
         const actual = starters.map(pick => ({ pick }));
