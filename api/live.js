@@ -236,15 +236,15 @@ function scoreEntry(picksPayload, elements, elementTypes, applyAutosubs) {
             substitutions.push({ out: outId, in: Number(benchKeeper.element) });
         }
 
-        const absentOutfield = actual
-            .filter(item => typeOf(item.pick) >= 2 && typeOf(item.pick) <= 4 && minutesOf(item.pick) === 0)
-            .sort((a, b) => Number(a.pick.position) - Number(b.pick.position));
         const outfieldBench = bench.filter(pick => typeOf(pick) >= 2 && typeOf(pick) <= 4);
-
-        for (const absent of absentOutfield) {
-            for (const substitute of outfieldBench) {
-                const substituteId = Number(substitute.element);
-                if (usedBench.has(substituteId) || minutesOf(substitute) <= 0) continue;
+        // FPL processes outfield substitutes in the bench order (position 13 to 15).
+        for (const substitute of outfieldBench) {
+            const substituteId = Number(substitute.element);
+            if (usedBench.has(substituteId) || minutesOf(substitute) <= 0) continue;
+            const absentOutfield = actual
+                .filter(item => typeOf(item.pick) >= 2 && typeOf(item.pick) <= 4 && minutesOf(item.pick) === 0)
+                .sort((a, b) => Number(a.pick.position) - Number(b.pick.position));
+            for (const absent of absentOutfield) {
                 const previousPick = absent.pick;
                 absent.pick = substitute;
                 if (formationIsValid(actual)) {
