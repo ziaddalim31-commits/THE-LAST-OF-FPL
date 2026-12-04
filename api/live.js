@@ -331,6 +331,52 @@ function send(res, status, body, cacheControl) {
     res.end(JSON.stringify(body));
 }
 
+
+/*
+ * Primary deployment fallback:
+ * The thelastoffpl.com Vercel project can occasionally receive HTTP 403
+ * from the official FPL API while the paired deployment remains healthy.
+ * Reuse the same read-only Live Score API from the paired Vercel project.
+ * This does not write to Supabase or alter tournament data/rules.
+ */
+const LIVE_SCORE_FALLBACK_BASE =
+    "https://the-last-of-fpl-ziaddalim31-6097.vercel.app/api/live";
+
+async function getFallbackLivePayload(gw) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+
+    try {
+        const url = new URL(LIVE_SCORE_FALLBACK_BASE);
+        url.searchParams.set("gw", String(gw));
+
+        const response = await fetch(url.toString(), {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: controller.signal
+        });
+
+        if (!response.ok) return null;
+
+        const payload = await response.json();
+        if (
+            !payload ||
+            payload.ok !== true ||
+            Number(payload.gw) !== Number(gw) ||
+            !payload.players ||
+            typeof payload.players !== "object"
+        ) {
+            return null;
+        }
+
+        return payload;
+    } catch (error) {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 module.exports = async function handler(req, res) {
     if (!req || (req.method && String(req.method).toUpperCase() !== "GET")) {
         return send(res, 405, { ok: false, error: "method_not_allowed" });
@@ -389,6 +435,15 @@ module.exports = async function handler(req, res) {
     const liveResult = await getLiveElements(gw, deadline);
 
     if (!liveResult.ok) {
+        const fallbackPayload = await getFallbackLivePayload(gw);
+
+        if (fallbackPayload) {
+            return send(res, 200, {
+                ...fallbackPayload,
+                fallback_source: "paired_vercel_deployment"
+            }, "public, s-maxage=20, stale-while-revalidate=40");
+        }
+
         return send(res, 503, {
             ok: false,
             error: "live_data_unavailable",
