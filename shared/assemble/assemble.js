@@ -21,6 +21,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 // Original site files (relative to repo root) required by index.html.
 const SPA_FILES = [
   'index.html',
+  'forest-ranking.js',
   'style.css',
   'dashboard.css',
   'chapter2.css',

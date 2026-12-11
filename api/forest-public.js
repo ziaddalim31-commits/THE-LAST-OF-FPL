@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
   try {
     const [states, ledger, assignments, entries, gameweekRows] = await Promise.all([
       supabaseRequest(
-        "chapter_player_state?select=player_id,survival_status,infection_status,hearts,medkits,antidotes,pending_antidotes,critical_h2h_wins" +
+        "chapter_player_state?select=player_id,survival_status,infection_status,hearts,medkits,antidotes,pending_antidotes,critical_h2h_wins,win_streak_wins,consecutive_losses" +
           `&chapter_key=eq.${CHAPTER_KEY}&order=player_id.asc`
       ),
       supabaseRequest(
@@ -129,6 +129,8 @@ module.exports = async function handler(req, res) {
         antidotes: clampInt(row.antidotes, 0, 1),
         pending_antidotes: nonNegativeInt(row.pending_antidotes),
         critical_h2h_wins: clampInt(row.critical_h2h_wins, 0, 3),
+        win_streak_wins: nonNegativeInt(row.win_streak_wins),
+        consecutive_losses: nonNegativeInt(row.consecutive_losses),
         survival_points: pointsByPlayerId.get(playerId) || 0
       };
     });

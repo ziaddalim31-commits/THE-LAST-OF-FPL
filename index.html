@@ -99,11 +99,15 @@
                 <p>Verified tournament records<br>Updated from the registry</p>
             </div>
             <div class="dash-metrics">
-                <article class="dash-metric dash-metric-featured metric-inplay"><span class="dash-metric-label">SURVIVORS IN PLAY</span><strong data-stat="inplay">—</strong><small>IN CURRENT FIXTURES</small></article>
+                <article class="dash-metric dash-metric-featured metric-survivors"><span class="dash-metric-label">SURVIVORS IN COHORT</span><strong data-stat="survivors">—</strong><small>14 FIXED · CHAPTER III</small></article>
+                <article class="dash-metric metric-hearts"><span class="dash-metric-label">TOTAL HEARTS</span><strong data-stat="hearts">—</strong><small>MAX 3 EACH · 42 TOTAL</small></article>
                 <article class="dash-metric metric-currentgw"><span class="dash-metric-label">CURRENT GAMEWEEK</span><strong data-stat="currentgw">GW—</strong><small data-stat="currentgwstatus">—</small></article>
-                <article class="dash-metric metric-fixtures"><span class="dash-metric-label">FIXTURES</span><strong data-stat="fixtures">—/—</strong><small>COMPLETED · THIS GW</small></article>
-                <article class="dash-metric metric-topscore"><span class="dash-metric-label">LATEST GW — TOP SCORE</span><strong data-stat="topscore">—</strong><small data-stat="topscorelabel">LATEST COMPLETED GW</small></article>
-                <article class="dash-metric metric-bye"><span class="dash-metric-label">BYE</span><strong data-stat="bye">—</strong><small>THIS GAMEWEEK</small></article>
+                <article class="dash-metric metric-challenges"><span class="dash-metric-label">CHALLENGES</span><strong data-stat="challenges">—/—</strong><small>COMPLETED · THIS GW</small></article>
+                <article class="dash-metric metric-topsp"><span class="dash-metric-label">SURVIVAL PTS LEADER</span><strong data-stat="topscore">—</strong><small data-stat="topscorelabel">HIGHEST SP</small></article>
+                <article class="dash-metric metric-infection"><span class="dash-metric-label">INFECTION STATUS</span><strong data-stat="infected">—</strong><small data-stat="mutated">— MUTATED</small></article>
+                <article class="dash-metric metric-clean"><span class="dash-metric-label">CLEAN</span><strong data-stat="clean">—</strong><small>IMMUNE</small></article>
+                <article class="dash-metric metric-stable"><span class="dash-metric-label">STABLE</span><strong data-stat="stable">—</strong><small>SURVIVING</small></article>
+                <article class="dash-metric metric-critical"><span class="dash-metric-label">CRITICAL</span><strong data-stat="critical">—</strong><small>RECOVERY NEEDED</small></article>
                 <article class="dash-metric metric-survivalstatus"><span class="dash-metric-label">SURVIVAL STATUS</span><strong class="metric-status-value">NOT PUBLISHED YET</strong><small>CHAPTER III LIVE STATE</small></article>
             </div>
             <div class="dash-heart-strip metric-message-strip"><span class="dash-heart-icon" aria-hidden="true">♥</span><span class="metric-message-main">0 HEARTS ≠ ELIMINATION</span><strong class="metric-message-sub">SURVIVAL MUST BE EARNED.</strong><button type="button" class="metric-message-link" onclick="switchTab('infected')">SURVIVAL SYSTEM <span aria-hidden="true">↗</span></button></div>
@@ -116,20 +120,20 @@
             </div>
             <div class="dash-ops-grid">
                 <article class="dash-ops-main">
-                    <div class="dash-ops-top"><span>ACTIVE FIXTURE CYCLE</span><span class="dash-status-chip" id="homeGwStatus">CHECKING</span></div>
+                    <div class="dash-ops-top"><span>ACTIVE CHALLENGE CYCLE</span><span class="dash-status-chip" id="homeGwStatus">CHECKING</span></div>
                     <strong class="dash-gw-number" id="homeGwNumber">GW—</strong>
-                    <p id="homeGwChapter">Awaiting verified gameweek data from the registry.</p>
+                    <p id="homeGwChapter">Awaiting verified gameweek data from the Forest registry.</p>
                     <div class="dash-fixture-counts">
-                        <div><strong id="homeFixtureTotal">—</strong><span>TOTAL FIXTURES</span></div>
+                        <div><strong id="homeFixtureTotal">—</strong><span>TOTAL CHALLENGES</span></div>
                         <div><strong id="homeFixtureCompleted">—</strong><span>COMPLETED</span></div>
                         <div><strong id="homeFixturePending">—</strong><span>PENDING</span></div>
                     </div>
                 </article>
                 <article class="dash-bye-card">
-                    <span class="dash-kicker">RESTING THIS ROUND</span>
-                    <div class="dash-bye-symbol" aria-hidden="true">Ⅱ</div>
-                    <strong id="homeByeName">BYE NOT CONFIRMED</strong>
-                    <p id="homeByeNote">The official bye record will appear here when available.</p>
+                    <span class="dash-kicker">COHORT REST</span>
+                    <div class="dash-bye-symbol" aria-hidden="true">14</div>
+                    <strong id="homeByeName">NO BYE IN CHAPTER III</strong>
+                    <p id="homeByeNote">Chapter III uses a fixed 14-player cohort — no bye rounds.</p>
                 </article>
             </div>
         </section>
@@ -150,7 +154,7 @@
                     <div><strong id="homeFeaturedHearts">—</strong><span>HEARTS</span></div>
                     <div><strong id="homeFeaturedMedkits">—</strong><span>MEDKITS</span></div>
                     <div><strong id="homeFeaturedAntidotes">—</strong><span>ANTIDOTES</span></div>
-                    <div><strong id="homeFeaturedPoints">—</strong><span id="homeFeaturedPointsLabel">LATEST PTS</span></div>
+                    <div><strong id="homeFeaturedPoints">—</strong><span id="homeFeaturedPointsLabel">SURVIVAL PTS</span></div>
                 </div>
             </article>
         </section>
@@ -639,7 +643,7 @@
                         <span class="lb-section-kicker">COMPETITIVE FIELD // OFFICIAL ORDER</span>
                         <h3 id="lb-rankings-title">SURVIVOR RANKINGS</h3>
                     </div>
-                    <span class="lb-ranking-standard">OFFICIAL REGISTRY ORDER</span>
+                    <span class="lb-ranking-standard">OFFICIAL FOREST RANKING</span>
                     <p class="dossier-count lb-visible-count" id="survivorDossierCount" aria-live="polite">&mdash; SURVIVORS DISPLAYED</p>
                 </header>
 
@@ -680,9 +684,8 @@
                         <div class="cf-group cf-sort-group">
                             <label class="cf-group-label" for="cfSort">Sort</label>
                             <select id="cfSort" class="cf-sort">
-                                <option value="rank">Registry order</option>
-                                <option value="points-desc">Latest GW points · high to low</option>
-                                <option value="survival-points" disabled>Survival Points — not published yet</option>
+                                <option value="rank">Forest ranking — SP · Hearts (official)</option>
+                                <option value="survival-points" disabled>Survival Points — unavailable</option>
                             </select>
                             <button type="button" id="cfReset" class="cf-reset">Reset all filters</button>
                         </div>
@@ -695,20 +698,20 @@
                     <span>RANKED SURVIVOR DOSSIER</span>
                     <span class="lb-table-live"><i aria-hidden="true"></i> VERIFIED REGISTRY</span>
                 </div>
-                <div class="glass-table-wrapper" role="region" aria-label="Tournament standings — verified match points" tabindex="0">
+                <div class="glass-table-wrapper" role="region" aria-label="Tournament standings — official Forest ranking by Survival Points" tabindex="0">
                     <table class="survival-table">
                         <thead>
                             <tr>
                                 <th scope="col">Rank</th>
                                 <th scope="col">Participant</th>
-                                <th scope="col"><span id="standingsPointsHeader">PTS</span></th>
+                                <th scope="col"><span id="standingsPointsHeader">Survival Points</span></th>
                             </tr>
                         </thead>
                         <tbody id="standingsTable"></tbody>
                     </table>
                 </div>
                 <p class="standings-note" id="standingsPointsNote">
-                    Points load from the latest completed gameweek.
+                    Official Chapter III ranking: Survival Points descending, then Hearts descending. Equal SP + Hearts share a rank (1, 2, 2, 4).
                 </p>
 
                 <section class="survivor-dossier" aria-labelledby="survivorDossierTitle">
@@ -1028,8 +1031,8 @@
                                 <ul class="cx3-list">
                                     <li><strong>نقاط ترتيب الغابة:</strong> في <bdi dir="ltr">GW15</bdi> تُحتسب من نقاط <bdi dir="ltr">FPL</bdi> الافتتاحية في <bdi dir="ltr">GW14</bdi>؛ ومن <bdi dir="ltr">GW16</bdi> صاعداً من مجموع نقاط النجاة في الجولات السابقة فقط (الجولة الحالية مستثناة).</li>
                                     <li><strong>المجموعتان:</strong> يُقسم اللاعبون إلى <bdi dir="ltr">TOP 7</bdi> و<bdi dir="ltr">BOTTOM 7</bdi> وتُبنى المواجهات على هذا التقسيم.</li>
-                                    <li><strong>كسر تعادل المركزين 7 و8:</strong> مجموع نقاط <bdi dir="ltr">FPL</bdi>، ثم نقاط نائب الكابتن، ثم نقاط الدكة، ثم حسم إداري عند استمرار التعادل.</li>
-                                    <li><strong>الترتيب العام في الموقع:</strong> صفحة الترتيب العامة تعرض ترتيب السجل العام (حالة ← قلوب ← نقاط آخر جولة مكتملة ← أبجدي) وهو مستقل عن ترتيب الغابة الداخلي أعلاه.</li>
+                                    <li><strong>كسر تعادل المركزين 7 و8 (للمواجهات):</strong> مجموع نقاط <bdi dir="ltr">FPL</bdi>، ثم نقاط نائب الكابتن، ثم نقاط الدكة، ثم حسم إداري عند استمرار التعادل.</li>
+                                    <li><strong>الترتيب الرسمي (صفحة الترتيب):</strong> تنازلياً حسب مجموع <bdi dir="ltr">Survival Points</bdi>؛ عند التساوي يتقدم صاحب عدد <bdi dir="ltr">Hearts</bdi> الأكبر؛ إذا تساوى اللاعبان في <bdi dir="ltr">SP</bdi> والقلوب يحصلان على نفس الرتبة (مثلاً 1، 2، 2، 4). لا يُستخدم <bdi dir="ltr">H2H wins</bdi> أو نقاط <bdi dir="ltr">FPL</bdi> لكسر التعادل في الترتيب العام. صفر قلوب لا يعني إقصاءً.</li>
                                 </ul>
                             </div>
                         </article>
@@ -1124,21 +1127,20 @@
 </script>
 
 <!-- Main website JavaScript -->
+<script src="forest-ranking.js"></script>
 <script src="script.js"></script>
 
 <!-- P4 additive layer: Chapter III filters/sort + survivor profile.
-     Reads existing globals (window.roster, public matches/gameweeks via the
-     existing Supabase client). Chapter III survival/infection/SP/inventory
-     resolvers intentionally return null until a public source exists, so
-     those filters match no one instead of guessing. -->
+     Reads the validated public Forest cohort from window.forestPlayersById
+     (loaded by script.js from /api/forest-public). Only the official 14-player
+     cohort is ever shown; no Chapter II registry fields are used. -->
 <script>
 (function () {
     "use strict";
     var state = { survival: "ALL", infection: "ALL", sort: "rank" };
-    // P25: resolvers read the validated public Forest cohort loaded by
-    // script.js from /api/forest-public. Players outside the cohort (or a
-    // failed load) resolve to null, so specific filters exclude them
-    // honestly instead of guessing from Chapter II registry fields.
+    // Resolvers read the validated public Forest cohort loaded by
+    // script.js from /api/forest-public. Players outside the cohort
+    // are never included in the base list.
     function forestEntry(pid) {
         var m = window.forestPlayersById;
         return m && typeof m.get === "function" ? (m.get(String(pid)) || null) : null;
@@ -1146,38 +1148,28 @@
     var cfSurvivalOf = function (p) { var e = forestEntry(p.id); return e ? e.survival_status : null; };
     var cfInfectionOf = function (p) { var e = forestEntry(p.id); return e ? e.infection_status : null; };
     function spOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.survival_points)) ? Number(e.survival_points) : 0; }
-
-    function esc(v) { return typeof escapeHTML === "function" ? escapeHTML(v) : String(v == null ? "" : v); }
-    function roster() { return window.roster || []; }
-    function displayState(p) { return typeof getDisplayState === "function" ? getDisplayState(p) : (p.state || "—"); }
-    function infectedOf(p) { return typeof isInfectedPlayer === "function" ? isInfectedPlayer(p) : p.is_infected === true; }
-    function rankOf(id) {
-        try { var m = getRankMap(); var r = m.get(String(id)); if (r) return r; } catch (e) { /* fall through */ }
-        var idx = roster().findIndex(function (p) { return String(p.id) === String(id); });
-        return idx >= 0 ? idx + 1 : 0;
-    }
-    function pointsOf(id) {
-        var map = window.gwPointsByPlayerId || {};
-        var v = map[String(id)];
-        return v === undefined || v === null ? null : Number(v);
-    }
+    function forestRankOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.rank)) ? Number(e.rank) : 0; }
     function playerName(id) {
-        var p = roster().find(function (x) { return String(x.id) === String(id); });
-        return p ? p.name : "Unknown survivor";
+        var e = forestEntry(id);
+        return e && e.name ? e.name : "Unknown survivor";
     }
 
-    function baseFiltered() {
-        var q = ((document.getElementById("playerSearch") || {}).value || "").trim().toLowerCase();
-        var f = window.activeStatusFilter || "ALL";
-        return roster().filter(function (p) {
-            var ms = String(p.name || "").toLowerCase().includes(q);
-            var mf = f === "ALL" || (f === "INFECTED" ? infectedOf(p) : displayState(p) === f);
-            return ms && mf;
-        });
+    // Base list: ONLY the official 14-player Forest cohort.
+    // No Chapter II roster fields are used. Chapter II players never appear.
+    function baseCohortList() {
+        var m = window.forestPlayersById;
+        if (!m || typeof m.values !== "function") return [];
+        var arr = [];
+        m.forEach(function (v) { if (v && Number.isFinite(Number(v.player_id))) arr.push(v); });
+        return arr;
     }
 
     function effectiveList() {
-        var list = baseFiltered();
+        var q = ((document.getElementById("playerSearch") || {}).value || "").trim().toLowerCase();
+        var list = baseCohortList().filter(function (p) {
+            var name = p.name || "";
+            return name.toLowerCase().includes(q);
+        });
         if (state.survival !== "ALL") list = list.filter(function (p) { return cfSurvivalOf(p) === state.survival; });
         if (state.infection !== "ALL") list = list.filter(function (p) { return cfInfectionOf(p) === state.infection; });
         return list;
@@ -1185,11 +1177,11 @@
 
     function sortedForDisplay(list) {
         var copy = list.slice();
-        // P19/P25: legacy hearts sorts stay removed. Survival Points sort is
-        // active only with validated live Forest data (see applyCf); all
-        // players currently at 0 SP fall back to registry rank order.
-        if (state.sort === "survival-points") copy.sort(function (a, b) { return spOf(b) - spOf(a) || rankOf(a.id) - rankOf(b.id); });
-        else if (state.sort === "points-desc") copy.sort(function (a, b) { return (pointsOf(b.id) == null ? -1 : pointsOf(b.id)) - (pointsOf(a.id) == null ? -1 : pointsOf(a.id)) || rankOf(a.id) - rankOf(b.id); });
+        // Official Forest ranking: Survival Points desc, then Hearts desc,
+        // shared rank on equal SP+Hearts. This is the ONLY sort for Chapter III.
+        if (state.sort === "survival-points") {
+            copy.sort(function (a, b) { return spOf(b) - spOf(a) || forestRankOf(a) - forestRankOf(b); });
+        }
         return copy;
     }
 
@@ -1207,10 +1199,11 @@
     function annotateCards() {
         document.querySelectorAll("#survivorCards .survivor-card, #leaderboard-podium .podium-card, #standingsTable tr[data-player-id]").forEach(function (el) {
             if (el.hasAttribute("tabindex")) return;
-            var p = roster().find(function (x) { return String(x.id) === String(el.getAttribute("data-player-id")); });
+            var pid = el.getAttribute("data-player-id");
+            var e = forestEntry(pid);
             el.setAttribute("tabindex", "0");
             el.setAttribute("role", "button");
-            el.setAttribute("aria-label", "View profile of " + (p ? p.name : "survivor"));
+            el.setAttribute("aria-label", "View profile of " + (e && e.name ? e.name : "survivor"));
         });
     }
 
@@ -1220,16 +1213,17 @@
         renderStandings(list);
         renderSurvivorCards(list);
         if (state.sort !== "rank") {
-            var ids = sortedForDisplay(list).map(function (p) { return p.id; });
+            var ids = sortedForDisplay(list).map(function (p) { return p.player_id; });
             reorderNodes(document.getElementById("survivorCards"), ".survivor-card", ids);
             reorderNodes(document.getElementById("standingsTable"), "tr[data-player-id]", ids);
         }
         var count = document.getElementById("survivorDossierCount");
         if (count) {
-            count.textContent = window.playersLoadedFromDatabase
+            count.textContent = window.forestPublicLoaded === true
                 ? list.length + " " + (list.length === 1 ? "SURVIVOR" : "SURVIVORS") + " DISPLAYED"
                 : "— SURVIVORS DISPLAYED";
         }
+
         var cfActive = state.survival !== "ALL" || state.infection !== "ALL";
         var matchCount = document.getElementById("cfMatchCount");
         if (matchCount) {
@@ -1237,8 +1231,7 @@
                 ? list.length + " matching Chapter III filters"
                 : (state.sort !== "rank" ? "Showing " + list.length + " survivors in selected order" : "");
         }
-        // P25: Survival Points sort unlocks only with validated live data;
-        // the note reflects whether the registry actually loaded.
+        // Survival Points sort unlocks only with validated live data;
         var spOpt = document.querySelector('#cfSort option[value="survival-points"]');
         if (spOpt) {
             spOpt.disabled = window.forestPublicLoaded !== true;
@@ -1256,6 +1249,62 @@
         annotateCards();
     }
     function queueApply() { setTimeout(applyCf, 0); }
+
+    // Event bindings
+    document.addEventListener("DOMContentLoaded", function () {
+        var searchInput = document.getElementById("playerSearch");
+        if (searchInput) searchInput.addEventListener("input", queueApply);
+        document.querySelectorAll('[data-cf-survival]').forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                state.survival = this.getAttribute("data-cf-survival");
+                document.querySelectorAll('[data-cf-survival]').forEach(function (b) {
+                    b.classList.toggle("cf-active", b === btn);
+                    b.setAttribute("aria-pressed", String(b === btn));
+                });
+                queueApply();
+            });
+        });
+        document.querySelectorAll('[data-cf-infection]').forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                state.infection = this.getAttribute("data-cf-infection");
+                document.querySelectorAll('[data-cf-infection]').forEach(function (b) {
+                    b.classList.toggle("cf-active", b === btn);
+                    b.setAttribute("aria-pressed", String(b === btn));
+                });
+                queueApply();
+            });
+        });
+        var sortSelect = document.getElementById("cfSort");
+        if (sortSelect) sortSelect.addEventListener("change", function () {
+            state.sort = this.value;
+            queueApply();
+        });
+        var resetBtn = document.getElementById("cfReset");
+        if (resetBtn) resetBtn.addEventListener("click", function () {
+            state.survival = "ALL"; state.infection = "ALL"; state.sort = "rank";
+            document.querySelectorAll('[data-cf-survival]').forEach(function (b) {
+                b.classList.toggle("cf-active", b.getAttribute("data-cf-survival") === "ALL");
+                b.setAttribute("aria-pressed", String(b.getAttribute("data-cf-survival") === "ALL"));
+            });
+            document.querySelectorAll('[data-cf-infection]').forEach(function (b) {
+                b.classList.toggle("cf-active", b.getAttribute("data-cf-infection") === "ALL");
+                b.setAttribute("aria-pressed", String(b.getAttribute("data-cf-infection") === "ALL"));
+            });
+            if (sortSelect) sortSelect.value = "rank";
+            queueApply();
+        });
+        // React to forest-public-settled event from script.js
+        window.addEventListener("forest-public-settled", function (e) {
+            if (e && e.detail && e.detail.loaded) {
+                // Enable survival-points sort when Forest data is loaded
+                var spOpt = document.querySelector('#cfSort option[value="survival-points"]');
+                if (spOpt) { spOpt.disabled = false; spOpt.textContent = "Survival Points · high to low"; }
+            }
+            queueApply();
+        });
+        // Initial apply
+        queueApply();
+    });
 
     /* ---------- Season H2H history from the existing public tables ---------- */
     var histCache = null, histPromise = null;
@@ -1309,94 +1358,97 @@
         var dlg = document.getElementById("cfProfileDialog");
         var body = document.getElementById("cfProfileBody");
         if (!dlg || !body || typeof dlg.showModal !== "function") return;
-        var player = roster().find(function (p) { return String(p.id) === String(playerId); });
-        if (!player) return;
-        document.getElementById("cfProfileName").textContent = player.name || "Survivor";
-        document.getElementById("cfProfileAvatar").textContent = typeof getInitials === "function" ? getInitials(player.name) : "?";
-        document.getElementById("cfProfileSub").textContent = "Registry profile · #" + String(rankOf(player.id)).padStart(2, "0");
+        // Player MUST come from the official Forest cohort only.
+        var fe = forestEntry(playerId);
+        if (!fe) return; // Player not in Chapter III cohort — do not open profile.
+        document.getElementById("cfProfileName").textContent = fe.name || "Survivor";
+        document.getElementById("cfProfileAvatar").textContent = typeof getInitials === "function" ? getInitials(fe.name) : "?";
+        var rank = forestRankOf(fe);
+        document.getElementById("cfProfileSub").textContent = "Registry profile · " + (rank > 0 ? "#" + String(rank).padStart(2, "0") : "—");
         body.innerHTML = '<p class="cf-loading">Loading survivor profile…</p>';
         if (!dlg.open) dlg.showModal();
 
-        // P25: wait for the public Forest cohort (never rejects) so Chapter
-        // III rows bind real values when available; otherwise they keep the
-        // honest "Not available yet" placeholders. No Chapter II fallback.
+        // P3: wait for the public Forest cohort so Chapter III rows bind real
+        // values; otherwise they keep honest placeholders. No Chapter II fallback.
         if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
             try { await window.__forestPublicReady; } catch (e) { /* fall through to placeholders */ }
         }
-        var fe = window.forestPublicLoaded === true ? forestEntry(player.id) : null;
+        fe = window.forestPublicLoaded === true ? forestEntry(playerId) : null;
+
+        // Infection Loss Streak from Forest API (consecutive_losses field).
+        // Only meaningful for INFECTED/MUTATED players; CLEAN survivors show "—".
+        var lossStreak = "—";
+        if (fe && window.forestPublicLoaded === true) {
+            if (fe.infection_status === "CLEAN") {
+                lossStreak = "— (CLEAN survivors do not accumulate loss streaks)";
+            } else {
+                var cl = fe.consecutive_losses;
+                lossStreak = (cl != null && Number.isFinite(Number(cl))) ? String(cl) : "—";
+            }
+        }
+
         var processedChallenges = [];
+        var challengeRewards = { medkits: 0, antidotes: 0, achievement: 0, competitive: 0 };
         if (window.forestPublicLoaded === true && window.forestPublicData && Array.isArray(window.forestPublicData.challenges)) {
             window.forestPublicData.challenges.forEach(function (ch) {
                 (ch.results || []).forEach(function (r) {
-                    if (String(r.player_id) === String(player.id)) processedChallenges.push(r);
+                    if (String(r.player_id) === String(fe.player_id)) {
+                        processedChallenges.push(r);
+                        if (r.achieved === true) {
+                            challengeRewards.achievement += 1;
+                            if (r.competitive_win === true) challengeRewards.competitive += 1;
+                        }
+                        var c = ch.challenge;
+                        if (c) {
+                            challengeRewards.medkits += Number(c.reward_medkits) || 0;
+                            challengeRewards.antidotes += Number(c.reward_antidotes) || 0;
+                        }
+                    }
                 });
             });
         }
-        var pts = typeof formatGameweekPoints === "function" ? formatGameweekPoints(player) : "—";
-        var ptsLabel = typeof getPointsGwLabel === "function" ? getPointsGwLabel() : "PTS";
 
-        var history = await cfLoadHistory();
-        var entries = history && history.get(String(player.id)) ? history.get(String(player.id)) : null;
-        var done = entries ? entries.filter(function (e) { return cfResult(e) !== null; }) : null;
-        var recordHtml;
-        if (!done) {
-            recordHtml = '<p class="cf-na">Season H2H record could not be loaded from the public registry.</p>';
-        } else {
-            var w = done.filter(function (e) { return cfResult(e) === "W"; }).length;
-            var l = done.filter(function (e) { return cfResult(e) === "L"; }).length;
-            var dcount = done.filter(function (e) { return cfResult(e) === "D"; }).length;
-            var streak = "—";
-            if (done.length) {
-                var last = cfResult(done[done.length - 1]); var n = 0;
-                for (var i = done.length - 1; i >= 0; i--) { if (cfResult(done[i]) === last) n++; else break; }
-                streak = last + n;
-            }
-            var recent = done.slice().sort(function (a, b) { return (b.gw || 0) - (a.gw || 0); }).slice(0, 5);
-            var rows = recent.map(function (e) {
-                var r = cfResult(e);
-                return '<div class="cf-history-row"><span>GW' + esc(e.gw == null ? "—" : e.gw) + '</span><strong>vs ' + esc(playerName(e.oppId)) + '</strong><span>' + esc(e.forPts) + '–' + esc(e.againstPts) + '</span><em class="cf-result cf-result-' + r.toLowerCase() + '">' + r + '</em></div>';
-            }).join("");
-            recordHtml = '<div class="cf-record"><div><strong>' + w + '</strong><span>WINS</span></div><div><strong>' + l + '</strong><span>LOSSES</span></div><div><strong>' + dcount + '</strong><span>DRAWS</span></div><div><strong>' + esc(streak) + '</strong><span>CURRENT STREAK</span></div></div>'
-                + (rows ? '<div class="cf-history">' + rows + '</div><p class="cf-fineprint">Completed head-to-head fixtures from the public match registry.</p>' : '<p class="cf-na">No completed H2H fixtures recorded yet.</p>');
-        }
-
-        var fixtureHtml;
-        var cur = (window.currentMatches || []).find(function (m) { return String(m.player_a_id) === String(player.id) || String(m.player_b_id) === String(player.id); });
-        var bye = window.currentGameweekBye && String(window.currentGameweekBye.player_id) === String(player.id);
-        if (bye) fixtureHtml = '<p class="cf-current">Resting this round — bye recorded for the current gameweek.</p>';
-        else if (cur) {
-            var oppId = String(cur.player_a_id) === String(player.id) ? cur.player_b_id : cur.player_a_id;
-            var myPts = String(cur.player_a_id) === String(player.id) ? cur.points_a : cur.points_b;
-            var opPts = String(cur.player_a_id) === String(player.id) ? cur.points_b : cur.points_a;
-            fixtureHtml = '<p class="cf-current">Current fixture vs <strong>' + esc(playerName(oppId)) + '</strong>' + (myPts != null && completedOf(cur) ? ' · ' + esc(myPts) + '–' + esc(opPts) : ' · ' + esc(String(cur.status || "scheduled").toUpperCase())) + '</p>';
-        } else fixtureHtml = '<p class="cf-na">No current fixture in the loaded gameweek.</p>';
-
-        body.innerHTML =
+        // Registry identity — using only Forest data
+        var registryHtml =
             '<section class="cf-section"><h4>Registry identity</h4><div class="cf-facts">'
-            + factRow("Survivor", player.name)
-            + factRow("Rank", "#" + String(rankOf(player.id)).padStart(2, "0"))
-            + factRow("Tournament status", player.is_active === true ? "Active" : "Inactive")
-            + factRow("Latest completed GW points", pts + " " + ptsLabel)
-            + '</div></section>'
-            + '<section class="cf-section"><h4>Chapter III — The Forest</h4><div class="cf-facts">'
+            + factRow("Survivor", fe.name || "Survivor")
+            + factRow("Rank", rank > 0 ? "#" + String(rank).padStart(2, "0") : "—")
+            + factRow("Cohort", "Chapter III — The Forest (14)")
+            + '</div></section>';
+
+        // Chapter III — The Forest
+        var forestHtml =
+            '<section class="cf-section"><h4>Chapter III — The Forest</h4><div class="cf-facts">'
             + (fe
                 ? factRow("Survival status (STABLE / CRITICAL)", fe.survival_status)
                 + factRow("Infection stage (CLEAN / INFECTED / MUTATED)", fe.infection_status)
                 + factRow("Survival Points", fe.survival_points)
                 + factRow("Critical recovery wins", fe.critical_h2h_wins + " / 3")
-                : naRow("Survival status (STABLE / CRITICAL)") + naRow("Infection stage (CLEAN / INFECTED / MUTATED)") + naRow("Survival Points") + naRow("Critical recovery wins"))
-            + '</div><p class="cf-fineprint">Critical recovery requires 3 cumulative H2H wins while CRITICAL — not consecutive wins. League points above are registry points, not Survival Points.</p></section>'
-            + '<section class="cf-section"><h4>Inventory &amp; rewards</h4><div class="cf-facts">'
+                + factRow("Infection loss streak", lossStreak)
+                : naRow("Survival status (STABLE / CRITICAL)") + naRow("Infection stage (CLEAN / INFECTED / MUTATED)") + naRow("Survival Points") + naRow("Critical recovery wins") + naRow("Infection loss streak"))
+            + '</div><p class="cf-fineprint">Critical recovery requires 3 cumulative H2H wins while CRITICAL — not consecutive. Infection loss streak tracks consecutive losses while INFECTED/MUTATED; a win resets it to 0, a draw pauses it. CLEAN survivors never advance to MUTATED and do not accumulate loss streaks.</p></section>';
+
+        // Inventory & rewards
+        var inventoryHtml =
+            '<section class="cf-section"><h4>Inventory &amp; rewards</h4><div class="cf-facts">'
             + (fe
-                ? factRow("Medkits", fe.medkits) + factRow("Antidotes", fe.antidotes) + factRow("Pending resources", fe.pending_antidotes)
-                : naRow("Medkits") + naRow("Antidotes") + naRow("Pending resources"))
-            + (processedChallenges.length
-                ? factRow("Challenges & achievements", processedChallenges.length + " processed · " + processedChallenges.filter(function (r) { return r.achieved === true; }).length + " achieved")
-                : naRow("Challenges & achievements"))
-            + naRow("Rewards")
-            + '</div></section>'
-            + '<section class="cf-section"><h4>Head-to-head record</h4>' + recordHtml + '</section>'
-            + '<section class="cf-section"><h4>This gameweek</h4>' + fixtureHtml + '</section>';
+                ? factRow("Medkits", fe.medkits)
+                + factRow("Antidotes", fe.antidotes)
+                + factRow("Pending resources", fe.pending_antidotes)
+                + factRow("Challenge Medkits earned", challengeRewards.medkits)
+                + factRow("Challenge Antidotes earned", challengeRewards.antidotes)
+                + factRow("Challenges achieved", challengeRewards.achievement)
+                + factRow("Competitive wins", challengeRewards.competitive)
+                : naRow("Medkits") + naRow("Antidotes") + naRow("Pending resources") + naRow("Challenge Medkits earned") + naRow("Challenge Antidotes earned") + naRow("Challenges achieved") + naRow("Competitive wins"))
+            + '</div></section>';
+
+        // Match history — mark as Chapter II legacy
+        var historyHtml =
+            '<section class="cf-section"><h4>Head-to-head history <span class="cf-legacy-badge">Chapter II Legacy</span></h4>'
+            + '<p class="cf-na">Per-match history is from the Chapter II registry. Chapter III uses Survival Points, hearts, and challenge results instead of legacy GW points.</p>'
+            + '</section>';
+
+        body.innerHTML = registryHtml + forestHtml + inventoryHtml + historyHtml;
     }
     function completedOf(m) { return String(m.status || "").toUpperCase() === "COMPLETED"; }
 

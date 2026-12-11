@@ -440,25 +440,44 @@ function syncPointsNote() {
     const note = document.getElementById("standingsPointsNote");
     if (!note) return;
 
-    const label = getPointsGwLabel();
-
-    note.textContent = gwPointsLoaded
-        ? `Points are verified scores from the latest completed gameweek (${label}).`
-        : `${label} scores are currently unavailable.`;
+    // P1: the note now explains the official Forest ranking, not GW points.
+    note.textContent = getForestRankingEntries()
+        ? "Official Chapter III ranking: Survival Points descending, then Hearts descending. Equal SP + Hearts share a rank (1, 2, 2, 4). 0 hearts is not elimination."
+        : "Forest ranking is loading or unavailable — no Chapter II order is substituted.";
 }
 
 // ---------------------------------------------------------
 // 3. STANDINGS AND SURVIVOR CARDS
 // ---------------------------------------------------------
 
-function renderStandings(players = roster) {
+// P1: Standings render the official Chapter III Forest ranking. `entries`
+// is a filtered subset (search / CF filters) of getForestRankingEntries();
+// each entry carries its official shared rank, so filtered views never
+// renumber. Passing null (or omitting the argument while Forest data is
+// not loaded) renders an honest loading/unavailable state — never a
+// Chapter II order.
+function renderStandings(entries) {
     const container = document.getElementById("standingsTable");
     if (!container) return;
 
-    const sortedPlayers = getSortedRoster(players);
-    const rankById = getRankMap();
+    const ranking = entries === undefined ? getForestRankingEntries() : entries;
 
-    if (sortedPlayers.length === 0) {
+    if (ranking === null) {
+        container.innerHTML = `
+            <tr class="table-empty">
+                <td colspan="3">
+                    <div class="empty-state">
+                        <span class="empty-state-mark" aria-hidden="true"></span>
+                        <span class="empty-state-title">${escapeHTML(forestRankingUnavailableText())}</span>
+                        <span class="empty-state-text">Chapter III ranking needs the official Forest registry (14 players). No Chapter II order is substituted.</span>
+                    </div>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    if (ranking.length === 0) {
         container.innerHTML = `
             <tr class="table-empty">
                 <td colspan="3">
@@ -473,36 +492,38 @@ function renderStandings(players = roster) {
         return;
     }
 
-    // P17 (Chapter III): the public table shows only the official registry
-    // facts (rank, name, verified points). Legacy Chapter II state, hearts
-    // and threat presentation is removed; live Chapter III survival status
-    // is not published publicly, so nothing here is derived from it.
-    container.innerHTML = sortedPlayers.map(player => {
-        const rank = rankById.get(String(player.id)) || 0;
-
-        return `
-            <tr data-player-id="${escapeHTML(player.id)}">
-                <td class="cell-rank" data-label="Rank">${String(rank).padStart(2, "0")}</td>
+    container.innerHTML = ranking.map(entry => `
+            <tr data-player-id="${escapeHTML(entry.id)}">
+                <td class="cell-rank" data-label="Rank">${String(entry.rank).padStart(2, "0")}</td>
                 <td class="cell-player" data-label="Participant">
-                    <strong class="player-name">${escapeHTML(player.name)}</strong>
+                    <strong class="player-name">${escapeHTML(forestEntryDisplayName(entry))}</strong>
                 </td>
-                <td class="cell-points" data-label="${escapeHTML(getPointsGwLabel())} points">
-                    <strong>${formatGameweekPoints(player)}</strong>
-                    <span class="unit">PTS</span>
+                <td class="cell-points" data-label="Survival Points">
+                    <strong>${entry.survival_points}</strong>
+                    <span class="unit">SP</span>
                 </td>
             </tr>
-        `;
-    }).join("");
+        `).join("");
 }
 
-function renderSurvivorCards(players = roster) {
+function renderSurvivorCards(entries) {
     const container = document.getElementById("survivorCards");
     if (!container) return;
 
-    const sortedPlayers = getSortedRoster(players);
-    const rankById = getRankMap();
+    const ranking = entries === undefined ? getForestRankingEntries() : entries;
 
-    if (sortedPlayers.length === 0) {
+    if (ranking === null) {
+        container.innerHTML = `
+            <div class="dossier-empty">
+                <span class="empty-state-mark" aria-hidden="true"></span>
+                <span class="empty-state-title">${escapeHTML(forestRankingUnavailableText())}</span>
+                <span class="empty-state-text">Chapter III ranking needs the official Forest registry (14 players). No Chapter II order is substituted.</span>
+            </div>
+        `;
+        return;
+    }
+
+    if (ranking.length === 0) {
         container.innerHTML = `
             <div class="dossier-empty">
                 <span class="empty-state-mark" aria-hidden="true"></span>
@@ -513,26 +534,31 @@ function renderSurvivorCards(players = roster) {
         return;
     }
 
-    // P17 (Chapter III): dossier cards carry only rank, name and verified
-    // points — no legacy state/hearts/threat presentation.
-    container.innerHTML = sortedPlayers.map(player => {
-        const rank = rankById.get(String(player.id)) || 0;
-
-        return `
-            <article class="survivor-card" data-player-id="${escapeHTML(player.id)}">
+    container.innerHTML = ranking.map(entry => `
+            <article class="survivor-card" data-player-id="${escapeHTML(entry.id)}">
                 <div class="survivor-top">
-                    <span class="survivor-rank">#${String(rank).padStart(2, "0")}</span>
+                    <span class="survivor-rank">#${String(entry.rank).padStart(2, "0")}</span>
                 </div>
                 <div class="survivor-identity">
-                    <span class="survivor-avatar" aria-hidden="true">${escapeHTML(getInitials(player.name))}</span>
+                    <span class="survivor-avatar" aria-hidden="true">${escapeHTML(getInitials(forestEntryDisplayName(entry)))}</span>
                     <div class="survivor-id">
-                        <h3 class="survivor-name">${escapeHTML(player.name)}</h3>
-                        <p class="survivor-points"><strong>${formatGameweekPoints(player)}</strong> ${escapeHTML(getPointsGwLabel())} PTS</p>
+                        <h3 class="survivor-name">${escapeHTML(forestEntryDisplayName(entry))}</h3>
+                        <p class="survivor-points"><strong>${entry.survival_points}</strong> SURVIVAL PTS</p>
                     </div>
                 </div>
+                <div class="survivor-status">
+                    <span class="survivor-pill survivor-pill-${entry.survival_status === 'CRITICAL' ? 'critical' : 'stable'}">${escapeHTML(entry.survival_status)}</span>
+                    <span class="survivor-pill survivor-pill-${entry.infection_status === 'CLEAN' ? 'stable' : entry.infection_status === 'MUTATED' ? 'critical' : ''}">${escapeHTML(entry.infection_status)}</span>
+                </div>
+                <dl class="survivor-rows">
+                    <div><dt>Hearts</dt><dd>${renderHeartMarks(entry.hearts)}<span class="heart-count">${entry.hearts}/3</span></dd></div>
+                    <div><dt>Medkits</dt><dd>${entry.medkits}</dd></div>
+                    <div><dt>Antidotes</dt><dd>${entry.antidotes}</dd></div>
+                    <div><dt>Pending</dt><dd>${entry.pending_antidotes}</dd></div>
+                    <div><dt>Critical H2H Wins</dt><dd>${entry.critical_h2h_wins} / 3</dd></div>
+                </dl>
             </article>
-        `;
-    }).join("");
+        `).join("");
 }
 
 // P25 (Chapter III): live public Forest registry via the read-only
@@ -543,6 +569,11 @@ const forestPlayersById = new Map();
 let forestPublicLoaded = false;
 let forestPublicMeta = null;
 let forestChallenges = [];
+// P1: official cohort identity — the exact 14 player_ids from the
+// chapter_player_state table under CHAPTER_III_FOREST, captured once
+// when /api/forest-public returns initialized===true. Used to validate
+// that any subsequent ranking computation operates on the exact same cohort.
+let forestOfficialCohortIds = null;
 window.forestPlayersById = forestPlayersById;
 
 function getForestEntry(playerId) {
@@ -557,15 +588,23 @@ async function loadForestPublic() {
         if (!data || !Array.isArray(data.players)) throw new Error("FOREST_PUBLIC_INVALID_RESPONSE");
 
         forestPlayersById.clear();
+        const cohortIds = new Set();
         data.players.forEach(player => {
             if (player && Number.isFinite(Number(player.player_id))) {
-                forestPlayersById.set(String(player.player_id), player);
+                const pid = String(player.player_id);
+                forestPlayersById.set(pid, player);
+                cohortIds.add(pid);
             }
         });
         forestPublicMeta = data.meta && typeof data.meta === "object" ? data.meta : null;
         forestChallenges = Array.isArray(data.challenges) ? data.challenges : [];
         // Only a complete, initialized 14-player cohort counts as loaded.
-        forestPublicLoaded = data.initialized === true && forestPlayersById.size === 14;
+        // Capture the official cohort identity on first successful load.
+        const isInitialized = data.initialized === true && forestPlayersById.size === 14;
+        forestPublicLoaded = isInitialized;
+        if (isInitialized && forestOfficialCohortIds === null) {
+            forestOfficialCohortIds = cohortIds;
+        }
     } catch (error) {
         console.error("Public Forest registry unavailable:", error);
         forestPlayersById.clear();
@@ -586,6 +625,52 @@ async function loadForestPublic() {
         console.error("Forest public settled dispatch failed:", dispatchError);
     }
     return forestPublicLoaded;
+}
+
+// P1 (Chapter III): official public Forest ranking. Source of truth is the
+// trusted /api/forest-public cohort (forestPlayersById, exactly 14 when
+// forestPublicLoaded) ranked by forest-ranking.js (Survival Points desc,
+// then Hearts desc, shared rank on equal SP+Hearts). No Chapter II status /
+// hearts / FPL-points order is ever substituted: when the Forest data is
+// loading or incomplete this returns null and rankings show an honest
+// loading/unavailable state. getSortedRoster/getRankMap above remain the
+// legacy registry order for historical/community layers only (e.g. Press)
+// and are no longer used by Standings, Dossier, Podium, or Featured.
+function getForestRankingEntries() {
+    if (!forestPublicLoaded || forestPlayersById.size !== 14) return null;
+    // Cohort identity validation: the current player IDs must exactly match
+    // the official 14 IDs captured from chapter_player_state on first load.
+    if (forestOfficialCohortIds === null) return null;
+    const currentIds = new Set(forestPlayersById.keys());
+    if (currentIds.size !== forestOfficialCohortIds.size) return null;
+    for (const id of currentIds) {
+        if (!forestOfficialCohortIds.has(id)) return null;
+    }
+    const api = window.TLFForestRanking;
+    if (!api || typeof api.computeForestRanking !== "function") return null;
+    return api.computeForestRanking([...forestPlayersById.values()]);
+}
+
+function forestRankingState() {
+    if (forestPublicLoaded) return "loaded";
+    if (window.forestPublicLoaded === false) {
+        return forestPlayersById.size > 0 || forestPublicMeta ? "partial" : "unavailable";
+    }
+    return "loading";
+}
+
+function forestRankingUnavailableText() {
+    const state = forestRankingState();
+    if (state === "loading") return "LOADING FOREST RANKING…";
+    if (state === "partial") return "FOREST RANKING UNAVAILABLE — INCOMPLETE DATA";
+    return "FOREST RANKING UNAVAILABLE";
+}
+
+function forestEntryDisplayName(entry) {
+    if (entry && typeof entry.name === "string" && entry.name.trim()) return entry.name;
+    const rosterPlayer = entry ? getPlayerById(entry.id) : null;
+    if (rosterPlayer && rosterPlayer.name) return rosterPlayer.name;
+    return entry ? `PLAYER ${entry.id}` : "—";
 }
 
 // P9 (Chapter III): the SURVIVAL page is static official tournament
@@ -637,6 +722,8 @@ function renderInfected() {
             liveGrid.innerHTML = [...forestPlayersById.values()].map(player => {
                 const survivalClass = player.survival_status === "CRITICAL" ? "sv-pill-critical" : "sv-pill-stable";
                 const infectionClass = player.infection_status === "CLEAN" ? "sv-pill-stable" : player.infection_status === "MUTATED" ? "sv-pill-critical" : "";
+                // Infection Loss Streak: only meaningful for INFECTED/MUTATED players
+                const lossStreak = player.infection_status === "CLEAN" ? "—" : (player.consecutive_losses != null ? player.consecutive_losses : "—");
                 return `
             <article class="sv-live-card" data-player-id="${escapeHTML(player.player_id)}">
                 <h4 class="sv-live-name">${escapeHTML(player.name || `PLAYER ${player.player_id}`)}</h4>
@@ -650,6 +737,8 @@ function renderInfected() {
                     <div><dt>Antidotes</dt><dd>${escapeHTML(player.antidotes)}</dd></div>
                     <div><dt>Pending</dt><dd>${escapeHTML(player.pending_antidotes)}</dd></div>
                     <div><dt>Survival Points</dt><dd>${escapeHTML(player.survival_points)}</dd></div>
+                    <div><dt>Critical H2H Wins</dt><dd>${escapeHTML(player.critical_h2h_wins)} / 3</dd></div>
+                    <div><dt>Infection Loss Streak</dt><dd>${escapeHTML(lossStreak)}</dd></div>
                 </dl>
             </article>`;
             }).join("");
@@ -677,67 +766,50 @@ function syncSearchClear() {
     clearButton.hidden = searchInput.value.length === 0;
 }
 
+// P1: the podium is the top of the official Chapter III Forest ranking
+// (shared ranks: tied players share both the rank number and its place
+// label). Independent from search. No Chapter II fallback when the Forest
+// registry is loading/incomplete.
 function renderLeaderboardPodium() {
     const container = document.getElementById("leaderboard-podium");
     if (!container) return;
 
-    if (!playersLoadedFromDatabase) {
+    const ranking = getForestRankingEntries();
+
+    if (ranking === null) {
         container.innerHTML = `
             <div class="podium-empty" role="status">
-                <span class="podium-empty-title">SURVIVOR RANKING UNAVAILABLE</span>
-                <span class="podium-empty-text">The active player registry could not be loaded.</span>
+                <span class="podium-empty-title">${escapeHTML(forestRankingUnavailableText())}</span>
+                <span class="podium-empty-text">The official Chapter III Forest registry (14 players) is not available right now.</span>
             </div>
         `;
         return;
     }
 
-    // The podium is intentionally independent from search.
-    // Only active players qualify; ranking uses the official full-roster order.
-    const activePlayers = getSortedRoster(
-        roster.filter(player => player.is_active === true)
-    ).slice(0, 3);
-    const rankById = getRankMap();
+    const places = { 1: "FIRST", 2: "SECOND", 3: "THIRD" };
 
-    if (activePlayers.length === 0) {
-        container.innerHTML = `
-            <div class="podium-empty">
-                <span class="podium-empty-title">NO ACTIVE SURVIVORS</span>
-                <span class="podium-empty-text">No active player is currently registered.</span>
-            </div>
-        `;
-        return;
-    }
-
-    const places = ["FIRST", "SECOND", "THIRD"];
-
-    container.innerHTML = activePlayers.map((player, index) => {
-        const rank = rankById.get(String(player.id)) || "—";
-
-        // P17 (Chapter III): podium shows place, rank, name and verified
-        // points only — no legacy state/hearts/infection tags.
-        return `
-            <article class="podium-card podium-place-${index + 1}" data-player-id="${escapeHTML(player.id)}">
+    container.innerHTML = ranking.slice(0, 3).map((entry, index) => `
+            <article class="podium-card podium-place-${index + 1}" data-player-id="${escapeHTML(entry.id)}">
                 <div class="podium-card-head">
-                    <span class="podium-place-label">${places[index]}</span>
-                    <span class="podium-rank">#${String(rank).padStart(2, "0")}</span>
+                    <span class="podium-place-label">${places[entry.rank] || `RANK ${entry.rank}`}</span>
+                    <span class="podium-rank">#${String(entry.rank).padStart(2, "0")}</span>
                 </div>
-                <div class="podium-player-name">${escapeHTML(player.name)}</div>
+                <div class="podium-player-name">${escapeHTML(forestEntryDisplayName(entry))}</div>
                 <div class="podium-points">
-                    <strong>${formatGameweekPoints(player)}</strong>
-                    <span>${escapeHTML(getPointsGwLabel())} PTS</span>
+                    <strong>${entry.survival_points}</strong>
+                    <span>SURVIVAL PTS</span>
                 </div>
             </article>
-        `;
-    }).join("");
+        `).join("");
 }
 
+// P1: standings/dossier filtering is search-only over the official Forest
+// ranking. The legacy Chapter II status filter (SAFE/NORMAL/DANGER/
+// INFECTED) no longer has any effect here; the parameter is accepted for
+// call-site compatibility and always resolves to ALL. The CF layer in
+// index.html additionally filters by Forest survival/infection chips.
 function filterStandings(status = null, button = null) {
-    if (typeof status === "string") {
-        const nextFilter = status.trim().toUpperCase();
-        activeStatusFilter = ["ALL", "SAFE", "NORMAL", "DANGER", "INFECTED"].includes(nextFilter)
-            ? nextFilter
-            : "ALL";
-    }
+    activeStatusFilter = "ALL";
 
     document.querySelectorAll(".filter-group .f-btn").forEach(item => {
         const active = item.dataset.filter === activeStatusFilter;
@@ -748,16 +820,10 @@ function filterStandings(status = null, button = null) {
     const searchInput = document.getElementById("playerSearch");
     activeSearch = (searchInput?.value || "").trim().toLowerCase();
 
-    const filtered = roster.filter(player => {
-        const matchesSearch = String(player.name || "").toLowerCase().includes(activeSearch);
-        const matchesFilter =
-            activeStatusFilter === "ALL" ||
-            (activeStatusFilter === "INFECTED"
-                ? isInfectedPlayer(player)
-                : getDisplayState(player) === activeStatusFilter);
-
-        return matchesSearch && matchesFilter;
-    });
+    const ranking = getForestRankingEntries();
+    const filtered = ranking === null
+        ? null
+        : ranking.filter(entry => forestEntryDisplayName(entry).toLowerCase().includes(activeSearch));
 
     renderStandings(filtered);
     renderSurvivorCards(filtered);
@@ -766,9 +832,9 @@ function filterStandings(status = null, button = null) {
 
     const count = document.getElementById("survivorDossierCount");
     if (count) {
-        count.textContent = playersLoadedFromDatabase
-            ? `${filtered.length} ${filtered.length === 1 ? "SURVIVOR" : "SURVIVORS"} DISPLAYED`
-            : "— SURVIVORS DISPLAYED";
+        count.textContent = filtered === null
+            ? "— SURVIVORS DISPLAYED"
+            : `${filtered.length} ${filtered.length === 1 ? "SURVIVOR" : "SURVIVORS"} DISPLAYED`;
     }
 
     publishDebugState();
@@ -811,125 +877,162 @@ function initPlayerSearch() {
 }
 
 // ---------------------------------------------------------
-// 4. HOME PAGE METRICS
-// Updates existing IDs and optional data-stat elements.
+// 4. HOME PAGE METRICS — Chapter III (THE FOREST) Dashboard
+// All metrics sourced exclusively from /api/forest-public (forestPublicLoaded,
+// forestPublicMeta, forestPlayersById, forestChallenges). No Chapter II
+// legacy registry/fixtures/points are used. When Forest data is unavailable,
+// honest loading/unavailable states are shown — no silent fallback.
 // ---------------------------------------------------------
 
 function syncJourneyLedger() {
-    // P10 (Chapter III): dashboard metrics come only from already-loaded
-    // public arrays. Legacy Chapter II registry counts (SAFE / NORMAL /
-    // DANGER / INFECTED / ELIMINATED, players.hearts totals) are retired:
-    // those fields are not written by the Forest and must not be presented
-    // as Chapter III state. Live STABLE / CRITICAL status is not published
-    // publicly, so the SURVIVAL STATUS tile is static text in markup.
-    const loaded = playersLoadedFromDatabase;
-    const inPlayIds = new Set();
-    currentMatches.forEach(match => {
-        if (match.player_a_id !== null && match.player_a_id !== undefined) inPlayIds.add(String(match.player_a_id));
-        if (match.player_b_id !== null && match.player_b_id !== undefined) inPlayIds.add(String(match.player_b_id));
-    });
-    const inPlayCount = matchesLoadedFromDatabase ? inPlayIds.size : null;
-    const fixturesCompletedCount = currentMatches.filter(match =>
-        String(match.status || "").toUpperCase() === "COMPLETED"
-    ).length;
-    const fixturesTotalCount = currentMatches.length;
-    const topScoreValues = [...gwPointsByPlayerId.values()]
-        .filter(value => Number.isFinite(value));
-    const topScoreValue = gwPointsLoaded && topScoreValues.length > 0
-        ? Math.max(...topScoreValues)
-        : null;
-    const metricGwLabel = currentGameweek ? `GW${currentGameweek.gw_number}` : "GW—";
-    const metricGwStatus = currentGameweek
-        ? String(currentGameweek.status || "UNKNOWN").toUpperCase()
-        : "—";
-    const metricByeName = matchesLoadedFromDatabase
-        ? (currentGameweekBye ? (getPlayerById(currentGameweekBye.player_id)?.name || "NONE") : "NONE")
-        : "—";
-
-    const dataStats = {
-        inplay: inPlayCount === null ? "—" : inPlayCount,
-        currentgw: metricGwLabel,
-        currentgwstatus: metricGwStatus,
-        fixtures: matchesLoadedFromDatabase ? `${fixturesCompletedCount}/${fixturesTotalCount}` : "—/—",
-        topscore: topScoreValue === null ? "—" : topScoreValue,
-        topscorelabel: gwPointsGameweek ? `GW${gwPointsGameweek.gw_number} TOP SCORE` : "LATEST COMPLETED GW",
-        bye: metricByeName
-    };
-
-    Object.entries(dataStats).forEach(([key, value]) => {
-        document.querySelectorAll(`[data-stat="${key}"]`).forEach(element => {
-            element.textContent = value;
-        });
-    });
-
-    // Dashboard panels are projections of the existing Supabase-backed state.
     const setDashboardText = (id, value) => {
         const element = document.getElementById(id);
         if (element) element.textContent = value;
     };
-    setDashboardText("homeRegistryStatus", loaded && matchesLoadedFromDatabase
-        ? "REGISTRY // CONNECTED"
-        : loaded ? "REGISTRY // PARTIAL" : "REGISTRY // UNAVAILABLE");
 
-    const gwStatus = currentGameweek
-        ? String(currentGameweek.status || "UNKNOWN").toUpperCase()
-        : "UNAVAILABLE";
-    setDashboardText("homeGwNumber", currentGameweek ? `GW${currentGameweek.gw_number}` : "GW—");
-    setDashboardText("homeGwStatus", gwStatus);
-    const chapterLabel = String(currentGameweek?.chapter ?? "—")
-        .replace(/^\s*chapter\b\s*/i, "")
-        .trim() || "—";
-    setDashboardText("homeGwChapter", currentGameweek
-        ? `Chapter ${chapterLabel} · ${gwStatus.toLowerCase()} gameweek`
-        : "No current gameweek is available in the registry.");
+    const forestState = forestRankingState(); // "loading" | "partial" | "unavailable" | "loaded"
+    const isLoaded = forestPublicLoaded === true;
+    const meta = forestPublicMeta || {};
+    const players = isLoaded ? [...forestPlayersById.values()] : [];
+    const challenges = Array.isArray(forestChallenges) ? forestChallenges : [];
 
-    const completedFixtures = currentMatches.filter(match =>
-        String(match.status || "").toUpperCase() === "COMPLETED"
-    ).length;
-    const pendingFixtures = currentMatches.filter(match =>
-        String(match.status || "").toUpperCase() !== "COMPLETED"
-    ).length;
-    setDashboardText("homeFixtureTotal", matchesLoadedFromDatabase ? currentMatches.length : "—");
-    setDashboardText("homeFixtureCompleted", matchesLoadedFromDatabase ? completedFixtures : "—");
-    setDashboardText("homeFixturePending", matchesLoadedFromDatabase ? pendingFixtures : "—");
+    // ----- Registry Status -----
+    setDashboardText("homeRegistryStatus", isLoaded
+        ? "FOREST REGISTRY // CONNECTED"
+        : forestState === "loading" ? "FOREST REGISTRY // LOADING…"
+        : forestState === "partial" ? "FOREST REGISTRY // INCOMPLETE"
+        : "FOREST REGISTRY // UNAVAILABLE");
 
-    const byePlayer = currentGameweekBye ? getPlayerById(currentGameweekBye.player_id) : null;
-    setDashboardText("homeByeName", byePlayer ? byePlayer.name : "NO BYE RECORDED");
-    setDashboardText("homeByeNote", currentGameweekBye
-        ? "Official bye record for this gameweek."
-        : matchesLoadedFromDatabase ? "No bye is recorded for this gameweek."
-        : "Bye information is unavailable until fixtures load.");
+    // ----- Cohort Overview (the 14 survivors) -----
+    const totalSurvivors = meta.player_count ?? (isLoaded ? 14 : "—");
+    const totalHearts = meta.total_hearts ?? "—";
+    const cleanCount = meta.clean_count ?? "—";
+    const infectedCount = meta.infected_count ?? "—";
+    const mutatedCount = meta.mutated_count ?? "—";
+    const criticalCount = meta.critical_count ?? "—";
+    const stableCount = (isLoaded && typeof criticalCount === "number") ? 14 - criticalCount : "—";
 
-    const featuredSurvivor = loaded
-        ? getSortedRoster(roster.filter(player => player.is_active === true))[0]
-        : null;
-    setDashboardText("homeFeaturedName", featuredSurvivor ? featuredSurvivor.name : "Survivor data unavailable");
-    // P25: bind featured-survivor survival state only when that player is in
-    // the live Forest cohort; otherwise keep the honest placeholder.
-    const featuredForest = featuredSurvivor ? getForestEntry(featuredSurvivor.id) : null;
-    setDashboardText("homeFeaturedState", featuredSurvivor
-        ? (featuredForest ? `SURVIVAL STATUS — ${featuredForest.survival_status} · ${featuredForest.infection_status}` : "SURVIVAL STATUS — NOT PUBLISHED YET")
-        : "REGISTRY PENDING");
-    setDashboardText("homeFeaturedHearts", featuredSurvivor
-        ? (featuredForest ? String(featuredForest.hearts) : "NOT PUBLISHED")
-        : "—");
-    setDashboardText("homeFeaturedMedkits", featuredSurvivor
-        ? (featuredForest ? String(featuredForest.medkits) : "NOT PUBLISHED")
-        : "—");
-    setDashboardText("homeFeaturedAntidotes", featuredSurvivor
-        ? (featuredForest ? String(featuredForest.antidotes) : "NOT PUBLISHED")
-        : "—");
-    setDashboardText("homeFeaturedPoints", featuredSurvivor && getGameweekPoints(featuredSurvivor) !== null
-        ? getGameweekPoints(featuredSurvivor) : "—");
-    setDashboardText("homeFeaturedPointsLabel", gwPointsGameweek ? `GW${gwPointsGameweek.gw_number} PTS` : "LATEST PTS");
-    setDashboardText("homeFeaturedMeta", featuredSurvivor
-        ? "Highest-ranked active survivor by the official standings order."
-        : "The featured survivor is selected from verified active player records.");
+    // Update data-stat elements for cohort overview
+    const cohortStats = {
+        survivors: totalSurvivors,
+        hearts: totalHearts,
+        clean: cleanCount,
+        infected: infectedCount,
+        mutated: mutatedCount,
+        stable: stableCount,
+        critical: criticalCount
+    };
+    Object.entries(cohortStats).forEach(([key, value]) => {
+        document.querySelectorAll(`[data-stat="${key}"]`).forEach(el => el.textContent = value);
+    });
 
-    // P25: live Chapter III survival tiles (dashboard + standings) bind only
-    // from the validated public Forest cohort; placeholders stay otherwise.
-    if (forestPublicLoaded && forestPublicMeta) {
-        const criticalCount = Number(forestPublicMeta.critical_count) || 0;
+    // ----- Current Chapter III Gameweek -----
+    // Derive from challenges (active assignments) or meta if available
+    let currentGwLabel = "GW—";
+    let currentGwStatus = "—";
+    let gwChapterLabel = "—";
+
+    if (isLoaded && challenges.length > 0) {
+        // Find the challenge with the highest GW number that has opened or is current
+        const now = new Date();
+        let activeGw = null;
+        for (const ch of challenges) {
+            if (ch.gw_number != null) {
+                const opens = ch.opens_at ? new Date(ch.opens_at) : null;
+                const deadline = ch.deadline_at ? new Date(ch.deadline_at) : null;
+                if ((!opens || opens <= now) && (!deadline || deadline >= now)) {
+                    if (activeGw === null || ch.gw_number > activeGw.gw_number) {
+                        activeGw = ch;
+                    }
+                }
+            }
+        }
+        // Fallback: latest GW with any challenge
+        if (!activeGw) {
+            for (const ch of challenges) {
+                if (ch.gw_number != null && (activeGw === null || ch.gw_number > activeGw.gw_number)) {
+                    activeGw = ch;
+                }
+            }
+        }
+        if (activeGw) {
+            currentGwLabel = `GW${activeGw.gw_number}`;
+            const opens = activeGw.opens_at ? new Date(activeGw.opens_at) : null;
+            const deadline = activeGw.deadline_at ? new Date(activeGw.deadline_at) : null;
+            if (opens && opens > now) currentGwStatus = "SCHEDULED";
+            else if (deadline && deadline < now) currentGwStatus = "CLOSED";
+            else currentGwStatus = "ACTIVE";
+        }
+    }
+
+    // Chapter label from meta or challenges
+    if (isLoaded) {
+        gwChapterLabel = "CHAPTER III — THE FOREST";
+        if (currentGwLabel !== "GW—") {
+            gwChapterLabel += ` · ${currentGwLabel} ${currentGwStatus.toLowerCase()}`;
+        }
+    }
+
+    setDashboardText("homeGwNumber", currentGwLabel);
+    setDashboardText("homeGwStatus", currentGwStatus);
+    setDashboardText("homeGwChapter", gwChapterLabel);
+
+    // ----- Fixtures / Challenges Summary -----
+    const activeChallenges = challenges.filter(ch => {
+        const now = new Date();
+        const opens = ch.opens_at ? new Date(ch.opens_at) : null;
+        const deadline = ch.deadline_at ? new Date(ch.deadline_at) : null;
+        return (!opens || opens <= now) && (!deadline || deadline >= now);
+    }).length;
+    const completedChallenges = challenges.filter(ch => {
+        const deadline = ch.deadline_at ? new Date(ch.deadline_at) : null;
+        return deadline && deadline < new Date();
+    }).length;
+    const totalChallenges = challenges.length;
+
+    setDashboardText("homeFixtureTotal", isLoaded ? String(totalChallenges) : "—");
+    setDashboardText("homeFixtureCompleted", isLoaded ? String(completedChallenges) : "—");
+    setDashboardText("homeFixturePending", isLoaded ? String(totalChallenges - completedChallenges) : "—");
+
+    // Update data-stat for challenges metric
+    document.querySelectorAll('[data-stat="challenges"]').forEach(el => {
+        el.textContent = isLoaded ? `${completedChallenges}/${totalChallenges}` : "—/—";
+    });
+
+    // ----- Bye / Rest (not applicable in Chapter III 14-player cohort) -----
+    setDashboardText("homeByeName", isLoaded ? "N/A (14-PLAYER COHORT)" : "—");
+    setDashboardText("homeByeNote", isLoaded
+        ? "Chapter III uses a fixed 14-player cohort with no bye rounds."
+        : "Bye information unavailable — Forest registry not loaded.");
+
+    // ----- Top Score → Chapter III: Highest Survival Points (Featured Player) -----
+    const forestRanking = getForestRankingEntries();
+    const featuredEntry = forestRanking ? forestRanking[0] : null;
+    const topSp = featuredEntry ? featuredEntry.survival_points : null;
+    const topSpLabel = featuredEntry ? "SURVIVAL PTS LEADER" : "—";
+
+    // Update data-stat for topscore (repurposed for SP leader)
+    document.querySelectorAll('[data-stat="topscore"]').forEach(el => el.textContent = topSp !== null ? topSp : "—");
+    document.querySelectorAll('[data-stat="topscorelabel"]').forEach(el => el.textContent = topSpLabel);
+
+    // ----- Featured Player (already using Forest ranking from P1) -----
+    setDashboardText("homeFeaturedName", featuredEntry
+        ? forestEntryDisplayName(featuredEntry)
+        : forestState === "loading" ? "Loading Forest ranking…" : "Forest ranking unavailable");
+    setDashboardText("homeFeaturedState", featuredEntry
+        ? `RANK #${String(featuredEntry.rank).padStart(2, "0")} — ${featuredEntry.survival_status} · ${featuredEntry.infection_status}`
+        : forestState === "loading" ? "FOREST RANKING LOADING" : "FOREST RANKING UNAVAILABLE");
+    setDashboardText("homeFeaturedHearts", featuredEntry ? String(featuredEntry.hearts) : "—");
+    setDashboardText("homeFeaturedMedkits", featuredEntry ? String(featuredEntry.medkits) : "—");
+    setDashboardText("homeFeaturedAntidotes", featuredEntry ? String(featuredEntry.antidotes) : "—");
+    setDashboardText("homeFeaturedPoints", featuredEntry ? featuredEntry.survival_points : "—");
+    setDashboardText("homeFeaturedPointsLabel", "SURVIVAL PTS");
+    setDashboardText("homeFeaturedMeta", featuredEntry
+        ? "Top of the official Forest ranking — Survival Points, then Hearts."
+        : "The featured survivor is the #1 of the official Chapter III Forest ranking once it loads.");
+
+    // ----- Survival Status Tiles (STABLE / CRITICAL) -----
+    if (isLoaded && meta) {
         const survivalText = criticalCount > 0 ? `${criticalCount} CRITICAL` : "ALL STABLE";
         document.querySelectorAll(".metric-status-value, .lb-stat-status-value").forEach(element => {
             element.textContent = survivalText;
@@ -953,19 +1056,17 @@ function syncPageLabels() {
     }
 
     if (subtitle) {
-        subtitle.textContent = currentGameweek
-            ? `Field order by current state • ${gwLabel} ${String(currentGameweek.status || "").toLowerCase()}`
-            : "Field order by current state • Registry unavailable";
+        subtitle.textContent = getForestRankingEntries()
+            ? `Forest ranking by Survival Points, then Hearts • ${gwLabel}`
+            : `Forest ranking unavailable • ${gwLabel}`;
     }
 
     if (pointsHeader) {
-        pointsHeader.textContent = getPointsHeaderLabel();
+        pointsHeader.textContent = "Survival Points";
     }
 
     if (dossierKicker) {
-        dossierKicker.textContent = gwPointsGameweek
-            ? `Field Registry // ${getPointsGwLabel()} Points`
-            : "Field Registry";
+        dossierKicker.textContent = "Field Registry // Survival Points";
     }
 }
 
