@@ -13,16 +13,18 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script>
-    const SUPABASE_URL =
-      "https://xpaouenjkfdynjkhbsrb.supabase.co";
+  <script src="/supabase-config.js"></script>
 
-    const SUPABASE_KEY =
-      "sb_publishable_VhZK3TH1dyphsH8HzoWGmQ_kF4VLQie";
+  <script>
+    const supabaseConfig = window.TLF_SUPABASE_CONFIG;
+
+    if (!supabaseConfig) {
+      throw new Error("SUPABASE_CONFIG_MISSING");
+    }
 
     const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
+      supabaseConfig.url,
+      supabaseConfig.publishableKey
     );
 
     async function runTests() {

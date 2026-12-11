@@ -3,17 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#050604">
+    <meta name="theme-color" content="#060a07">
     <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/jpeg" href="assets/illustrations/tournament-groupe-logo.jpg">
+    <link rel="apple-touch-icon" href="assets/illustrations/tournament-groupe-logo.jpg">
     <title>THE LAST OF FPL — Official Survival Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Teko:wght@600;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="assets/illustrations/hero-endure-city.jpg">
-    <link rel="preload" as="image" href="assets/illustrations/chapter-2-the-infection.jpg">
+    <link rel="preload" as="image" href="assets/illustrations/chapter-3-the-forest.jpg">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="chapter2.css">
+    <link rel="stylesheet" href="forest.css">
 
     <!-- Vercel Web Analytics (static HTML) -->
     <script>
@@ -30,7 +33,7 @@
         <div class="container nav-container">
             <div class="logo-box" onclick="switchTab('home')">
                 <span class="logo-mark">
-                    <img src="assets/illustrations/tournament%20groupe%20logo.jpg" alt="Official THE LAST OF FPL tournament logo" width="640" height="640" decoding="async">
+                    <img src="assets/illustrations/tournament-groupe-logo.jpg" alt="Official THE LAST OF FPL tournament logo" width="640" height="640" decoding="async">
                 </span>
                 <div class="logo-text">
                     <h1>THE LAST OF <span class="green-text">FPL</span></h1>
@@ -40,14 +43,14 @@
 
             <div class="nav-sector" aria-hidden="true">
                 <span class="nav-sector-dot"></span>
-                <span>CH.02</span>
-                <strong>INFECTION</strong>
+                <span>CH.03</span>
+                <strong>THE FOREST</strong>
             </div>
 
             <nav class="nav-links" aria-label="Primary navigation">
                 <button class="nav-btn active" aria-current="page" onclick="switchTab('home')">OVERVIEW</button>
                 <button class="nav-btn" onclick="switchTab('chapters')">CHAPTERS</button>
-                <button class="nav-btn" onclick="switchTab('infected')">INFECTED</button>
+                <button class="nav-btn" onclick="switchTab('infected')">SURVIVAL</button>
                 <button class="nav-btn" onclick="switchTab('community')">COMMUNITY</button>
                 <button class="nav-btn" onclick="switchTab('leaderboard')">STANDINGS</button>
                 <button class="nav-btn" onclick="switchTab('matchups')">MATCHES</button>
@@ -68,22 +71,22 @@
                 </div>
                 <div class="dash-hero-grid">
                     <div class="dash-hero-copy">
-                        <p class="dash-chapter">CHAPTER II <span>/</span> THE INFECTION</p>
+                        <p class="dash-chapter">CHAPTER III <span>/</span> THE FOREST</p>
                         <h1 id="dashboardTitle">THE LAST OF<br><em>FPL</em></h1>
-                        <p class="dash-hero-slogan">SURVIVAL IS NOT GUARANTEED.</p>
-                        <p class="dash-intro">The quarantine has fallen. Every fixture can change a survivor’s fate. Follow the standings, track the infected, and see who makes it through the next gameweek.</p>
+                        <p class="dash-hero-slogan">THE FOREST DECIDES WHO SURVIVES.</p>
+                        <p class="dash-intro">Beyond the quarantine lies the forest — deep trails, hidden dangers, and survivors fighting for every heart. Follow the standings, track the fixture cycles, and see who makes it out alive.</p>
                         <div class="dash-actions">
                             <button class="dash-btn dash-btn-primary" type="button" onclick="switchTab('leaderboard')">VIEW SURVIVORS <span aria-hidden="true">↗</span></button>
                             <button class="dash-btn dash-btn-ghost" type="button" onclick="switchTab('matchups')">MATCH CENTER <span aria-hidden="true">→</span></button>
                             <button class="dash-btn dash-btn-ghost" type="button" onclick="switchTab('chapters')">EXPLORE CHAPTERS <span aria-hidden="true">→</span></button>
                         </div>
-                        <div class="dash-hero-foot"><span class="dash-pulse" aria-hidden="true"></span> FIELD REPORT // CHAPTER II ACTIVE <b>GW09—GW14</b></div>
+                        <div class="dash-hero-foot"><span class="dash-pulse" aria-hidden="true"></span> FIELD REPORT // CHAPTER III ACTIVE <b>GW15—GW22</b></div>
                     </div>
                     <aside class="dash-hero-art" aria-label="Official EMPERORES KINGDOM FANTASY group artwork">
                         <div class="dash-art-frame">
-                            <img src="assets/illustrations/tournament%20groupe%20logo.jpg" alt="Official THE LAST OF FPL group artwork" width="640" height="640">
+                            <img src="assets/illustrations/tournament-groupe-logo.jpg" alt="Official THE LAST OF FPL group artwork" width="640" height="640">
                         </div>
-                        <span class="dash-art-index">EKF / FIELD DIVISION / 02</span>
+                        <span class="dash-art-index">EKF / FIELD DIVISION / 03</span>
                     </aside>
                 </div>
                 <div class="dash-bottom-line"><span>NO ONE SURVIVES ALONE</span><span>THE LAST OF FPL <b aria-hidden="true">●</b> OFFICIAL TOURNAMENT PORTAL</span></div>
@@ -96,14 +99,14 @@
                 <p>Verified tournament records<br>Updated from the registry</p>
             </div>
             <div class="dash-metrics">
-                <article class="dash-metric dash-metric-featured"><span class="dash-metric-label">ACTIVE SURVIVORS</span><strong data-stat="active">—</strong><small>STILL IN THE FIGHT</small></article>
-                <article class="dash-metric metric-safe"><span class="dash-metric-label">SAFE</span><strong data-stat="safe">—</strong><small data-stat-pct="safe">(—%)</small></article>
-                <article class="dash-metric metric-normal"><span class="dash-metric-label">NORMAL</span><strong data-stat="normal">—</strong><small data-stat-pct="normal">(—%)</small></article>
-                <article class="dash-metric metric-danger"><span class="dash-metric-label">DANGER</span><strong data-stat="danger">—</strong><small data-stat-pct="danger">(—%)</small></article>
-                <article class="dash-metric metric-infected"><span class="dash-metric-label">INFECTED</span><strong data-stat="infected">—</strong><small>CONFIRMED CASES</small></article>
-                <article class="dash-metric metric-eliminated"><span class="dash-metric-label">ELIMINATED</span><strong data-stat="eliminated">—</strong><small>NO LONGER ACTIVE</small></article>
+                <article class="dash-metric dash-metric-featured metric-inplay"><span class="dash-metric-label">SURVIVORS IN PLAY</span><strong data-stat="inplay">—</strong><small>IN CURRENT FIXTURES</small></article>
+                <article class="dash-metric metric-currentgw"><span class="dash-metric-label">CURRENT GAMEWEEK</span><strong data-stat="currentgw">GW—</strong><small data-stat="currentgwstatus">—</small></article>
+                <article class="dash-metric metric-fixtures"><span class="dash-metric-label">FIXTURES</span><strong data-stat="fixtures">—/—</strong><small>COMPLETED · THIS GW</small></article>
+                <article class="dash-metric metric-topscore"><span class="dash-metric-label">LATEST GW — TOP SCORE</span><strong data-stat="topscore">—</strong><small data-stat="topscorelabel">LATEST COMPLETED GW</small></article>
+                <article class="dash-metric metric-bye"><span class="dash-metric-label">BYE</span><strong data-stat="bye">—</strong><small>THIS GAMEWEEK</small></article>
+                <article class="dash-metric metric-survivalstatus"><span class="dash-metric-label">SURVIVAL STATUS</span><strong class="metric-status-value">NOT PUBLISHED YET</strong><small>CHAPTER III LIVE STATE</small></article>
             </div>
-            <div class="dash-heart-strip"><span class="dash-heart-icon" aria-hidden="true">♥</span><span>TOTAL REMAINING HEARTS</span><strong id="sectorHearts">—</strong><small>ACROSS THE SURVIVOR REGISTRY</small></div>
+            <div class="dash-heart-strip metric-message-strip"><span class="dash-heart-icon" aria-hidden="true">♥</span><span class="metric-message-main">0 HEARTS ≠ ELIMINATION</span><strong class="metric-message-sub">SURVIVAL MUST BE EARNED.</strong><button type="button" class="metric-message-link" onclick="switchTab('infected')">SURVIVAL SYSTEM <span aria-hidden="true">↗</span></button></div>
         </section>
 
         <section class="dash-operations dash-shell" aria-label="Current gameweek operations">
@@ -145,6 +148,8 @@
                 </div>
                 <div class="dash-survivor-stats">
                     <div><strong id="homeFeaturedHearts">—</strong><span>HEARTS</span></div>
+                    <div><strong id="homeFeaturedMedkits">—</strong><span>MEDKITS</span></div>
+                    <div><strong id="homeFeaturedAntidotes">—</strong><span>ANTIDOTES</span></div>
                     <div><strong id="homeFeaturedPoints">—</strong><span id="homeFeaturedPointsLabel">LATEST PTS</span></div>
                 </div>
             </article>
@@ -156,7 +161,7 @@
             </div>
             <div class="dash-access-grid">
                 <button type="button" onclick="switchTab('chapters')"><span>01</span><strong>CHAPTERS</strong><small>THE SURVIVAL JOURNEY</small><b aria-hidden="true">↗</b></button>
-                <button type="button" onclick="switchTab('infected')"><span>02</span><strong>INFECTED</strong><small>CONFIRMED CASE FILES</small><b aria-hidden="true">↗</b></button>
+                <button type="button" onclick="switchTab('infected')"><span>02</span><strong>SURVIVAL</strong><small>HEARTS, RESOURCES & RECOVERY</small><b aria-hidden="true">↗</b></button>
                 <button type="button" onclick="switchTab('community')"><span>03</span><strong>COMMUNITY</strong><small>THE SURVIVOR NETWORK</small><b aria-hidden="true">↗</b></button>
                 <button type="button" onclick="switchTab('rules')"><span>04</span><strong>RULES & LORE</strong><small>KNOW THE RULES</small><b aria-hidden="true">↗</b></button>
             </div>
@@ -172,7 +177,7 @@
 
             <div class="journey-board" aria-label="Chapter journey overview">
                 <div class="journey-stat" data-journey="completed">
-                    <span class="journey-num" id="journeyCompleted">02</span>
+                    <span class="journey-num" id="journeyCompleted">03</span>
                     <span class="journey-lbl">Completed</span>
                 </div>
                 <div class="journey-stat" data-journey="active">
@@ -180,7 +185,7 @@
                     <span class="journey-lbl">Active Sector</span>
                 </div>
                 <div class="journey-stat" data-journey="locked">
-                    <span class="journey-num" id="journeyLocked">05</span>
+                    <span class="journey-num" id="journeyLocked">04</span>
                     <span class="journey-lbl">Sealed Ahead</span>
                 </div>
                 <div class="journey-route">
@@ -192,14 +197,14 @@
             <div class="chapters-vertical-list">
                 <div class="c2-group-head" data-group="archived">
                     <span class="c2-label">Archived Chapters</span>
-                    <span class="c2-group-count">02 Files // Closed</span>
+                    <span class="c2-group-count">03 Files // Closed</span>
                 </div>
 
                 <div class="chapter-row completed c2-file c2-file-start" style="--chapter-art: url('assets/illustrations/chapter-0-the-outbreak.jpg');">
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge">COMPLETED</div>
                         <div class="chap-info">
-                            <h3>🕯️ Chapter 0 — THE OUTBREAK</h3>
+                            <h3>Chapter 0 — THE OUTBREAK</h3>
                             <span class="chap-span">GW3</span>
                             <p lang="ar" dir="rtl">البداية وتصنيف المشاركين الـ24 إلى SAFE وNORMAL وDANGER، دون مواجهات أو إقصاء.</p>
                         </div>
@@ -214,13 +219,28 @@
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge">COMPLETED</div>
                         <div class="chap-info">
-                            <h3>🏙️ Chapter I — QUARANTINE ZONE</h3>
+                            <h3>Chapter I — QUARANTINE ZONE</h3>
                             <span class="chap-span">GW4 — GW8</span>
-                            <p lang="ar" dir="rtl">مواجهات مباشرة 1v1، وتغيّر الحالات، ونظام الأرواح ❤️. لا يوجد إقصاء مباشر خلال هذا الفصل.</p>
+                            <p lang="ar" dir="rtl">مواجهات مباشرة 1v1، وتغيّر الحالات، ونظام القلوب. لا يوجد إقصاء مباشر خلال هذا الفصل.</p>
                         </div>
                     </div>
                     <figure class="chapter-visual">
                         <img src="assets/illustrations/chapter-1-quarantine-zone.jpg" alt="Quarantine zone perimeter wall and gate under a pale grey sky" width="1280" height="731" loading="lazy">
+                        <span class="chapter-visual-tag" aria-hidden="true">FIELD RECORD</span>
+                    </figure>
+                </div>
+
+                <div class="chapter-row completed c2-file c2-file-start" style="--chapter-art: url('assets/illustrations/chapter-2-the-infection.jpg');">
+                    <div class="chapter-content-wrapper">
+                        <div class="chap-status-badge">COMPLETED</div>
+                        <div class="chap-info">
+                            <h3>Chapter II — THE INFECTION</h3>
+                            <span class="chap-span">GW9 — GW14</span>
+                            <p lang="ar" dir="rtl">الفصل الذي أدخل العدوى الدائمة إلى البطولة لأول مرة وأعاد تشكيل المنافسة حتى نهايته.</p>
+                        </div>
+                    </div>
+                    <figure class="chapter-visual">
+                        <img src="assets/illustrations/chapter-2-the-infection.jpg" alt="Flooded underpass overtaken by creeping fungal growth" width="1280" height="731" loading="lazy">
                         <span class="chapter-visual-tag" aria-hidden="true">FIELD RECORD</span>
                     </figure>
                 </div>
@@ -230,35 +250,16 @@
                     <span class="c2-group-count"><span class="c2-live-dot" aria-hidden="true"></span>01 File // Unsealed</span>
                 </div>
 
-                <div class="chapter-row active-now c2-active-file" style="--chapter-art: url('assets/illustrations/chapter-2-the-infection.jpg');">
+                <div class="chapter-row active-now c2-active-file" style="--chapter-art: url('assets/illustrations/chapter-3-the-forest.jpg');">
                     <span class="c2-current-flag" aria-hidden="true">Current Sector</span>
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge active-tag">ACTIVE</div>
                         <div class="chap-info">
-                            <h3>☣️ Chapter II — THE INFECTION</h3>
-                            <span class="chap-span">GW9 — GW14</span>
-                            <p lang="ar" dir="rtl">ظهور العدوى، ارتفاع المخاطر، وبداية الإقصاء الحقيقي؛ الوصول إلى صفر روح يعني الخروج من البطولة.</p>
-                            <p class="c2-active-brief" lang="en">The quarantine is breached. The infection has reached the field — every heart lost from here brings a survivor closer to permanent elimination.</p>
-                        </div>
-                    </div>
-                    <figure class="chapter-visual">
-                        <img src="assets/illustrations/chapter-2-the-infection.jpg" alt="Flooded underpass overtaken by creeping fungal growth" width="1280" height="731" loading="lazy">
-                        <span class="chapter-visual-tag" aria-hidden="true">FIELD RECORD</span>
-                    </figure>
-                </div>
-
-                <div class="c2-group-head" data-group="locked">
-                    <span class="c2-label">Classified // Unknown</span>
-                    <span class="c2-group-count">05 Files // Sealed</span>
-                </div>
-
-                <div class="chapter-row locked c2-file c2-file-start" style="--chapter-art: url('assets/illustrations/chapter-3-the-forest.jpg');">
-                    <div class="chapter-content-wrapper">
-                        <div class="chap-status-badge lock-tag">LOCKED</div>
-                        <div class="chap-info">
-                            <h3>🌲 Chapter III — THE FOREST</h3>
+                            <h3>Chapter III — THE FOREST</h3>
                             <span class="chap-span">GW15 — GW22</span>
-                            <p lang="ar" dir="rtl">مرحلة الموارد وأدوات النجاة مثل MEDKIT، مع أحداث خاصة قد تغيّر مجرى المنافسة.</p>
+                            <p lang="ar" dir="rtl">الفصل الحالي: النجاة في الغابة تُبنى على القلوب والموارد والأدوات. الوصول إلى صفر قلوب يجعلك في حالة حرجة — لكنه لا يُقصيك من البطولة.</p>
+                            <p class="c2-active-brief" lang="en">The forest is the current sector. Survival is earned heart by heart — and reaching zero hearts never means elimination.</p>
+                            <button type="button" class="chap-cta" onclick="switchTab('infected')">SURVIVAL SYSTEM <span aria-hidden="true">↗</span></button>
                         </div>
                     </div>
                     <figure class="chapter-visual">
@@ -267,11 +268,17 @@
                     </figure>
                 </div>
 
+                <div class="c2-group-head" data-group="locked">
+                    <span class="c2-label">Classified // Unknown</span>
+                    <span class="c2-group-count">04 Files // Sealed</span>
+                </div>
+                <p class="chap-sealed-note">فصول مختومة من خريطة طريق البطولة — تلميحات مستقبلية لا أحداث جارية ولا قواعد مؤكدة بعد. تُفتح تباعاً مع تقدّم الجولات.</p>
+
                 <div class="chapter-row locked c2-file c2-file-end" style="--chapter-art: url('assets/illustrations/chapter-4-the-tunnels.jpg');">
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge lock-tag">LOCKED</div>
                         <div class="chap-info">
-                            <h3>🚇 Chapter IV — THE TUNNELS</h3>
+                            <h3>Chapter IV — THE TUNNELS</h3>
                             <span class="chap-span">GW23 — GW30</span>
                             <p lang="ar" dir="rtl">أنفاق خطرة، وظهور Clickers في جولات خاصة، ومواجهات أكثر صعوبة.</p>
                         </div>
@@ -286,7 +293,7 @@
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge lock-tag">LOCKED</div>
                         <div class="chap-info">
-                            <h3>🏔️ Chapter V — JACKSON</h3>
+                            <h3>Chapter V — JACKSON</h3>
                             <span class="chap-span">GW31 — GW34</span>
                             <p lang="ar" dir="rtl">مرحلة الناجين المتبقين، مع تقليص المنافسة نحو الأربعة الأوائل.</p>
                         </div>
@@ -301,7 +308,7 @@
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge lock-tag">LOCKED</div>
                         <div class="chap-info">
-                            <h3>🔥 Chapter VI — FIREFLY WAR</h3>
+                            <h3>Chapter VI — FIREFLY WAR</h3>
                             <span class="chap-span">GW35 — GW37</span>
                             <p lang="ar" dir="rtl">صراع المرحلة الأخيرة لتحديد المتأهلين إلى النهائي.</p>
                         </div>
@@ -316,7 +323,7 @@
                     <div class="chapter-content-wrapper">
                         <div class="chap-status-badge lock-tag">GRAND FINAL</div>
                         <div class="chap-info">
-                            <h3>🏥 GW38 — THE HOSPITAL: THE FINAL</h3>
+                            <h3>GW38 — THE HOSPITAL: THE FINAL</h3>
                             <span class="chap-span">GW38</span>
                             <p lang="ar" dir="rtl">المواجهة الأخيرة بين الناجيين الأخيرين لتحديد البطل: <strong>THE LAST MANAGER</strong>.</p>
                         </div>
@@ -330,73 +337,229 @@
         </div>
     </main>
 
-    <!-- PAGE: INFECTED -->
+    <!-- PAGE: SURVIVAL (Chapter III — THE FOREST). DOM hook id="page-infected" preserved. -->
     <main id="page-infected" class="tab-page">
-        <div class="container">
-            <div class="c2-infected-head">
-                <div class="c2-infected-intro">
-                    <span class="page-kicker">Outbreak // Contagion Log</span>
-                    <h2 class="section-heading text-left">INFECTED</h2>
-                    <p class="sub-heading">Confirmed case files pulled from the tournament registry. Infection is curated by the organizer and is never derived from DANGER status or remaining hearts.</p>
+        <div class="container sv-shell">
+            <div class="sv-hero">
+                <div class="sv-hero-copy">
+                    <span class="page-kicker">Survival // The Forest</span>
+                    <h2 class="section-heading text-left sv-title">SURVIVAL</h2>
+                    <p class="sub-heading sv-lead">In Chapter III the forest decides who survives. Hearts are lost and earned in every duel, danger rises at zero — and nobody is eliminated just for hitting bottom.</p>
+                    <div class="sv-hero-actions">
+                        <button type="button" class="sv-btn sv-btn-primary" onclick="switchTab('leaderboard')">VIEW STANDINGS <span aria-hidden="true">↗</span></button>
+                        <button type="button" class="sv-btn" onclick="switchTab('rules')">FULL RULES <span aria-hidden="true">→</span></button>
+                    </div>
                 </div>
-                <aside class="c2-case-meter" aria-label="Confirmed infected count">
-                    <span class="c2-label">Case Counter</span>
-                    <p class="c2-case-total"><span id="infectedTotal">&mdash;</span></p>
-                    <p class="c2-case-caption">Confirmed Infected</p>
-                    <dl class="c2-case-meta">
-                        <div><dt>Registry</dt><dd id="infectedRegistry">&mdash;</dd></div>
-                        <div><dt>Sector</dt><dd>02 // GW9&ndash;GW14</dd></div>
+                <aside class="sv-meter" aria-label="Chapter III survivor count">
+                    <span class="sv-label">Chapter III Survivors</span>
+                    <p class="sv-total"><span id="infectedTotal">14</span></p>
+                    <p class="sv-caption">Entering the forest</p>
+                    <dl class="sv-meta">
+                        <div><dt>Registry</dt><dd id="infectedRegistry">Chapter III // GW15–GW22</dd></div>
+                        <div><dt>Sector</dt><dd>03 // THE FOREST</dd></div>
                         <div><dt>Watch</dt><dd>Active</dd></div>
                     </dl>
                 </aside>
             </div>
 
-            <div class="c2-infected-notice" role="note">
-                <span class="c2-hazard-bar" aria-hidden="true"></span>
-                <span class="c2-notice-code" id="infectedCaseRange">BIOHAZARD // CASE FILES</span>
-                <span class="c2-notice-text">Confirmed cases only &mdash; a heart count or DANGER tag never adds a case.</span>
+            <div class="sv-notice" role="note">
+                <span class="sv-notice-bar" aria-hidden="true"></span>
+                <span class="sv-notice-code" id="infectedCaseRange">SURVIVAL // THE FOREST</span>
+                <span class="sv-notice-text">Zero hearts is not elimination — it is <strong>CRITICAL</strong>, and the way back must be earned.</span>
             </div>
 
-            <div class="c2-infected-grid" id="infectedDossier" aria-live="polite">
-                <p class="c2-infected-loading">Retrieving confirmed case files&hellip;</p>
+            <div class="sv-stats" aria-label="Survival at a glance">
+                <article class="sv-stat"><strong id="svStatSurvivors">14</strong><span>SURVIVORS</span><small>GW15 — GW22</small></article>
+                <article class="sv-stat"><strong id="svStatInfected">9</strong><span>INFECTED AT ENTRY</span><small>Stage 1</small></article>
+                <article class="sv-stat"><strong id="svStatClean">5</strong><span>CLEAN AT ENTRY</span><small>Original five</small></article>
+                <article class="sv-stat sv-stat-hearts"><strong aria-hidden="true"><span class="sv-heart">♥</span><span class="sv-heart">♥</span><span class="sv-heart">♥</span></strong><span>HEARTS</span><small>0 — 3</small></article>
+            </div>
+
+            <section class="sv-live" aria-labelledby="svLiveTitle">
+                <div class="sv-live-head">
+                    <span class="sv-label">Live Registry // Chapter III</span>
+                    <h3 id="svLiveTitle">THE 14 SURVIVORS</h3>
+                    <p class="sv-live-meta" id="svLiveMeta">Loading the live Chapter III registry…</p>
+                </div>
+                <div class="sv-live-grid" id="svLiveGrid" aria-live="polite">
+                    <p class="sv-live-unavailable">Loading live survival status, hearts, resources and Survival Points…</p>
+                </div>
+            </section>
+
+            <div class="sv-grid" id="infectedDossier" aria-live="polite">
+                <article class="sv-card">
+                    <span class="sv-card-kicker">01 // Hearts</span>
+                    <h3>Three hearts. Every duel counts.</h3>
+                    <p>Each survivor carries <strong>0 to 3 hearts</strong>. A head-to-head win earns <strong>+1 heart</strong> (max 3); a loss costs <strong>−1 heart</strong> (min 0); a draw changes nothing.</p>
+                    <p class="sv-hearts-row" aria-hidden="true"><span class="sv-heart">♥</span><span class="sv-heart">♥</span><span class="sv-heart">♥</span><span class="sv-heart sv-heart-empty">♥</span></p>
+                </article>
+                <article class="sv-card">
+                    <span class="sv-card-kicker">02 // Survival Status</span>
+                    <h3>STABLE until the last heart falls.</h3>
+                    <p>Survival status is <strong>STABLE</strong> while hearts remain, and turns <strong>CRITICAL</strong> the moment a survivor reaches <strong>0 hearts</strong>. Status and infection stage are two separate axes — neither one replaces the other.</p>
+                    <p class="sv-pills"><span class="sv-pill sv-pill-stable">STABLE</span><span class="sv-pill sv-pill-critical">CRITICAL</span></p>
+                </article>
+                <article class="sv-card sv-card-danger">
+                    <span class="sv-card-kicker">03 // No Elimination</span>
+                    <h3>Zero hearts is not the end.</h3>
+                    <p>Reaching <strong>0 hearts does not eliminate anyone</strong> in Chapter III. A critical survivor stays in the tournament — but the road back is long, and the forest keeps moving.</p>
+                </article>
+                <article class="sv-card">
+                    <span class="sv-card-kicker">04 // Recovery</span>
+                    <h3>Earn your way out of CRITICAL.</h3>
+                    <p>Leaving <strong>CRITICAL</strong> takes <strong>3 cumulative head-to-head wins while critical</strong> plus <strong>one Medkit</strong>. Losses do not reset the wins already earned — survival rewards persistence.</p>
+                </article>
+                <article class="sv-card">
+                    <span class="sv-card-kicker">05 // Infection Stage</span>
+                    <h3>Two axes, one survivor.</h3>
+                    <p>Entry is fixed: <strong>9 survivors start INFECTED</strong> (stage 1) and <strong>5 start CLEAN</strong>. An infected survivor who loses twice in a row becomes <strong>MUTATED</strong>; the original five clean survivors never become infected.</p>
+                    <p class="sv-pills"><span class="sv-pill">INFECTED</span><span class="sv-pill sv-pill-critical">MUTATED</span><span class="sv-pill sv-pill-stable">CLEAN</span></p>
+                </article>
+                <article class="sv-card sv-card-note">
+                    <span class="sv-card-kicker">06 // Live Status</span>
+                    <h3>Live in the roster above.</h3>
+                    <p>Per-player <strong>STABLE / CRITICAL</strong> status, hearts, resources and Survival Points publish from the official Forest registry in the live roster above. If it cannot load, this page keeps the last honest state instead of guessing.</p>
+                    <div class="sv-hero-actions">
+                        <button type="button" class="sv-btn" onclick="switchTab('matchups')">MATCH CENTER <span aria-hidden="true">↗</span></button>
+                    </div>
+                </article>
             </div>
         </div>
     </main>
 
-    <!-- PAGE 3: COMMUNITY -->
-    <main id="page-community" class="tab-page">
-        <div class="container">
-            <span class="page-kicker">Signal // Community</span>
-            <div class="community-hero-card">
-                <div class="community-visual">
-                    <div class="crest-frame">
-                        <span class="crest-icon" aria-hidden="true">🛡️</span>
-                        <div class="crest-title">EMPERORES KINGDOM</div>
-                        <div class="crest-sub">11,000+ MEMBERS</div>
-                    </div>
+    <!-- PAGE 3: COMMUNITY / THE FOREST PRESS -->
+    <main id="page-community" class="tab-page" dir="rtl" lang="ar">
+        <div class="container fp-shell">
+            <span class="page-kicker fp-kicker">الصحافة الرسمية لبطولة <bdi>EMPERORES KINGDOM FANTASY</bdi></span>
+
+            <header class="fp-masthead">
+                <div class="fp-masthead-brand" dir="ltr">THE FOREST PRESS</div>
+                <p class="fp-masthead-sub">الصحافة الرسمية للبطولة — تغطية موثوقة تُبنى من السجل الرسمي وحده، دون اختلاق أو مبالغة.</p>
+                <div class="fp-masthead-meta">
+                    <span id="fpMastheadRound">بانتظار بيانات الجولة…</span>
+                    <span class="fp-masthead-sep" aria-hidden="true"></span>
+                    <span>المصدر: السجل الرسمي للبطولة</span>
                 </div>
-                <div class="community-details">
-                    <span class="tag-green">HOST & COMMUNITY</span>
-                    <h2>EMPERORES KINGDOM FANTASY</h2>
-                    <p class="lead-p">
-                        The ultimate gathering for competitive Fantasy Premier League players. Built and managed by <strong>ZIAD</strong>, creating custom multi-layered tournaments that redefine standard FPL mini-leagues.
-                    </p>
-                    <div class="specs-grid">
-                        <div class="spec-box">
-                            <strong>13K+</strong>
-                            <span>Active Members</span>
-                        </div>
-                        <div class="spec-box">
-                            <strong>24</strong>
-                            <span>Selected Survivors</span>
-                        </div>
-                        <div class="spec-box">
-                            <strong>ZIAD</strong>
-                            <span>Project Lead</span>
-                        </div>
-                    </div>
-                </div>
+            </header>
+
+            <div class="fp-breaking" id="fpBreaking" hidden>
+                <span class="fp-breaking-label">عاجل</span>
+                <p class="fp-breaking-text" id="fpBreakingText"></p>
             </div>
+
+            <section class="fp-feature" aria-labelledby="fpFeatureTitle">
+                <div class="fp-feature-media" aria-hidden="true">
+                    <span class="fp-feature-mark">EMP<span>ER</span>ORES</span>
+                </div>
+                <div class="fp-feature-copy">
+                    <span class="fp-cat">الخبر الرئيسي</span>
+                    <h2 class="fp-feature-title" id="fpFeatureTitle">جارٍ تحميل الخبر الرئيسي من السجل الرسمي…</h2>
+                    <p class="fp-feature-dek" id="fpFeatureDek"></p>
+                    <div class="fp-feature-facts" id="fpFeatureFacts"></div>
+                    <button type="button" class="fp-feature-cta" id="fpFeatureCta">متابعة الترتيب الرسمي</button>
+                </div>
+            </section>
+
+            <section class="fp-section" aria-labelledby="fpLatestTitle">
+                <div class="fp-section-head">
+                    <h3 class="fp-section-title" id="fpLatestTitle">آخر الأخبار</h3>
+                    <span class="fp-section-rule" aria-hidden="true"></span>
+                </div>
+                <div class="fp-news-grid" id="fpNewsGrid">
+                    <p class="fp-empty">جارٍ تحميل آخر الأخبار من السجل الرسمي…</p>
+                </div>
+            </section>
+
+            <section class="fp-section" aria-labelledby="fpChallengesTitle">
+                <div class="fp-section-head">
+                    <h3 class="fp-section-title" id="fpChallengesTitle">تحديات الغابة</h3>
+                    <span class="fp-section-rule" aria-hidden="true"></span>
+                </div>
+                <p class="fp-section-note" id="fpChallengesMeta">تحديات الفصل الثالث من السجل الحي الرسمي — تُعرض النتائج فقط عند تسجيلها فعلياً.</p>
+                <div class="fp-challenges-list" id="fpChallengesList" aria-live="polite">
+                    <p class="fp-empty">جارٍ تحميل تحديات الفصل الثالث من السجل الحي…</p>
+                </div>
+            </section>
+
+            <section class="fp-section" aria-labelledby="fpReportsTitle">
+                <div class="fp-section-head">
+                    <h3 class="fp-section-title" id="fpReportsTitle">تقارير وتحليلات</h3>
+                    <span class="fp-section-rule" aria-hidden="true"></span>
+                </div>
+                <div class="fp-reports-grid">
+                    <article class="fp-report-card">
+                        <h4 class="fp-report-title">قراءة في الترتيب</h4>
+                        <ul class="fp-report-list" id="fpReportRanking">
+                            <li>جارٍ تجهيز القراءة من بيانات الترتيب الرسمي…</li>
+                        </ul>
+                    </article>
+                    <article class="fp-report-card">
+                        <h4 class="fp-report-title">أرقام السجل</h4>
+                        <ul class="fp-report-list" id="fpReportStates">
+                            <li>جارٍ تجهيز الخريطة من السجل الرسمي…</li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+
+            <section class="fp-section" aria-labelledby="fpSurvivorsTitle">
+                <div class="fp-section-head">
+                    <h3 class="fp-section-title" id="fpSurvivorsTitle">ملفات الناجين</h3>
+                    <span class="fp-section-rule" aria-hidden="true"></span>
+                </div>
+                <p class="fp-section-note">بطاقات تعريفية مستمدة من السجل الرسمي وحده — دون سرد أحداث أو تصريحات منسوبة.</p>
+                <div class="fp-survivors-row" id="fpSurvivorFiles">
+                    <p class="fp-empty">جارٍ تحميل ملفات الناجين…</p>
+                </div>
+            </section>
+
+            <section class="fp-section" aria-labelledby="fpArchiveTitle">
+                <div class="fp-section-head">
+                    <h3 class="fp-section-title" id="fpArchiveTitle">أرشيف الصحيفة</h3>
+                    <span class="fp-section-rule" aria-hidden="true"></span>
+                </div>
+                <p class="fp-section-note">نتائج الجولات السابقة كما هي مسجلة رسمياً في سجل البطولة.</p>
+                <div class="fp-archive-list" id="fpArchiveList">
+                    <p class="fp-empty">جارٍ تحميل الأرشيف من السجل الرسمي…</p>
+                </div>
+            </section>
+
+            <section class="fp-section fp-about" aria-labelledby="fpAboutTitle">
+                <div class="fp-section-head">
+                    <h3 class="fp-section-title" id="fpAboutTitle">عن البطولة</h3>
+                    <span class="fp-section-rule" aria-hidden="true"></span>
+                </div>
+                <div class="community-hero-card">
+                    <div class="community-visual">
+                        <div class="crest-frame">
+                            <span class="crest-icon" aria-hidden="true">🛡️</span>
+                            <div class="crest-title" dir="ltr">EMPERORES KINGDOM</div>
+                            <div class="crest-sub"><bdi dir="ltr">11,000+</bdi> عضو</div>
+                        </div>
+                    </div>
+                    <div class="community-details">
+                        <span class="tag-green">المضيف والمجتمع</span>
+                        <h2 dir="ltr">EMPERORES KINGDOM FANTASY</h2>
+                        <p class="lead-p">
+                            التجمع الأقوى للاعبي <bdi>Premier League</bdi> التنافسيين. أسّسها ويديرها <strong><bdi>ZIAD</bdi></strong>، ليصنع بطولات متعددة الطبقات تعيد تعريف دوريات <bdi>FPL</bdi> المصغّرة المعتادة.
+                        </p>
+                        <div class="specs-grid">
+                            <div class="spec-box">
+                                <strong dir="ltr">13K+</strong>
+                                <span>عضو نشط</span>
+                            </div>
+                            <div class="spec-box">
+                                <strong dir="ltr">24</strong>
+                                <span>ناجياً مختاراً</span>
+                            </div>
+                            <div class="spec-box">
+                                <strong dir="ltr">ZIAD</strong>
+                                <span>قائد المشروع</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -421,41 +584,41 @@
                         <span class="lb-art-ring" aria-hidden="true"></span>
                         <img src="assets/illustrations/official-tournament-logo.jpg" alt="" width="160" height="160" decoding="async">
                     </div>
-                    <span class="lb-art-caption">SURVIVAL DIVISION <b>//</b> FIELD 02</span>
+                    <span class="lb-art-caption">SURVIVAL DIVISION <b>//</b> FIELD 03</span>
                 </aside>
-                <div class="lb-hero-index" aria-hidden="true"><span>EKF</span><b>02</b></div>
+                <div class="lb-hero-index" aria-hidden="true"><span>EKF</span><b>03</b></div>
             </section>
 
             <section class="lb-status-board" aria-label="Tournament status counts">
-                <article class="lb-stat-card" data-tone="active">
-                    <span class="lb-stat-label">ACTIVE SURVIVORS</span>
-                    <strong data-stat="active">—</strong>
-                    <small>STILL IN THE FIGHT</small>
+                <article class="lb-stat-card" data-tone="inplay">
+                    <span class="lb-stat-label">SURVIVORS IN PLAY</span>
+                    <strong data-stat="inplay">—</strong>
+                    <small>IN CURRENT FIXTURES</small>
                 </article>
-                <article class="lb-stat-card" data-tone="safe">
-                    <span class="lb-stat-label">SAFE</span>
-                    <strong data-stat="safe">—</strong>
-                    <small>SECURE FOR NOW</small>
+                <article class="lb-stat-card" data-tone="currentgw">
+                    <span class="lb-stat-label">CURRENT GAMEWEEK</span>
+                    <strong data-stat="currentgw">GW—</strong>
+                    <small data-stat="currentgwstatus">—</small>
                 </article>
-                <article class="lb-stat-card" data-tone="normal">
-                    <span class="lb-stat-label">NORMAL</span>
-                    <strong data-stat="normal">—</strong>
-                    <small>UNDER PRESSURE</small>
+                <article class="lb-stat-card" data-tone="fixtures">
+                    <span class="lb-stat-label">FIXTURES</span>
+                    <strong data-stat="fixtures">—/—</strong>
+                    <small>COMPLETED · THIS GW</small>
                 </article>
-                <article class="lb-stat-card" data-tone="danger">
-                    <span class="lb-stat-label">DANGER</span>
-                    <strong data-stat="danger">—</strong>
-                    <small>ONE LOSS FROM A HEART</small>
+                <article class="lb-stat-card" data-tone="topscore">
+                    <span class="lb-stat-label">LATEST GW — TOP SCORE</span>
+                    <strong data-stat="topscore">—</strong>
+                    <small data-stat="topscorelabel">LATEST COMPLETED GW</small>
                 </article>
-                <article class="lb-stat-card" data-tone="infected">
-                    <span class="lb-stat-label">INFECTED</span>
-                    <strong data-stat="infected">—</strong>
-                    <small>CONFIRMED CASES</small>
+                <article class="lb-stat-card" data-tone="bye">
+                    <span class="lb-stat-label">BYE</span>
+                    <strong data-stat="bye">—</strong>
+                    <small>THIS GAMEWEEK</small>
                 </article>
-                <article class="lb-stat-card" data-tone="eliminated">
-                    <span class="lb-stat-label">ELIMINATED</span>
-                    <strong data-stat="eliminated">—</strong>
-                    <small>OUT OF THE TOURNAMENT</small>
+                <article class="lb-stat-card" data-tone="survivalstatus">
+                    <span class="lb-stat-label">SURVIVAL STATUS</span>
+                    <strong class="lb-stat-status-value">NOT PUBLISHED YET</strong>
+                    <small>CHAPTER III LIVE STATE</small>
                 </article>
             </section>
 
@@ -476,25 +639,11 @@
                         <span class="lb-section-kicker">COMPETITIVE FIELD // OFFICIAL ORDER</span>
                         <h3 id="lb-rankings-title">SURVIVOR RANKINGS</h3>
                     </div>
-                    <span class="lb-ranking-standard">STATE <b>›</b> HEARTS <b>›</b> POINTS</span>
+                    <span class="lb-ranking-standard">OFFICIAL REGISTRY ORDER</span>
                     <p class="dossier-count lb-visible-count" id="survivorDossierCount" aria-live="polite">&mdash; SURVIVORS DISPLAYED</p>
                 </header>
 
                 <div class="lb-control-deck">
-                    <div class="lb-filter-panel">
-                        <div class="lb-control-label">
-                            <span>FILTER THE FIELD</span>
-                            <span class="lb-control-mark" aria-hidden="true">01</span>
-                        </div>
-                        <div class="filter-group">
-                            <button class="f-btn active" data-filter="ALL" aria-pressed="true" onclick="filterStandings('ALL', this)">ALL (&mdash;)</button>
-                            <button class="f-btn" data-filter="SAFE" aria-pressed="false" onclick="filterStandings('SAFE', this)">SAFE (&mdash;)</button>
-                            <button class="f-btn" data-filter="NORMAL" aria-pressed="false" onclick="filterStandings('NORMAL', this)">NORMAL (&mdash;)</button>
-                            <button class="f-btn" data-filter="DANGER" aria-pressed="false" onclick="filterStandings('DANGER', this)">DANGER (&mdash;)</button>
-                            <button class="f-btn" data-filter="INFECTED" aria-pressed="false" onclick="filterStandings('INFECTED', this)">INFECTED (&mdash;)</button>
-                        </div>
-                    </div>
-
                     <div class="standings-search" role="search" aria-label="Search survivors">
                         <label class="search-label" for="playerSearch">Search Survivors</label>
                         <div class="search-field">
@@ -509,6 +658,39 @@
                     </div>
                 </div>
 
+                <div class="cf-panel" aria-label="Chapter III filters and sorting">
+                    <div class="cf-panel-head">
+                        <span class="cf-panel-title">CHAPTER III FIELD FILTERS</span>
+                        <span class="cf-panel-note">Survival &amp; infection status publish here as soon as the public registry exposes them.</span>
+                    </div>
+                    <div class="cf-groups">
+                        <div class="cf-group" role="group" aria-label="Filter by Chapter III survival status">
+                            <span class="cf-group-label">Survival</span>
+                            <button type="button" class="cf-chip cf-active" data-cf-survival="ALL" aria-pressed="true">ALL</button>
+                            <button type="button" class="cf-chip" data-cf-survival="STABLE" aria-pressed="false">STABLE</button>
+                            <button type="button" class="cf-chip" data-cf-survival="CRITICAL" aria-pressed="false">CRITICAL</button>
+                        </div>
+                        <div class="cf-group" role="group" aria-label="Filter by Chapter III infection stage">
+                            <span class="cf-group-label">Infection</span>
+                            <button type="button" class="cf-chip cf-active" data-cf-infection="ALL" aria-pressed="true">ALL</button>
+                            <button type="button" class="cf-chip" data-cf-infection="CLEAN" aria-pressed="false">CLEAN</button>
+                            <button type="button" class="cf-chip" data-cf-infection="INFECTED" aria-pressed="false">INFECTED</button>
+                            <button type="button" class="cf-chip" data-cf-infection="MUTATED" aria-pressed="false">MUTATED</button>
+                        </div>
+                        <div class="cf-group cf-sort-group">
+                            <label class="cf-group-label" for="cfSort">Sort</label>
+                            <select id="cfSort" class="cf-sort">
+                                <option value="rank">Registry order</option>
+                                <option value="points-desc">Latest GW points · high to low</option>
+                                <option value="survival-points" disabled>Survival Points — not published yet</option>
+                            </select>
+                            <button type="button" id="cfReset" class="cf-reset">Reset all filters</button>
+                        </div>
+                    </div>
+                    <p class="cf-count" id="cfMatchCount" aria-live="polite"></p>
+                    <p class="cf-note" id="cfUnavailableNote" hidden>Chapter III survival and infection status could not be loaded from the public registry, so these filters currently match no one instead of guessing. Name search uses live registry data.</p>
+                </div>
+
                 <div class="lb-table-heading">
                     <span>RANKED SURVIVOR DOSSIER</span>
                     <span class="lb-table-live"><i aria-hidden="true"></i> VERIFIED REGISTRY</span>
@@ -519,17 +701,14 @@
                             <tr>
                                 <th scope="col">Rank</th>
                                 <th scope="col">Participant</th>
-                                <th scope="col">Current State</th>
                                 <th scope="col"><span id="standingsPointsHeader">PTS</span></th>
-                                <th scope="col">Hearts</th>
-                                <th scope="col">Threat</th>
                             </tr>
                         </thead>
                         <tbody id="standingsTable"></tbody>
                     </table>
                 </div>
                 <p class="standings-note" id="standingsPointsNote">
-                    Survivors are grouped SAFE → NORMAL → DANGER. Points load from the latest completed gameweek.
+                    Points load from the latest completed gameweek.
                 </p>
 
                 <section class="survivor-dossier" aria-labelledby="survivorDossierTitle">
@@ -542,6 +721,22 @@
                     <div class="survivor-grid" id="survivorCards"></div>
                 </section>
             </section>
+
+            <dialog id="cfProfileDialog" class="cf-dialog" aria-labelledby="cfProfileName">
+                <div class="cf-dialog-panel">
+                    <header class="cf-profile-head">
+                        <span class="cf-profile-avatar" id="cfProfileAvatar" aria-hidden="true">?</span>
+                        <div class="cf-profile-heading">
+                            <h3 id="cfProfileName">Survivor</h3>
+                            <p id="cfProfileSub">Registry profile</p>
+                        </div>
+                        <button type="button" id="cfProfileClose" class="cf-profile-close" aria-label="Close survivor profile">&times;</button>
+                    </header>
+                    <div id="cfProfileBody">
+                        <p class="cf-loading">Loading survivor profile…</p>
+                    </div>
+                </div>
+            </dialog>
         </div>
     </main>
 
@@ -551,12 +746,13 @@
             <section class="match-center-hero" aria-labelledby="matchupsTitle">
                 <div class="match-center-hero-copy">
                     <div class="match-center-brandline">
-                        <span>EMPERORES KINGDOM FANTASY</span>
+                        <span>CHAPTER III // THE FOREST</span>
                         <span>OFFICIAL MATCH CENTER</span>
                     </div>
                     <span class="page-kicker" id="matchupsKicker">Current Round // Current Gameweek</span>
                     <h2 class="section-heading text-left" id="matchupsTitle">MATCH CENTER</h2>
                     <p class="sub-heading" id="matchupSummary">Loading current fixtures&hellip;</p>
+                    <p class="match-arena-note">SURVIVAL STATUS — NOT PUBLISHED YET</p>
                 </div>
                 <dl class="match-center-stats" aria-label="Current gameweek summary">
                     <div class="match-center-stat match-center-stat--phase">
@@ -577,14 +773,6 @@
                     </div>
                 </dl>
             </section>
-
-            <div class="matchups-legend" aria-label="Survival state legend">
-                <span class="legend-item"><span class="legend-dot safe" aria-hidden="true"></span>SAFE</span>
-                <span class="legend-item"><span class="legend-dot normal" aria-hidden="true"></span>NORMAL</span>
-                <span class="legend-item"><span class="legend-dot danger" aria-hidden="true"></span>DANGER</span>
-                <span class="legend-item"><span class="legend-emoji" aria-hidden="true">🦠</span>INFECTED</span>
-                <span class="legend-note" id="matchupsLegendNote">Fixtures — awaiting results</span>
-            </div>
 
             <div class="groups-layout">
                 <div class="group-column">
@@ -614,237 +802,284 @@
     </main>
 
     <!-- PAGE 6: RULES -->
-    <main id="page-rules" class="tab-page">
-        <div class="container">
-            <span class="page-kicker">Manual // Protocol</span>
-            <h2 class="section-heading text-left">OFFICIAL SURVIVAL MANUAL</h2>
-            <div class="rules-grid">
-                <div class="rule-card">
-                    <h3>🟢 SAFE STATE</h3>
-                    <p>Reste en SAFE ou passe en NORMAL (si perd).</p>
+    <main id="page-rules" class="tab-page" dir="rtl" lang="ar">
+        <div class="container cx-shell">
+            <span class="page-kicker cx-kicker">موسوعة النجاة <bdi dir="ltr">// CODEX</bdi></span>
+            <h2 class="section-heading text-left cx-heading">الدليل الرسمي للنجاة في <bdi dir="ltr">EMPERORES KINGDOM FANTASY</bdi></h2>
+
+            <nav class="cx-index" aria-label="فهرس الموسوعة">
+                <span class="cx-index-label">فهرس الموسوعة</span>
+                <div class="cx-index-links">
+                    <a class="cx-index-link" href="#cx-world">عالم البطولة وتاريخها</a>
+                    <a class="cx-index-link" href="#cx-survival">نظام النجاة والقلوب</a>
+                    <a class="cx-index-link" href="#cx-states">حالات البقاء والعدوى</a>
+                    <a class="cx-index-link" href="#cx-h2h">المواجهات المباشرة H2H</a>
+                    <a class="cx-index-link" href="#cx-resources">الموارد: MEDKIT وANTIDOTE</a>
+                    <a class="cx-index-link" href="#cx-challenges">التحديات والمكافآت</a>
+                    <a class="cx-index-link" href="#cx-ranking">النقاط والترتيب</a>
+                    <a class="cx-index-link" href="#cx-faq">الأسئلة الشائعة</a>
                 </div>
-                <div class="rule-card">
-                    <h3>🟡 NORMAL STATE</h3>
-                    <p>Monte en SAFE (si gagne) ou tombe en DANGER (si perd).</p>
+            </nav>
+
+            <section class="cx-world" id="cx-world" aria-labelledby="cx-world-title">
+                <div class="cx-section-head">
+                    <span class="cx-section-index" aria-hidden="true">01</span>
+                    <h3 class="cx-section-title" id="cx-world-title">مقدمة عن عالم البطولة وتاريخها</h3>
                 </div>
-                <div class="rule-card">
-                    <h3>🔴 DANGER STATE</h3>
-                    <p>Monte en NORMAL (si gagne) أو perd 1 cœur (si perd).</p>
-                </div>
-                <div class="rule-card">
-                    <h3>💀 HEARTS STATS</h3>
-                    <p>3 joueurs ont perdu des cœurs (Fatima, Wld Lhaj, Abdel Chipi à 1/3 ❤️).</p>
-                </div>
-            </div>
-            <section class="c2-codex" aria-labelledby="codex-title">
-                <header class="c2-codex-head">
-                    <span class="c2-codex-kicker">Field Manual // Chapter II</span>
-                    <h3 class="c2-codex-title" id="codex-title">THE INFECTION CODEX</h3>
-                    <p class="c2-codex-lead">Ruleset governing GW9&ndash;GW14. Infection is a second, independent system layered on top of the survival rules above &mdash; it never replaces them.</p>
-                </header>
-
-                <div class="c2-codex-grid">
-                    <article class="c2-codex-entry" aria-labelledby="codex-intro">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">01</span>
-                            <h4 class="c2-codex-entry-title" id="codex-intro">Chapter II Introduction</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <p>CHAPTER II &mdash; THE INFECTION runs from GW9 to GW14: six gameweeks of the same survival format with one new variable &mdash; an infection that never goes away.</p>
-                            <p>Every survivor enters the chapter with the hearts they finished Chapter I with. Nothing is reset and nothing is restored. Hearts, statuses and infection are tracked independently, and a single defeat can still end a tournament.</p>
-                        </div>
+                <p class="cx-lead">
+                    <bdi dir="ltr">EMPERORES KINGDOM FANTASY</bdi> بطولة <bdi dir="ltr">Fantasy Premier League</bdi> خاصة ببنية نجاة متعددة الفصول، يديرها <bdi dir="ltr">ZIAD</bdi>. بدأت بتصنيف 24 لاعباً، ثم فصل العدوى الذي غيّر شكل البطولة، واليوم تقف عند أبواب الغابة: الفصل الثالث <bdi dir="ltr">CHAPTER III — THE FOREST</bdi>، حيث تُدار المخاطر بالموارد والأدوات لا بالاستبعاد وحده. هذه الموسوعة مرجع لقوانين الغابة الحالية حصراً.
+                </p>
+                <div class="cx-chapters">
+                    <article class="cx-chapter-card">
+                        <span class="cx-chapter-code" dir="ltr">CH.0</span>
+                        <h4 class="cx-chapter-name" dir="ltr">THE OUTBREAK</h4>
+                        <span class="cx-chapter-window" dir="ltr">GW3</span>
+                        <p>البداية: انطلاق البطولة وتصنيف المشاركين قبل أول مواجهة.</p>
                     </article>
-
-                    <article class="c2-codex-entry" aria-labelledby="codex-cases">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">02</span>
-                            <h4 class="c2-codex-entry-title" id="codex-cases">The Initial Infected</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <p>Two survivors enter Chapter II already infected. The roster is curated by the organizer and stays permanent for the whole chapter.</p>
-                            <ul class="c2-codex-cases">
-                                <li><span class="c2-codex-case-name">Ismail Hadrani</span></li>
-                                <li><span class="c2-codex-case-name">Abdelghafour</span></li>
-                            </ul>
-                        </div>
+                    <article class="cx-chapter-card">
+                        <span class="cx-chapter-code" dir="ltr">CH.I</span>
+                        <h4 class="cx-chapter-name" dir="ltr">QUARANTINE ZONE</h4>
+                        <span class="cx-chapter-window" dir="ltr">GW4 — GW8</span>
+                        <p>أول مواجهات مباشرة بين الناجين، وبناء أساسيات نظام النجاة.</p>
                     </article>
-
-                    <article class="c2-codex-entry" aria-labelledby="codex-transmission">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">03</span>
-                            <h4 class="c2-codex-entry-title" id="codex-transmission">Infection Transmission</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <ul class="c2-codex-list">
-                                <li>An infected player who wins infects their opponent.</li>
-                                <li>An infected player who loses does not infect their opponent.</li>
-                                <li>Infection spreads only through an infected player&rsquo;s victory.</li>
-                                <li>Infection is permanent throughout Chapter II.</li>
-                                <li>Winning or recovering hearts does not cure infection.</li>
-                            </ul>
-                        </div>
+                    <article class="cx-chapter-card">
+                        <span class="cx-chapter-code" dir="ltr">CH.II</span>
+                        <h4 class="cx-chapter-name" dir="ltr">THE INFECTION</h4>
+                        <span class="cx-chapter-window" dir="ltr">GW9 — GW14</span>
+                        <p>الفصل الذي أدخل العدوى إلى البطولة لأول مرة.</p>
                     </article>
-
-                    <article class="c2-codex-entry" aria-labelledby="codex-hearts">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">04</span>
-                            <h4 class="c2-codex-entry-title" id="codex-hearts">Heart System</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <ul class="c2-codex-list">
-                                <li>Players retain the hearts they had at the end of Chapter I.</li>
-                                <li>Hearts are not reset at the beginning of Chapter II.</li>
-                                <li>A DANGER player loses one heart upon defeat.</li>
-                                <li>An INFECTED player loses one heart upon defeat.</li>
-                                <li>If a player is both DANGER and INFECTED, they lose ONE heart only, never two.</li>
-                                <li>Winning does not restore hearts.</li>
-                            </ul>
-                            <div class="c2-codex-alert">
-                                <span class="c2-codex-alert-label">One Heart Only</span>
-                                <p>DANGER + INFECTED still costs one heart per defeat &mdash; never two.</p>
-                            </div>
-                        </div>
+                    <article class="cx-chapter-card cx-chapter-card--active">
+                        <span class="cx-chapter-code" dir="ltr">CH.III</span>
+                        <h4 class="cx-chapter-name" dir="ltr">THE FOREST</h4>
+                        <span class="cx-chapter-window" dir="ltr">GW15 — GW22</span>
+                        <p>14 ناجياً فقط، حالتا بقاء وحالات عدوى مستقلتان، موارد علاجية وتحديات — ودون أي إقصاء بسبب صفر قلوب.</p>
                     </article>
-
-                    <article class="c2-codex-entry is-wide" aria-labelledby="codex-status">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">05</span>
-                            <h4 class="c2-codex-entry-title" id="codex-status">Status &amp; Infection</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <p>The two systems are independent and are tracked separately.</p>
-                            <div class="c2-codex-systems">
-                                <div class="c2-codex-system">
-                                    <span class="c2-codex-system-label">Status</span>
-                                    <ul class="c2-codex-chips">
-                                        <li class="is-safe">SAFE</li>
-                                        <li class="is-normal">NORMAL</li>
-                                        <li class="is-danger">DANGER</li>
-                                    </ul>
-                                </div>
-                                <div class="c2-codex-system">
-                                    <span class="c2-codex-system-label">Infection</span>
-                                    <ul class="c2-codex-chips">
-                                        <li class="is-infected">INFECTED</li>
-                                        <li class="is-clear">UNINFECTED</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <p>A player can be SAFE + INFECTED, NORMAL + INFECTED, or DANGER + INFECTED. Infection does not automatically make a player DANGER.</p>
-                        </div>
-                    </article>
-
-                    <article class="c2-codex-entry is-wide" aria-labelledby="codex-transitions">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">06</span>
-                            <h4 class="c2-codex-entry-title" id="codex-transitions">Status Transitions</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <p>Chapter II uses exactly the same status transition rules as Chapter I.</p>
-                            <div class="c2-codex-table-wrap">
-                                <table class="c2-codex-table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Previous status</th>
-                                            <th scope="col">Result</th>
-                                            <th scope="col">New status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr><td>SAFE</td><td>Win</td><td>SAFE</td></tr>
-                                        <tr><td>SAFE</td><td>Loss</td><td>NORMAL</td></tr>
-                                        <tr><td>NORMAL</td><td>Win</td><td>SAFE</td></tr>
-                                        <tr><td>NORMAL</td><td>Loss</td><td>DANGER</td></tr>
-                                        <tr><td>DANGER</td><td>Win</td><td>NORMAL</td></tr>
-                                        <tr class="is-critical"><td>DANGER</td><td>Loss</td><td>DANGER + lose one heart</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <p class="c2-codex-note">The infection system does not change these transitions.</p>
-                        </div>
-                    </article>
-
-                    <article class="c2-codex-entry" aria-labelledby="codex-elimination">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">07</span>
-                            <h4 class="c2-codex-entry-title" id="codex-elimination">Elimination</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <ul class="c2-codex-list">
-                                <li>Reaching 0 hearts means permanent elimination.</li>
-                                <li>Eliminated players cannot return.</li>
-                                <li>No automatic protection exists for infected players or any status.</li>
-                            </ul>
-                            <div class="c2-codex-alert is-critical">
-                                <span class="c2-codex-alert-label">Zero Hearts</span>
-                                <p>0 HEARTS = PERMANENT ELIMINATION.</p>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="c2-codex-entry" aria-labelledby="codex-recovery">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">08</span>
-                            <h4 class="c2-codex-entry-title" id="codex-recovery">No Recovery</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <ul class="c2-codex-list">
-                                <li>No hearts are restored through victories.</li>
-                                <li>Infection cannot be removed during Chapter II.</li>
-                                <li>No automatic bonus hearts are awarded.</li>
-                            </ul>
-                        </div>
-                    </article>
-
-                    <article class="c2-codex-entry is-wide" aria-labelledby="codex-duration">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">09</span>
-                            <h4 class="c2-codex-entry-title" id="codex-duration">Chapter Duration</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <dl class="c2-codex-stats">
-                                <div><dt>Chapter</dt><dd>II &mdash; The Infection</dd></div>
-                                <div><dt>Window</dt><dd>GW9 &ndash; GW14</dd></div>
-                                <div><dt>Length</dt><dd>6 Gameweeks</dd></div>
-                                <div><dt>Survivors</dt><dd>24 at the beginning</dd></div>
-                            </dl>
-                            <p>The target is approximately 20 survivors at the end, but this is NOT a mandatory number. Actual eliminations are determined by match results and heart rules.</p>
-                        </div>
-                    </article>
-
-                    <article class="c2-codex-entry is-wide c2-codex-golden-entry" aria-labelledby="codex-golden">
-                        <header class="c2-codex-entry-head">
-                            <span class="c2-codex-index" aria-hidden="true">10</span>
-                            <h4 class="c2-codex-entry-title" id="codex-golden">The Golden Rules</h4>
-                        </header>
-                        <div class="c2-codex-body">
-                            <ol class="c2-codex-golden">
-                                <li>An infected player who wins infects their opponent.</li>
-                                <li>An infected player who loses does not spread infection.</li>
-                                <li>An infected player loses one heart upon defeat.</li>
-                                <li>A DANGER player loses one heart upon defeat.</li>
-                                <li>DANGER + INFECTED still means one heart lost, not two.</li>
-                                <li>Winning never restores hearts.</li>
-                                <li>Infection remains permanent throughout Chapter II.</li>
-                                <li>Zero hearts means permanent elimination.</li>
-                                <li>Hearts are not reset at the beginning of Chapter II.</li>
-                            </ol>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="c2-codex-outro">
-                    <span class="c2-codex-outro-mark" aria-hidden="true">The Last of FPL</span>
-                    <p class="c2-codex-outro-line">24 SURVIVORS. ONE INFECTION. NO SECOND CHANCES.</p>
-                    <p class="c2-codex-outro-sub">Survive the infection. Protect your hearts. Trust no one.</p>
                 </div>
             </section>
+
+            <div class="c2-codex-outro">
+                    <span class="c2-codex-outro-mark" aria-hidden="true">The Last of FPL</span>
+                    <p class="c2-codex-outro-line">14 ناجياً. غابة واحدة. لا إقصاء عند الصفر.</p>
+                    <p class="c2-codex-outro-sub">نجّ نفسك، احمِ قلوبك، واستخدم أدواتك بحكمة — فالغابة لا ترحم من يهمل موارده.</p>
+                </div>
+
+                <section class="cx3-codex" aria-labelledby="cx3-title">
+                    <header class="cx3-head">
+                        <span class="cx3-kicker">الدليل الميداني <bdi dir="ltr">// Chapter III — THE FOREST</bdi></span>
+                        <h3 class="cx3-title" id="cx3-title">موسوعة الغابة</h3>
+                        <p class="cx3-lead">قوانين الفصل الثالث الرسمية كما هي مطبقة في البطولة. نظامان مستقلان تماماً: حالة البقاء وحالة العدوى — ولا يُخلط بينهما أبداً.</p>
+                    </header>
+
+                    <div class="cx3-grid">
+                        <article class="cx3-entry is-wide" id="cx-survival" aria-labelledby="cx3-survival-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">01</span>
+                                <h4 class="cx3-entry-title" id="cx3-survival-title">نظام النجاة والقلوب</h4>
+                            </header>
+                            <div class="cx3-body">
+                                <p>يدخل الفصل الثالث <bdi dir="ltr">14</bdi> لاعباً فقط، على مدى <bdi dir="ltr">GW15–GW22</bdi> (ثماني جولات، وسبع مواجهات مباشرة في كل جولة). تركيبة الدخول ثابتة: <bdi dir="ltr">9 INFECTED</bdi> و<bdi dir="ltr">5 CLEAN</bdi>.</p>
+                                <ul class="cx3-list">
+                                    <li><strong>الفوز:</strong> قلب إضافي واحد (بسقف 3 قلوب).</li>
+                                    <li><strong>الخسارة:</strong> ناقص قلب واحد (بحد أدنى صفر).</li>
+                                    <li><strong>التعادل:</strong> لا تغيير في القلوب ولا في أي عداد.</li>
+                                    <li><strong>صفر قلوب لا يعني الإقصاء في الغابة:</strong> يبقى جميع اللاعبين الـ14 في البطولة مهما كانت قلوبهم.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry is-wide" id="cx-states" aria-labelledby="cx3-states-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">02</span>
+                                <h4 class="cx3-entry-title" id="cx3-states-title">حالتا البقاء وحالات العدوى</h4>
+                            </header>
+                            <div class="cx3-body">
+                                <div class="cx3-systems">
+                                    <div class="cx3-system">
+                                        <span class="cx3-system-label">حالة البقاء</span>
+                                        <div class="cx3-state-cards">
+                                            <div class="cx3-state-card cx3-state-card--stable">
+                                                <bdi dir="ltr">STABLE</bdi>
+                                                <p>الحالة الطبيعية للاعب الذي لم يصل إلى صفر قلوب.</p>
+                                            </div>
+                                            <div class="cx3-state-card cx3-state-card--critical">
+                                                <bdi dir="ltr">CRITICAL</bdi>
+                                                <p>يدخلها اللاعب فور وصول قلوبه إلى صفر، ويبقى في البطولة ساعياً للخروج منها. الخروج يتطلب 3 انتصارات تراكمية أثناء <bdi dir="ltr">CRITICAL</bdi> و<bdi dir="ltr">Medkit</bdi> واحدة.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="cx3-system">
+                                        <span class="cx3-system-label">حالة العدوى</span>
+                                        <div class="cx3-state-cards">
+                                            <div class="cx3-state-card">
+                                                <bdi dir="ltr">CLEAN</bdi>
+                                                <p>غير مصاب. اللاعبون الخمسة الأصليون <bdi dir="ltr">CLEAN</bdi> لا يمكن أن يصبحوا مصابين أبداً في هذا الفصل.</p>
+                                            </div>
+                                            <div class="cx3-state-card">
+                                                <bdi dir="ltr">INFECTED</bdi>
+                                                <p>مصاب دون طفرة. الخسارتان المتتاليتان أثناء هذه الحالة تقودان إلى التحول.</p>
+                                            </div>
+                                            <div class="cx3-state-card">
+                                                <bdi dir="ltr">MUTATED</bdi>
+                                                <p>الحالة المتحولة الأشد. لا انتقال عدوى بالفوز في الغابة — العدوى لا تنتشر بين اللاعبين إطلاقاً.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="cx3-alert">
+                                    <span class="cx3-alert-label">قاعدة التحول</span>
+                                    <p>يتحول اللاعب <bdi dir="ltr">INFECTED</bdi> إلى <bdi dir="ltr">MUTATED</bdi> بعد خسارتين متتاليتين في المواجهات المباشرة. التعادل يوقف العدّاد مؤقتاً دون تصفيره، والفوز يصفّره.</p>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry is-wide" id="cx-h2h" aria-labelledby="cx3-h2h-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">03</span>
+                                <h4 class="cx3-entry-title" id="cx3-h2h-title">المواجهات المباشرة H2H والخروج من CRITICAL</h4>
+                            </header>
+                            <div class="cx3-body">
+                                <div class="cx3-table-wrap">
+                                    <table class="cx3-table">
+                                        <thead>
+                                            <tr><th scope="col">نتيجة المواجهة</th><th scope="col">القلوب والعدّادات</th><th scope="col">نقاط النجاة</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td>فوز</td><td>+1 قلب (حد أقصى 3)، سلسلة الانتصارات +1، وفي حالة <bdi dir="ltr">CRITICAL</bdi> يتقدم عداد الخروج +1</td><td><bdi dir="ltr">+3 SP</bdi></td></tr>
+                                            <tr><td>خسارة</td><td>−1 قلب (حد أدنى 0)، تصفير سلسلة الانتصارات، وتقدم عداد الخسائر المتتالية للمصاب فقط</td><td>—</td></tr>
+                                            <tr><td>تعادل</td><td>لا تغيير في القلوب ولا في أي عداد (إيقاف مؤقت فقط)</td><td><bdi dir="ltr">+1 SP</bdi></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <ul class="cx3-list">
+                                    <li><strong>الخروج من <bdi dir="ltr">CRITICAL</bdi>:</strong> 3 انتصارات تراكمية أثناء الحالة — الخسارة لا تمسح التقدم — إضافة إلى <bdi dir="ltr">Medkit</bdi> واحدة تُستهلك عند الخروج، فيعود اللاعب إلى <bdi dir="ltr">STABLE</bdi> بقلب إضافي ويُصفَّر العداد.</li>
+                                    <li><strong>سلسلة الانتصارات:</strong> الانتصار الثاني المتتالي يمنح <bdi dir="ltr">Medkit</bdi>، والثالث المتتالي يمنح <bdi dir="ltr">Medkit</bdi> أخرى.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry" id="cx-resources" aria-labelledby="cx3-medkit-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">04</span>
+                                <h4 class="cx3-entry-title" id="cx3-medkit-title">الموارد: <bdi dir="ltr">MEDKIT</bdi></h4>
+                            </header>
+                            <div class="cx3-body">
+                                <ul class="cx3-list">
+                                    <li><strong>السقف:</strong> حقيبة فعلية بحد أقصى قطعتين.</li>
+                                    <li><strong>المصادر:</strong> سلسلة انتصارات <bdi dir="ltr">H2H</bdi> (الثاني والثالث)، ومكافآت التحديات للفائز التنافسي.</li>
+                                    <li><strong>الفائض:</strong> أي قطعة زائدة عن السقف تتحول إلى <bdi dir="ltr">+4 SP</bdi> لكل قطعة.</li>
+                                    <li><strong>استعادة القلوب:</strong> قطعة أو قطعتان تمنحان قلباً لكل قطعة (بسقف 3).</li>
+                                    <li><strong>علاج العدوى:</strong> قطعة واحدة لحالة <bdi dir="ltr">INFECTED</bdi>، وقطعتان لحالة <bdi dir="ltr">MUTATED</bdi>، والنتيجة <bdi dir="ltr">CLEAN</bdi>.</li>
+                                    <li><strong>الخروج من <bdi dir="ltr">CRITICAL</bdi>:</strong> قطعة واحدة بعد استيفاء الانتصارات الثلاثة التراكمية.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry" aria-labelledby="cx3-antidote-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">05</span>
+                                <h4 class="cx3-entry-title" id="cx3-antidote-title">الموارد: <bdi dir="ltr">ANTIDOTE</bdi></h4>
+                            </header>
+                            <div class="cx3-body">
+                                <ul class="cx3-list">
+                                    <li><strong>المصدر الوحيد:</strong> مكافآت تحديات الغابة — لا تُمنح من أي مصدر آخر.</li>
+                                    <li><strong>السقف:</strong> قطعة فعلية واحدة في الحقيبة؛ القطع الزائدة تدخل قائمة الانتظار (<bdi dir="ltr">PENDING</bdi>) وتُرقَّى إلى الحقيبة عند استخدام القطعة الفعلية.</li>
+                                    <li><strong>الاستخدام الوحيد:</strong> علاج حالة <bdi dir="ltr">MUTATED</bdi> وتحويلها إلى <bdi dir="ltr">CLEAN</bdi>. لا يعالج <bdi dir="ltr">INFECTED</bdi> العادية — تلك مهمة الـ<bdi dir="ltr">Medkits</bdi>.</li>
+                                    <li><strong>بعد أي علاج ناجح:</strong> يُصفَّر عداد الخسائر المتتالية.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry is-wide" id="cx-challenges" aria-labelledby="cx3-challenges-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">06</span>
+                                <h4 class="cx3-entry-title" id="cx3-challenges-title">التحديات والمكافآت</h4>
+                            </header>
+                            <div class="cx3-body">
+                                <ul class="cx3-list">
+                                    <li><strong>نوعا الأهلية:</strong> <bdi dir="ltr">ALL_SURVIVORS</bdi> مفتوح للجميع، و<bdi dir="ltr">INFECTED_ONLY</bdi> للمصابين والمتحولين فقط. تُجمَّد الأهلية لحظة التسجيل ولا تتأثر بتغيرات لاحقة.</li>
+                                    <li><strong>تحقيق التحدي:</strong> <bdi dir="ltr">+2 SP</bdi> لكل مشارك محقق.</li>
+                                    <li><strong>الفوز التنافسي:</strong> <bdi dir="ltr">+3 SP</bdi> لفائز واحد كحد أقصى في كل تعيين، ويشترط تحقيقه التحدي أصلاً.</li>
+                                    <li><strong>مكافآت الموارد:</strong> قد يمنح التحدي الفائز التنافسي <bdi dir="ltr">Medkits</bdi> (حتى قطعتين) و/أو <bdi dir="ltr">Antidote</bdi> (قطعة واحدة) حسب تعريفه المعلن.</li>
+                                    <li><strong>أكثر من تحدٍّ في الأسبوع:</strong> يمكن تخصيص أكثر من تحدٍّ لنفس الجولة، وتتراكم المكافآت وفق قواعد كل تحدٍّ.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry is-wide" id="cx-ranking" aria-labelledby="cx3-ranking-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">07</span>
+                                <h4 class="cx3-entry-title" id="cx3-ranking-title">نقاط النجاة والترتيب</h4>
+                            </header>
+                            <div class="cx3-body">
+                                <div class="cx3-table-wrap">
+                                    <table class="cx3-table">
+                                        <thead>
+                                            <tr><th scope="col">حدث نقاط النجاة (SP)</th><th scope="col">النقاط</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td>فوز في المواجهة المباشرة</td><td><bdi dir="ltr">+3</bdi></td></tr>
+                                            <tr><td>تعادل في المواجهة المباشرة</td><td><bdi dir="ltr">+1</bdi></td></tr>
+                                            <tr><td>تحقيق تحدٍّ</td><td><bdi dir="ltr">+2</bdi></td></tr>
+                                            <tr><td>فوز تنافسي في تحدٍّ</td><td><bdi dir="ltr">+3</bdi></td></tr>
+                                            <tr><td>قطعة <bdi dir="ltr">Medkit</bdi> زائدة عن سقف الحقيبة</td><td><bdi dir="ltr">+4</bdi> لكل قطعة</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <ul class="cx3-list">
+                                    <li><strong>نقاط ترتيب الغابة:</strong> في <bdi dir="ltr">GW15</bdi> تُحتسب من نقاط <bdi dir="ltr">FPL</bdi> الافتتاحية في <bdi dir="ltr">GW14</bdi>؛ ومن <bdi dir="ltr">GW16</bdi> صاعداً من مجموع نقاط النجاة في الجولات السابقة فقط (الجولة الحالية مستثناة).</li>
+                                    <li><strong>المجموعتان:</strong> يُقسم اللاعبون إلى <bdi dir="ltr">TOP 7</bdi> و<bdi dir="ltr">BOTTOM 7</bdi> وتُبنى المواجهات على هذا التقسيم.</li>
+                                    <li><strong>كسر تعادل المركزين 7 و8:</strong> مجموع نقاط <bdi dir="ltr">FPL</bdi>، ثم نقاط نائب الكابتن، ثم نقاط الدكة، ثم حسم إداري عند استمرار التعادل.</li>
+                                    <li><strong>الترتيب العام في الموقع:</strong> صفحة الترتيب العامة تعرض ترتيب السجل العام (حالة ← قلوب ← نقاط آخر جولة مكتملة ← أبجدي) وهو مستقل عن ترتيب الغابة الداخلي أعلاه.</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cx3-entry is-wide" id="cx-faq" aria-labelledby="cx3-faq-title">
+                            <header class="cx3-entry-head">
+                                <span class="cx3-index" aria-hidden="true">08</span>
+                                <h4 class="cx3-entry-title" id="cx3-faq-title">الأسئلة الشائعة</h4>
+                            </header>
+                            <div class="cx3-body">
+                                <details class="cx3-faq-item">
+                                    <summary>هل يُقصى اللاعب إذا وصلت قلوبه إلى صفر؟</summary>
+                                    <p>لا. في الفصل الثالث يبقى جميع اللاعبين الـ14 في البطولة؛ صفر قلوب يعني دخول حالة <bdi dir="ltr">CRITICAL</bdi> فقط، والخروج منها يتطلب 3 انتصارات تراكمية و<bdi dir="ltr">Medkit</bdi> واحدة.</p>
+                                </details>
+                                <details class="cx3-faq-item">
+                                    <summary>هل تمسح الخسارة تقدم الخروج من <bdi dir="ltr">CRITICAL</bdi>؟</summary>
+                                    <p>لا. التقدم تراكمي: كل انتصار أثناء <bdi dir="ltr">CRITICAL</bdi> يضيف +1 حتى سقف 3، والخسائر لا تنقصه.</p>
+                                </details>
+                                <details class="cx3-faq-item">
+                                    <summary>ماذا يفعل التعادل بالسلاسل والعدادات؟</summary>
+                                    <p>يوقفها مؤقتاً دون تصفير أو تقدم: سلسلة الانتصارات وعداد الخسائر وعداد الخروج كلها تبقى كما هي، ويحصل اللاعب على <bdi dir="ltr">+1 SP</bdi>.</p>
+                                </details>
+                                <details class="cx3-faq-item">
+                                    <summary>كيف يتحول اللاعب إلى <bdi dir="ltr">MUTATED</bdi>؟</summary>
+                                    <p>إذا كان <bdi dir="ltr">INFECTED</bdi> وخسر مباراتين متتاليتين في المواجهات المباشرة تحوّل إلى <bdi dir="ltr">MUTATED</bdi>. الفوز يصفّر عداد الخسائر، والتعادل يوقفه دون تصفيره.</p>
+                                </details>
+                                <details class="cx3-faq-item">
+                                    <summary>هل تنتقل العدوى بين اللاعبين في الغابة؟</summary>
+                                    <p>لا. لا يوجد أي انتقال للعدوى بين اللاعبين في الفصل الثالث؛ تبقى حالة عدوى كل لاعب كما دخل بها أو كما تغيّرت بقواعد التحول والعلاج الموثقة أعلاه، والخمسة <bdi dir="ltr">CLEAN</bdi> الأصليون محصنون من الإصابة طوال الفصل.</p>
+                                </details>
+                                <details class="cx3-faq-item">
+                                    <summary>ما الفرق بين علاج <bdi dir="ltr">Medkit</bdi> و<bdi dir="ltr">Antidote</bdi>؟</summary>
+                                    <p><bdi dir="ltr">Medkits</bdi> تعالج <bdi dir="ltr">INFECTED</bdi> بقطعة و<bdi dir="ltr">MUTATED</bdi> بقطعتين وتعيد القلوب وتساعد في الخروج من <bdi dir="ltr">CRITICAL</bdi>. أما <bdi dir="ltr">Antidote</bdi> فيعالج <bdi dir="ltr">MUTATED</bdi> فقط وبقطعة واحدة، ولا يمنح إلا من مكافآت التحديات.</p>
+                                </details>
+                                <details class="cx3-faq-item">
+                                    <summary>ماذا يحدث إذا امتلأت حقيبة <bdi dir="ltr">Medkits</bdi>؟</summary>
+                                    <p>السقف قطعتان؛ أي قطعة إضافية تتحول تلقائياً إلى <bdi dir="ltr">+4 SP</bdi>. أما <bdi dir="ltr">Antidotes</bdi> الزائدة فتنتظر دورها في قائمة الانتظار وتُرقَّى عند الاستخدام.</p>
+                                </details>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+
         </div>
     </main>
 
     <footer>
         <div class="container">
-            <img class="footer-logo" src="assets/illustrations/tournament%20groupe%20logo.jpg" alt="" width="58" height="58" loading="lazy">
+            <img class="footer-logo" src="assets/illustrations/tournament-groupe-logo.jpg" alt="" width="58" height="58" loading="lazy">
             <p>THE LAST OF FPL — EMPERORES KINGDOM FANTASY © 2026 | Organizer &amp; Lead: ziad</p>
         </div>
     </footer>
@@ -873,19 +1108,834 @@
   <!-- Supabase library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- Supabase configuration -->
+<!-- Supabase configuration (generated for TEST only) -->
+<script src="/supabase-config.js"></script>
 <script>
-  const SUPABASE_URL = "https://xpaouenjkfdynjkhbsrb.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_VhZK3TH1dyphsH8HzoWGmQ_kF4VLQie";
+  const supabaseConfig = window.TLF_SUPABASE_CONFIG;
 
- window.supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
+  if (!supabaseConfig) {
+    throw new Error("SUPABASE_CONFIG_MISSING");
+  }
+
+  window.supabaseClient = window.supabase.createClient(
+    supabaseConfig.url,
+    supabaseConfig.publishableKey
   );
 </script>
 
 <!-- Main website JavaScript -->
 <script src="script.js"></script>
+
+<!-- P4 additive layer: Chapter III filters/sort + survivor profile.
+     Reads existing globals (window.roster, public matches/gameweeks via the
+     existing Supabase client). Chapter III survival/infection/SP/inventory
+     resolvers intentionally return null until a public source exists, so
+     those filters match no one instead of guessing. -->
+<script>
+(function () {
+    "use strict";
+    var state = { survival: "ALL", infection: "ALL", sort: "rank" };
+    // P25: resolvers read the validated public Forest cohort loaded by
+    // script.js from /api/forest-public. Players outside the cohort (or a
+    // failed load) resolve to null, so specific filters exclude them
+    // honestly instead of guessing from Chapter II registry fields.
+    function forestEntry(pid) {
+        var m = window.forestPlayersById;
+        return m && typeof m.get === "function" ? (m.get(String(pid)) || null) : null;
+    }
+    var cfSurvivalOf = function (p) { var e = forestEntry(p.id); return e ? e.survival_status : null; };
+    var cfInfectionOf = function (p) { var e = forestEntry(p.id); return e ? e.infection_status : null; };
+    function spOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.survival_points)) ? Number(e.survival_points) : 0; }
+
+    function esc(v) { return typeof escapeHTML === "function" ? escapeHTML(v) : String(v == null ? "" : v); }
+    function roster() { return window.roster || []; }
+    function displayState(p) { return typeof getDisplayState === "function" ? getDisplayState(p) : (p.state || "—"); }
+    function infectedOf(p) { return typeof isInfectedPlayer === "function" ? isInfectedPlayer(p) : p.is_infected === true; }
+    function rankOf(id) {
+        try { var m = getRankMap(); var r = m.get(String(id)); if (r) return r; } catch (e) { /* fall through */ }
+        var idx = roster().findIndex(function (p) { return String(p.id) === String(id); });
+        return idx >= 0 ? idx + 1 : 0;
+    }
+    function pointsOf(id) {
+        var map = window.gwPointsByPlayerId || {};
+        var v = map[String(id)];
+        return v === undefined || v === null ? null : Number(v);
+    }
+    function playerName(id) {
+        var p = roster().find(function (x) { return String(x.id) === String(id); });
+        return p ? p.name : "Unknown survivor";
+    }
+
+    function baseFiltered() {
+        var q = ((document.getElementById("playerSearch") || {}).value || "").trim().toLowerCase();
+        var f = window.activeStatusFilter || "ALL";
+        return roster().filter(function (p) {
+            var ms = String(p.name || "").toLowerCase().includes(q);
+            var mf = f === "ALL" || (f === "INFECTED" ? infectedOf(p) : displayState(p) === f);
+            return ms && mf;
+        });
+    }
+
+    function effectiveList() {
+        var list = baseFiltered();
+        if (state.survival !== "ALL") list = list.filter(function (p) { return cfSurvivalOf(p) === state.survival; });
+        if (state.infection !== "ALL") list = list.filter(function (p) { return cfInfectionOf(p) === state.infection; });
+        return list;
+    }
+
+    function sortedForDisplay(list) {
+        var copy = list.slice();
+        // P19/P25: legacy hearts sorts stay removed. Survival Points sort is
+        // active only with validated live Forest data (see applyCf); all
+        // players currently at 0 SP fall back to registry rank order.
+        if (state.sort === "survival-points") copy.sort(function (a, b) { return spOf(b) - spOf(a) || rankOf(a.id) - rankOf(b.id); });
+        else if (state.sort === "points-desc") copy.sort(function (a, b) { return (pointsOf(b.id) == null ? -1 : pointsOf(b.id)) - (pointsOf(a.id) == null ? -1 : pointsOf(a.id)) || rankOf(a.id) - rankOf(b.id); });
+        return copy;
+    }
+
+    function reorderNodes(container, selector, orderedIds) {
+        if (!container || !orderedIds.length) return;
+        var nodes = Array.prototype.slice.call(container.querySelectorAll(selector));
+        if (nodes.length !== orderedIds.length) return;
+        var byId = {};
+        nodes.forEach(function (n) { byId[String(n.getAttribute("data-player-id"))] = n; });
+        var frag = document.createDocumentFragment();
+        orderedIds.forEach(function (id) { var n = byId[String(id)]; if (n) frag.appendChild(n); });
+        container.appendChild(frag);
+    }
+
+    function annotateCards() {
+        document.querySelectorAll("#survivorCards .survivor-card, #leaderboard-podium .podium-card, #standingsTable tr[data-player-id]").forEach(function (el) {
+            if (el.hasAttribute("tabindex")) return;
+            var p = roster().find(function (x) { return String(x.id) === String(el.getAttribute("data-player-id")); });
+            el.setAttribute("tabindex", "0");
+            el.setAttribute("role", "button");
+            el.setAttribute("aria-label", "View profile of " + (p ? p.name : "survivor"));
+        });
+    }
+
+    function applyCf() {
+        if (typeof renderStandings !== "function" || typeof renderSurvivorCards !== "function") return;
+        var list = effectiveList();
+        renderStandings(list);
+        renderSurvivorCards(list);
+        if (state.sort !== "rank") {
+            var ids = sortedForDisplay(list).map(function (p) { return p.id; });
+            reorderNodes(document.getElementById("survivorCards"), ".survivor-card", ids);
+            reorderNodes(document.getElementById("standingsTable"), "tr[data-player-id]", ids);
+        }
+        var count = document.getElementById("survivorDossierCount");
+        if (count) {
+            count.textContent = window.playersLoadedFromDatabase
+                ? list.length + " " + (list.length === 1 ? "SURVIVOR" : "SURVIVORS") + " DISPLAYED"
+                : "— SURVIVORS DISPLAYED";
+        }
+        var cfActive = state.survival !== "ALL" || state.infection !== "ALL";
+        var matchCount = document.getElementById("cfMatchCount");
+        if (matchCount) {
+            matchCount.textContent = cfActive
+                ? list.length + " matching Chapter III filters"
+                : (state.sort !== "rank" ? "Showing " + list.length + " survivors in selected order" : "");
+        }
+        // P25: Survival Points sort unlocks only with validated live data;
+        // the note reflects whether the registry actually loaded.
+        var spOpt = document.querySelector('#cfSort option[value="survival-points"]');
+        if (spOpt) {
+            spOpt.disabled = window.forestPublicLoaded !== true;
+            spOpt.textContent = window.forestPublicLoaded === true
+                ? "Survival Points · high to low"
+                : "Survival Points — not published yet";
+        }
+        var note = document.getElementById("cfUnavailableNote");
+        if (note) {
+            note.textContent = window.forestPublicLoaded === true
+                ? "Survival and infection filters read the live public Chapter III registry. Name search uses live registry data."
+                : "Chapter III survival and infection status could not be loaded from the public registry, so these filters currently match no one instead of guessing. Name search uses live registry data.";
+            note.hidden = !cfActive;
+        }
+        annotateCards();
+    }
+    function queueApply() { setTimeout(applyCf, 0); }
+
+    /* ---------- Season H2H history from the existing public tables ---------- */
+    var histCache = null, histPromise = null;
+    function cfResult(e) {
+        if (!e.completed || e.forPts == null || e.againstPts == null) return null;
+        if (e.winnerId) return e.winnerId === e.myId ? "W" : (e.winnerId === String(e.oppId) ? "L" : "D");
+        return e.forPts > e.againstPts ? "W" : (e.forPts < e.againstPts ? "L" : "D");
+    }
+    function cfLoadHistory() {
+        if (histCache) return Promise.resolve(histCache);
+        if (histPromise) return histPromise;
+        histPromise = (async function () {
+            var client = window.supabaseClient;
+            if (!client) return null;
+            try {
+                var res = await Promise.all([
+                    client.from("matches").select("id, gameweek_id, player_a_id, player_b_id, points_a, points_b, winner_id, status").order("id", { ascending: true }),
+                    client.from("gameweeks").select("id, gw_number, chapter, status").order("gw_number", { ascending: true })
+                ]);
+                if (res[0].error || res[1].error) return null;
+                var gwNum = {};
+                (res[1].data || []).forEach(function (g) { gwNum[String(g.id)] = g.gw_number; });
+                var byPlayer = new Map();
+                (res[0].data || []).forEach(function (row) {
+                    var completed = String(row.status || "").toUpperCase() === "COMPLETED";
+                    var pa = row.points_a == null ? null : Number(row.points_a);
+                    var pb = row.points_b == null ? null : Number(row.points_b);
+                    [[row.player_a_id, row.player_b_id, pa, pb], [row.player_b_id, row.player_a_id, pb, pa]].forEach(function (t) {
+                        if (t[0] == null) return;
+                        var key = String(t[0]);
+                        if (!byPlayer.has(key)) byPlayer.set(key, []);
+                        byPlayer.get(key).push({
+                            gw: gwNum[String(row.gameweek_id)] != null ? gwNum[String(row.gameweek_id)] : null,
+                            oppId: t[1], forPts: t[2], againstPts: t[3],
+                            winnerId: row.winner_id == null ? null : String(row.winner_id),
+                            myId: key, completed: completed
+                        });
+                    });
+                });
+                histCache = byPlayer;
+                return histCache;
+            } catch (e) { return null; }
+        })();
+        return histPromise;
+    }
+
+    function naRow(label) { return '<div class="cf-fact"><span>' + esc(label) + '</span><strong class="cf-notavail">Not available yet</strong></div>'; }
+    function factRow(label, value) { return '<div class="cf-fact"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>'; }
+
+    async function openProfile(playerId) {
+        var dlg = document.getElementById("cfProfileDialog");
+        var body = document.getElementById("cfProfileBody");
+        if (!dlg || !body || typeof dlg.showModal !== "function") return;
+        var player = roster().find(function (p) { return String(p.id) === String(playerId); });
+        if (!player) return;
+        document.getElementById("cfProfileName").textContent = player.name || "Survivor";
+        document.getElementById("cfProfileAvatar").textContent = typeof getInitials === "function" ? getInitials(player.name) : "?";
+        document.getElementById("cfProfileSub").textContent = "Registry profile · #" + String(rankOf(player.id)).padStart(2, "0");
+        body.innerHTML = '<p class="cf-loading">Loading survivor profile…</p>';
+        if (!dlg.open) dlg.showModal();
+
+        // P25: wait for the public Forest cohort (never rejects) so Chapter
+        // III rows bind real values when available; otherwise they keep the
+        // honest "Not available yet" placeholders. No Chapter II fallback.
+        if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
+            try { await window.__forestPublicReady; } catch (e) { /* fall through to placeholders */ }
+        }
+        var fe = window.forestPublicLoaded === true ? forestEntry(player.id) : null;
+        var processedChallenges = [];
+        if (window.forestPublicLoaded === true && window.forestPublicData && Array.isArray(window.forestPublicData.challenges)) {
+            window.forestPublicData.challenges.forEach(function (ch) {
+                (ch.results || []).forEach(function (r) {
+                    if (String(r.player_id) === String(player.id)) processedChallenges.push(r);
+                });
+            });
+        }
+        var pts = typeof formatGameweekPoints === "function" ? formatGameweekPoints(player) : "—";
+        var ptsLabel = typeof getPointsGwLabel === "function" ? getPointsGwLabel() : "PTS";
+
+        var history = await cfLoadHistory();
+        var entries = history && history.get(String(player.id)) ? history.get(String(player.id)) : null;
+        var done = entries ? entries.filter(function (e) { return cfResult(e) !== null; }) : null;
+        var recordHtml;
+        if (!done) {
+            recordHtml = '<p class="cf-na">Season H2H record could not be loaded from the public registry.</p>';
+        } else {
+            var w = done.filter(function (e) { return cfResult(e) === "W"; }).length;
+            var l = done.filter(function (e) { return cfResult(e) === "L"; }).length;
+            var dcount = done.filter(function (e) { return cfResult(e) === "D"; }).length;
+            var streak = "—";
+            if (done.length) {
+                var last = cfResult(done[done.length - 1]); var n = 0;
+                for (var i = done.length - 1; i >= 0; i--) { if (cfResult(done[i]) === last) n++; else break; }
+                streak = last + n;
+            }
+            var recent = done.slice().sort(function (a, b) { return (b.gw || 0) - (a.gw || 0); }).slice(0, 5);
+            var rows = recent.map(function (e) {
+                var r = cfResult(e);
+                return '<div class="cf-history-row"><span>GW' + esc(e.gw == null ? "—" : e.gw) + '</span><strong>vs ' + esc(playerName(e.oppId)) + '</strong><span>' + esc(e.forPts) + '–' + esc(e.againstPts) + '</span><em class="cf-result cf-result-' + r.toLowerCase() + '">' + r + '</em></div>';
+            }).join("");
+            recordHtml = '<div class="cf-record"><div><strong>' + w + '</strong><span>WINS</span></div><div><strong>' + l + '</strong><span>LOSSES</span></div><div><strong>' + dcount + '</strong><span>DRAWS</span></div><div><strong>' + esc(streak) + '</strong><span>CURRENT STREAK</span></div></div>'
+                + (rows ? '<div class="cf-history">' + rows + '</div><p class="cf-fineprint">Completed head-to-head fixtures from the public match registry.</p>' : '<p class="cf-na">No completed H2H fixtures recorded yet.</p>');
+        }
+
+        var fixtureHtml;
+        var cur = (window.currentMatches || []).find(function (m) { return String(m.player_a_id) === String(player.id) || String(m.player_b_id) === String(player.id); });
+        var bye = window.currentGameweekBye && String(window.currentGameweekBye.player_id) === String(player.id);
+        if (bye) fixtureHtml = '<p class="cf-current">Resting this round — bye recorded for the current gameweek.</p>';
+        else if (cur) {
+            var oppId = String(cur.player_a_id) === String(player.id) ? cur.player_b_id : cur.player_a_id;
+            var myPts = String(cur.player_a_id) === String(player.id) ? cur.points_a : cur.points_b;
+            var opPts = String(cur.player_a_id) === String(player.id) ? cur.points_b : cur.points_a;
+            fixtureHtml = '<p class="cf-current">Current fixture vs <strong>' + esc(playerName(oppId)) + '</strong>' + (myPts != null && completedOf(cur) ? ' · ' + esc(myPts) + '–' + esc(opPts) : ' · ' + esc(String(cur.status || "scheduled").toUpperCase())) + '</p>';
+        } else fixtureHtml = '<p class="cf-na">No current fixture in the loaded gameweek.</p>';
+
+        body.innerHTML =
+            '<section class="cf-section"><h4>Registry identity</h4><div class="cf-facts">'
+            + factRow("Survivor", player.name)
+            + factRow("Rank", "#" + String(rankOf(player.id)).padStart(2, "0"))
+            + factRow("Tournament status", player.is_active === true ? "Active" : "Inactive")
+            + factRow("Latest completed GW points", pts + " " + ptsLabel)
+            + '</div></section>'
+            + '<section class="cf-section"><h4>Chapter III — The Forest</h4><div class="cf-facts">'
+            + (fe
+                ? factRow("Survival status (STABLE / CRITICAL)", fe.survival_status)
+                + factRow("Infection stage (CLEAN / INFECTED / MUTATED)", fe.infection_status)
+                + factRow("Survival Points", fe.survival_points)
+                + factRow("Critical recovery wins", fe.critical_h2h_wins + " / 3")
+                : naRow("Survival status (STABLE / CRITICAL)") + naRow("Infection stage (CLEAN / INFECTED / MUTATED)") + naRow("Survival Points") + naRow("Critical recovery wins"))
+            + '</div><p class="cf-fineprint">Critical recovery requires 3 cumulative H2H wins while CRITICAL — not consecutive wins. League points above are registry points, not Survival Points.</p></section>'
+            + '<section class="cf-section"><h4>Inventory &amp; rewards</h4><div class="cf-facts">'
+            + (fe
+                ? factRow("Medkits", fe.medkits) + factRow("Antidotes", fe.antidotes) + factRow("Pending resources", fe.pending_antidotes)
+                : naRow("Medkits") + naRow("Antidotes") + naRow("Pending resources"))
+            + (processedChallenges.length
+                ? factRow("Challenges & achievements", processedChallenges.length + " processed · " + processedChallenges.filter(function (r) { return r.achieved === true; }).length + " achieved")
+                : naRow("Challenges & achievements"))
+            + naRow("Rewards")
+            + '</div></section>'
+            + '<section class="cf-section"><h4>Head-to-head record</h4>' + recordHtml + '</section>'
+            + '<section class="cf-section"><h4>This gameweek</h4>' + fixtureHtml + '</section>';
+    }
+    function completedOf(m) { return String(m.status || "").toUpperCase() === "COMPLETED"; }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var search = document.getElementById("playerSearch");
+        if (search) search.addEventListener("input", queueApply);
+        var fg = document.querySelector(".filter-group");
+        if (fg) fg.addEventListener("click", queueApply);
+
+        document.querySelectorAll("[data-cf-survival]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                state.survival = btn.getAttribute("data-cf-survival") || "ALL";
+                document.querySelectorAll("[data-cf-survival]").forEach(function (b) {
+                    var on = b === btn;
+                    b.classList.toggle("cf-active", on);
+                    b.setAttribute("aria-pressed", String(on));
+                });
+                applyCf();
+            });
+        });
+        document.querySelectorAll("[data-cf-infection]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                state.infection = btn.getAttribute("data-cf-infection") || "ALL";
+                document.querySelectorAll("[data-cf-infection]").forEach(function (b) {
+                    var on = b === btn;
+                    b.classList.toggle("cf-active", on);
+                    b.setAttribute("aria-pressed", String(on));
+                });
+                applyCf();
+            });
+        });
+        var sortSel = document.getElementById("cfSort");
+        if (sortSel) sortSel.addEventListener("change", function () { state.sort = sortSel.value || "rank"; applyCf(); });
+        var resetBtn = document.getElementById("cfReset");
+        if (resetBtn) resetBtn.addEventListener("click", function () {
+            state.survival = "ALL"; state.infection = "ALL"; state.sort = "rank";
+            document.querySelectorAll("[data-cf-survival], [data-cf-infection]").forEach(function (b) {
+                var on = (b.getAttribute("data-cf-survival") === "ALL") || (b.getAttribute("data-cf-infection") === "ALL");
+                b.classList.toggle("cf-active", on);
+                b.setAttribute("aria-pressed", String(on));
+            });
+            if (sortSel) sortSel.value = "rank";
+            var s = document.getElementById("playerSearch");
+            if (s) s.value = "";
+            if (typeof filterStandings === "function") filterStandings("ALL");
+            applyCf();
+        });
+
+        document.addEventListener("click", function (e) {
+            var card = e.target.closest ? e.target.closest("#survivorCards .survivor-card, #leaderboard-podium .podium-card, #standingsTable tr[data-player-id]") : null;
+            if (card && card.getAttribute("data-player-id")) openProfile(card.getAttribute("data-player-id"));
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            var t = e.target;
+            var card = t && t.closest ? t.closest("#survivorCards .survivor-card, #leaderboard-podium .podium-card, #standingsTable tr[data-player-id]") : null;
+            if (card && card.getAttribute("data-player-id")) { e.preventDefault(); openProfile(card.getAttribute("data-player-id")); }
+        });
+
+        var dlg = document.getElementById("cfProfileDialog");
+        var closeBtn = document.getElementById("cfProfileClose");
+        if (closeBtn && dlg) closeBtn.addEventListener("click", function () { dlg.close(); });
+        if (dlg) dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+        ["survivorCards", "leaderboard-podium", "standingsTable"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && typeof MutationObserver === "function") new MutationObserver(annotateCards).observe(el, { childList: true, subtree: true });
+        });
+        annotateCards();
+
+        // P25: script.js refreshes the CF layer once the public Forest
+        // cohort settles; also re-apply when its loader promise resolves.
+        window.__cfRefresh = function () { applyCf(); };
+        if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
+            window.__forestPublicReady.then(function () { applyCf(); }).catch(function () { /* placeholders stay honest */ });
+        }
+    });
+})();
+</script>
+
+<script>
+/* THE FOREST PRESS (P7) — Arabic press sections derived only from the
+   already-published public registry data (window.roster, verified GW points,
+   current fixtures/bye) plus read-only public gameweeks/matches history for
+   the archive. No invented results, quotes or events; unavailable facts are
+   labelled as such in Arabic. script.js is untouched. */
+(function () {
+    "use strict";
+    var page = document.getElementById("page-community");
+    if (!page) return;
+    var $ = function (id) { return document.getElementById(id); };
+    var STATUS_AR = { COMPLETED: "مكتملة", PENDING: "لم تُستكمل بعد", LIVE: "مباشرة" };
+
+    function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+    function roster() { return Array.isArray(window.roster) ? window.roster : []; }
+    // P17 (Chapter III): the press presents only published registry facts
+    // (name, rank, verified points). Legacy Chapter II state/hearts and
+    // live Chapter III survival status are not public, so neither is shown.
+    function pointsOf(id) {
+        var map = window.gwPointsByPlayerId || {};
+        var v = map[String(id)];
+        return Number.isFinite(Number(v)) && map[String(id)] !== undefined && map[String(id)] !== null && map[String(id)] !== "" ? Number(v) : null;
+    }
+    function gwNum(gw) {
+        if (!gw) return null;
+        if (typeof gw === "object") return Number.isFinite(Number(gw.gw_number)) ? Number(gw.gw_number) : null;
+        var n = Number(gw);
+        return Number.isFinite(n) ? n : null;
+    }
+    function statusAr(s) {
+        var k = String(s || "").trim().toUpperCase();
+        return STATUS_AR[k] || "غير معروفة";
+    }
+    function sortedActive() {
+        var act = roster().filter(function (p) { return p && p.is_active === true; });
+        if (typeof window.getSortedRoster === "function") {
+            try { return window.getSortedRoster(act); } catch (e) { /* fall through */ }
+        }
+        return act.slice().sort(function (a, b) {
+            var pa = pointsOf(a.id), pb = pointsOf(b.id);
+            if (pa === null && pb !== null) return 1;
+            if (pa !== null && pb === null) return -1;
+            if (pa !== null && pb !== null) return pb - pa;
+            return String(a.name || "").localeCompare(String(b.name || ""), "en", { sensitivity: "base" });
+        });
+    }
+    function rankOf(id) {
+        if (typeof window.getRankMap === "function") {
+            try {
+                var r = window.getRankMap().get(String(id));
+                return r || null;
+            } catch (e) { return null; }
+        }
+        return null;
+    }
+    function topScorerFromPoints() {
+        var map = window.gwPointsByPlayerId || {};
+        var byId = {};
+        roster().forEach(function (p) { byId[String(p.id)] = p; });
+        var best = null;
+        Object.keys(map).forEach(function (id) {
+            var v = Number(map[id]);
+            if (!Number.isFinite(v)) return;
+            if (!best || v > best.pts) best = { id: id, pts: v, player: byId[id] || null };
+        });
+        return best;
+    }
+    function nameBdi(name) { return "<bdi>" + esc(name || "—") + "</bdi>"; }
+
+    // P26: live Chapter III state from /api/forest-public via script.js.
+    // States: "loading" (not settled yet), "loaded" (validated 14-player
+    // cohort), "partial" (some players but not the complete cohort),
+    // "unavailable" (load failed / no data). Never falls back to Chapter II
+    // fields and never presents partial numbers as complete totals.
+    function forestEntry(pid) {
+        var m = window.forestPlayersById;
+        return m && typeof m.get === "function" ? (m.get(String(pid)) || null) : null;
+    }
+    function forestState() {
+        if (window.forestPublicLoaded === true) return "loaded";
+        if (window.forestPublicLoaded === false) {
+            var m = window.forestPlayersById;
+            return m && typeof m.size === "number" && m.size > 0 ? "partial" : "unavailable";
+        }
+        return "loading";
+    }
+    function forestCounts() {
+        var data = window.forestPublicData || null;
+        var meta = data && data.meta && typeof data.meta === "object" ? data.meta : {};
+        var players = data && Array.isArray(data.players) ? data.players : [];
+        var num = function (v, fallback) { var n = Number(v); return Number.isFinite(n) ? n : fallback; };
+        return {
+            total: num(meta.player_count, players.length),
+            infected: num(meta.infected_count, players.filter(function (p) { return p.infection_status === "INFECTED"; }).length),
+            clean: num(meta.clean_count, players.filter(function (p) { return p.infection_status === "CLEAN"; }).length),
+            mutated: num(meta.mutated_count, players.filter(function (p) { return p.infection_status === "MUTATED"; }).length),
+            critical: num(meta.critical_count, players.filter(function (p) { return p.survival_status === "CRITICAL"; }).length)
+        };
+    }
+    function survivalFactValue(playerId) {
+        var st = forestState();
+        if (st === "loading") return "جارٍ تحميل سجل الغابة الحي…";
+        if (st === "partial") return "السجل الحي غير مكتمل حالياً";
+        if (st === "unavailable") return "غير متاحة حالياً — تعذّر تحميل السجل الحي";
+        var fe = forestEntry(playerId);
+        return fe ? fe.survival_status + " · " + fe.infection_status : "غير متاحة حالياً";
+    }
+    function forestSummarySentence() {
+        var st = forestState();
+        if (st === "loading") return "حالة النجاة الحية للفصل الثالث تُحمَّل الآن من السجل الحي الرسمي.";
+        if (st === "partial") return "سجل الفصل الثالث الحي غير مكتمل حالياً، فلا تُعرض أرقامه الجزئية كإجماليات.";
+        if (st === "unavailable") return "تعذّر تحميل سجل الفصل الثالث الحي حالياً؛ تبقى بقية أقسام الصحيفة تعمل بالسجل الرسمي.";
+        var c = forestCounts();
+        return "وفي الفصل الثالث THE FOREST: " + c.total + " ناجياً — " + c.infected + " INFECTED و" + c.clean + " CLEAN و" +
+            c.mutated + " MUTATED، و" + (c.critical > 0 ? c.critical + " CRITICAL حالياً." : "دون أي حالة CRITICAL حالياً.");
+    }
+    function challengeTypeAr(t) {
+        var k = String(t || "").trim().toUpperCase();
+        if (k === "ALL_SURVIVORS") return "جميع الناجين";
+        if (k === "INFECTED_ONLY") return "المصابون فقط";
+        return k || "—";
+    }
+    function rewardsText(ch) {
+        var r = (ch && ch.challenge) || {};
+        var parts = [];
+        if (Number(r.reward_medkits) > 0) parts.push(Number(r.reward_medkits) + " Medkit");
+        if (Number(r.reward_antidotes) > 0) parts.push(Number(r.reward_antidotes) + " Antidote");
+        if (Number(r.reward_achievement_points) > 0) parts.push(Number(r.reward_achievement_points) + " Achievement Points");
+        if (Number(r.reward_competitive_win_points) > 0) parts.push(Number(r.reward_competitive_win_points) + " Competitive Win Points");
+        return parts.length ? parts.join(" · ") : "لا مكافآت مسجلة لهذا التحدي";
+    }
+
+    function render() {
+        var players = roster();
+        var cur = window.currentGameweek || null;
+        var curNum = gwNum(cur);
+        var latestNum = gwNum(window.latestCompletedGameweek) || gwNum(window.gwPointsGameweek);
+        var matches = Array.isArray(window.currentMatches) ? window.currentMatches : [];
+        var participants = {};
+        matches.forEach(function (m) {
+            if (m.player_a_id != null) participants[String(m.player_a_id)] = true;
+            if (m.player_b_id != null) participants[String(m.player_b_id)] = true;
+        });
+        var participantCount = Object.keys(participants).length;
+        var byePlayer = (window.currentGameweekBye && window.currentGameweekBye.player) || null;
+
+        var roundEl = $("fpMastheadRound");
+        if (roundEl) {
+            roundEl.textContent = curNum
+                ? "الجولة الحالية: GW" + curNum + " — " + statusAr(cur.status)
+                : "بيانات الجولة الحالية غير متاحة بعد";
+        }
+
+        var breaking = $("fpBreaking"), breakingText = $("fpBreakingText");
+        if (breaking && breakingText) {
+            var bt;
+            if (matches.length > 0) {
+                bt = "الجولة " + (curNum != null ? "GW" + curNum : "الحالية") + ": " + matches.length +
+                    " مواجهات بمشاركة " + participantCount + " لاعباً";
+                if (byePlayer && byePlayer.name) bt += " — " + byePlayer.name + " دون مباراة هذا الأسبوع";
+            } else {
+                bt = "لا مستجدات عاجلة منشورة بعد — تُحدَّث هذه المساحة تلقائياً من السجل الرسمي للبطولة.";
+            }
+            breakingText.textContent = bt;
+            breaking.hidden = false;
+        }
+
+        var act = sortedActive();
+        var leader = act[0] || null;
+        var featureTitle = $("fpFeatureTitle"), featureDek = $("fpFeatureDek"), featureFacts = $("fpFeatureFacts");
+        if (featureTitle && featureDek && featureFacts) {
+            if (leader) {
+                var lp = pointsOf(leader.id);
+                var lr = rankOf(leader.id);
+                featureTitle.innerHTML = esc(leader.name) + " يتصدّر الترتيب الرسمي";
+                featureDek.textContent =
+                    "وفق السجل الرسمي" + (latestNum ? " بعد الجولة GW" + latestNum : "") +
+                    "، يحتل " + leader.name + " صدارة النشطين" +
+                    (lp !== null ? "، جامعاً " + lp + " نقطة في آخر جولة مكتملة." : ".");
+                var facts = [];
+                if (lr) facts.push({ k: "الترتيب", v: "#" + String(lr).padStart(2, "0") });
+                facts.push({ k: "نقاط آخر جولة مكتملة", v: lp !== null ? String(lp) + (latestNum ? " · GW" + latestNum : "") : "غير متاحة" });
+                facts.push({ k: "حالة النجاة الحية", v: survivalFactValue(leader.id) });
+                featureFacts.innerHTML = facts.map(function (f) {
+                    return '<span class="fp-fact"><small>' + esc(f.k) + "</small><strong>" + esc(f.v) + "</strong></span>";
+                }).join("");
+            } else {
+                featureTitle.textContent = "لا يوجد خبر رئيسي منشور بعد";
+                featureDek.textContent = "ستظهر هنا أبرز معلومة موثقة من السجل الرسمي فور توفر بيانات الترتيب.";
+                featureFacts.innerHTML = "";
+            }
+        }
+
+        var newsGrid = $("fpNewsGrid");
+        if (newsGrid) {
+            if (players.length === 0) {
+                newsGrid.innerHTML = '<p class="fp-empty">لا أخبار منشورة بعد — تُبنى هذه القسم من السجل الرسمي فور تحميله.</p>';
+            } else {
+                var cards = [];
+                var top = topScorerFromPoints();
+                if (top && top.player) {
+                    cards.push({
+                        cat: "نتائج", tone: "gold",
+                        title: "الأعلى نقاطاً في الجولة " + (latestNum ? "GW" + latestNum : "الماضية"),
+                        body: nameBdi(top.player.name) + " يجمع " + top.pts + " نقطة في آخر جولة مكتملة، وفق السجل الرسمي.",
+                        meta: latestNum ? "الجولة GW" + latestNum + " · نتائج رسمية" : "آخر جولة مكتملة · نتائج رسمية"
+                    });
+                }
+                cards.push({
+                    cat: "المواجهات", tone: "fern",
+                    title: curNum ? "الجولة GW" + curNum + " تجمع " + matches.length + " مواجهات" : "مواجهات الجولة الحالية",
+                    body: matches.length > 0
+                        ? "يشارك " + participantCount + " لاعباً في مواجهات الجولة الحالية" + (byePlayer && byePlayer.name ? "، بينما " + esc(byePlayer.name) + " دون مباراة (bye)." : ".")
+                        : "لا مواجهات مسجلة للجولة الحالية في السجل الرسمي بعد.",
+                    meta: curNum ? "الجولة GW" + curNum + " · " + statusAr(cur && cur.status) : "السجل الرسمي"
+                });
+                cards.push({
+                    cat: "حالة السجل", tone: "ember",
+                    title: "السجل الرسمي بالأرقام",
+                    body: "يضم السجل الرسمي " + players.length + " لاعباً، منهم " + act.length +
+                        " نشطون حالياً. " + forestSummarySentence(),
+                    meta: "السجل الرسمي الحالي"
+                });
+                newsGrid.innerHTML = cards.map(function (c) {
+                    return '<article class="fp-news-card fp-news-card--' + esc(c.tone) + '">' +
+                        '<span class="fp-cat">' + esc(c.cat) + "</span>" +
+                        '<h4 class="fp-news-title">' + esc(c.title) + "</h4>" +
+                        '<p class="fp-news-body">' + c.body + "</p>" +
+                        '<span class="fp-news-meta">' + esc(c.meta) + "</span></article>";
+                }).join("");
+            }
+        }
+
+        var rankingList = $("fpReportRanking");
+        if (rankingList) {
+            if (act.length === 0) {
+                rankingList.innerHTML = "<li>لا لاعبين نشطين في السجل حالياً.</li>";
+            } else {
+                var bullets = [];
+                var l0 = act[0], p0 = pointsOf(l0.id);
+                bullets.push("المتصدر بين النشطين: " + nameBdi(l0.name) + " — " +
+                    (p0 !== null ? p0 + " نقطة في آخر جولة مكتملة" + (latestNum ? " (GW" + latestNum + ")" : "") + "." : "دون نقاط مسجلة في آخر جولة مكتملة."));
+                if (act[1]) {
+                    var p1 = pointsOf(act[1].id);
+                    bullets.push("وصيفه: " + nameBdi(act[1].name) + " — " +
+                        (p1 !== null ? p1 + " نقطة في آخر جولة مكتملة." : "دون نقاط مسجلة في آخر جولة مكتملة."));
+                    if (p0 !== null && p1 !== null) {
+                        bullets.push("الفارق بين الأول والثاني في نقاط آخر جولة مكتملة: " + Math.abs(p0 - p1) + " نقطة.");
+                    }
+                }
+                bullets.push("في السجل الرسمي " + players.length + " لاعباً، منهم " + act.length + " نشطون في البطولة حالياً.");
+                rankingList.innerHTML = bullets.map(function (b) { return "<li>" + b + "</li>"; }).join("");
+            }
+        }
+
+        var statesList = $("fpReportStates");
+        if (statesList) {
+            if (players.length === 0) {
+                statesList.innerHTML = "<li>السجل الرسمي غير محمّل بعد.</li>";
+            } else {
+                var fst = forestState();
+                var forestLines;
+                if (fst === "loaded") {
+                    var fc = forestCounts();
+                    forestLines =
+                        "<li>ناجو الفصل الثالث THE FOREST: " + fc.total + " لاعباً.</li>" +
+                        "<li>INFECTED: " + fc.infected + " · CLEAN: " + fc.clean + " · MUTATED: " + fc.mutated + ".</li>" +
+                        "<li>" + (fc.critical > 0
+                            ? "CRITICAL: " + fc.critical + " لاعباً في حالة حرجة حالياً."
+                            : "لا حالات CRITICAL حالياً — جميع الناجين بحالة STABLE.") + "</li>";
+                } else if (fst === "loading") {
+                    forestLines = "<li>جارٍ تحميل حالة نجاة الفصل الثالث من السجل الحي الرسمي — دون أرقام افتراضية.</li>";
+                } else if (fst === "partial") {
+                    forestLines = "<li>سجل الفصل الثالث الحي غير مكتمل حالياً — لا تُعرض الأرقام الجزئية كإجماليات نهائية.</li>";
+                } else {
+                    forestLines = "<li>تعذّر تحميل سجل الفصل الثالث الحي حالياً — تبقى بقية أقسام الموقع تعمل بالسجل الرسمي.</li>";
+                }
+                statesList.innerHTML =
+                    "<li>لاعبو السجل الرسمي: " + players.length + " لاعباً.</li>" +
+                    "<li>النشطون حالياً: " + act.length + " لاعباً.</li>" +
+                    forestLines;
+            }
+        }
+
+        var filesRow = $("fpSurvivorFiles");
+        if (filesRow) {
+            if (act.length === 0) {
+                filesRow.innerHTML = '<p class="fp-empty">لا ملفات ناجين منشورة بعد.</p>';
+            } else {
+                filesRow.innerHTML = act.slice(0, 3).map(function (p, i) {
+                    var pts = pointsOf(p.id);
+                    var rk = rankOf(p.id);
+                    return '<article class="fp-survivor-file fp-survivor-file--' + (i + 1) + '">' +
+                        '<div class="fp-survivor-file-head"><span class="fp-survivor-rank">' + (rk ? "#" + String(rk).padStart(2, "0") : "") +
+                        "</span></div>" +
+                        '<h4 class="fp-survivor-name">' + nameBdi(p.name) + "</h4>" +
+                        '<p class="fp-survivor-points">' + (pts !== null ? pts + " نقطة" + (latestNum ? " · GW" + latestNum : "") : "لا نقاط في آخر جولة مكتملة") + "</p>" +
+                        "</article>";
+                }).join("");
+            }
+        }
+
+        renderChallenges();
+    }
+
+    // P26: challenge cards render only from the validated public Forest
+    // cohort (loaded state). Loading / partial / unavailable keep honest
+    // placeholders; results appear only when recorded in the API.
+    function renderChallenges() {
+        var list = $("fpChallengesList");
+        var meta = $("fpChallengesMeta");
+        if (!list) return;
+        var st = forestState();
+        if (st === "loading") {
+            list.innerHTML = '<p class="fp-empty">جارٍ تحميل تحديات الفصل الثالث من السجل الحي…</p>';
+            if (meta) meta.textContent = "تحديات الفصل الثالث من السجل الحي الرسمي — تُعرض النتائج فقط عند تسجيلها فعلياً.";
+            return;
+        }
+        if (st === "partial") {
+            list.innerHTML = '<p class="fp-empty">سجل تحديات الفصل الثالث غير مكتمل حالياً — لا تُعرض بيانات جزئية على أنها سجل كامل.</p>';
+            if (meta) meta.textContent = "سجل الفصل الثالث الحي غير مكتمل حالياً — بقية أقسام الموقع تعمل بالسجل الرسمي.";
+            return;
+        }
+        if (st === "unavailable") {
+            list.innerHTML = '<p class="fp-empty">تعذّر تحميل تحديات الفصل الثالث حالياً — <span dir="ltr">AWAITING OFFICIAL RESULTS</span> عند توفر السجل الحي.</p>';
+            if (meta) meta.textContent = "تعذّر تحميل السجل الحي للفصل الثالث حالياً — لا تُستخدم بيانات الفصل الثاني كبديل.";
+            return;
+        }
+        var data = window.forestPublicData || {};
+        var challenges = Array.isArray(data.challenges) ? data.challenges : [];
+        var nameById = {};
+        (Array.isArray(data.players) ? data.players : []).forEach(function (p) { nameById[String(p.player_id)] = p.name; });
+        if (!challenges.length) {
+            list.innerHTML = '<p class="fp-empty">لا تحديات منشورة بعد في سجل الفصل الثالث الحي. <span dir="ltr">AWAITING OFFICIAL RESULTS</span></p>';
+            if (meta) meta.textContent = "لا تحديات منشورة بعد في السجل الحي الرسمي.";
+            return;
+        }
+        list.innerHTML = challenges.map(function (ch) {
+            var c = ch.challenge || {};
+            var results = Array.isArray(ch.results) ? ch.results : [];
+            var achieved = results.filter(function (r) { return r && r.achieved === true; });
+            var achievedNames = achieved.map(function (r) { return nameById[String(r.player_id)]; }).filter(Boolean);
+            var resultHtml = results.length === 0
+                ? '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>'
+                : '<span class="fp-challenge-resultstate">نتائج مسجلة: ' + results.length + " · تحقق: " + achieved.length +
+                    (achievedNames.length ? " — " + achievedNames.map(function (n) { return "<bdi>" + esc(n) + "</bdi>"; }).join("، ") : "") + "</span>";
+            var deadlineTxt = ch.deadline_at ? " الموعد النهائي: " + esc(String(ch.deadline_at).slice(0, 10)) + "." : "";
+            var desc = c.description ? esc(c.description) + deadlineTxt : deadlineTxt.trim();
+            return '<article class="fp-challenge-card">' +
+                '<div class="fp-challenge-head"><span class="fp-challenge-gw" dir="ltr">' +
+                (Number.isFinite(Number(ch.gw_number)) ? "GW" + Number(ch.gw_number) : "GW—") +
+                '</span><span class="fp-challenge-type">' + esc(challengeTypeAr(c.type)) + "</span></div>" +
+                "<h4 class=\"fp-challenge-title\">" + esc(c.title || c.code || "تحدي") + "</h4>" +
+                (desc ? '<p class="fp-challenge-desc">' + desc + "</p>" : "") +
+                '<p class="fp-challenge-rewards"><span>المكافآت</span><strong dir="ltr">' + esc(rewardsText(ch)) + "</strong></p>" +
+                '<p class="fp-challenge-results">' + resultHtml + "</p>" +
+                "</article>";
+        }).join("");
+        if (meta) meta.textContent = "تحديات الفصل الثالث من السجل الحي الرسمي — تُعرض النتائج فقط عند تسجيلها فعلياً.";
+    }
+
+    var archiveLoaded = false;
+    function loadArchive() {
+        var list = $("fpArchiveList");
+        if (!list || archiveLoaded) return;
+        var client = window.supabaseClient;
+        if (!client || typeof client.from !== "function") {
+            list.innerHTML = '<p class="fp-empty">الأرشيف غير متاح حالياً — تعذّر الاتصال بالسجل الرسمي.</p>';
+            return;
+        }
+        archiveLoaded = true;
+        Promise.all([
+            client.from("gameweeks").select("id, gw_number, chapter, status").order("gw_number", { ascending: false }),
+            client.from("matches").select("gameweek_id, player_a_id, player_b_id, points_a, points_b, status")
+        ]).then(function (res) {
+            var gws = (res[0] && !res[0].error && Array.isArray(res[0].data)) ? res[0].data : [];
+            var ms = (res[1] && !res[1].error && Array.isArray(res[1].data)) ? res[1].data : [];
+            if (gws.length === 0) {
+                list.innerHTML = '<p class="fp-empty">لا جولات مسجلة في الأرشيف بعد.</p>';
+                return;
+            }
+            var byId = {};
+            roster().forEach(function (p) { byId[String(p.id)] = p; });
+            var byGw = {};
+            ms.forEach(function (m) {
+                var k = String(m.gameweek_id);
+                if (!byGw[k]) byGw[k] = [];
+                byGw[k].push(m);
+            });
+            list.innerHTML = gws.map(function (g) {
+                var gm = byGw[String(g.id)] || [];
+                var completed = gm.filter(function (m) { return String(m.status || "").toUpperCase() === "COMPLETED"; }).length;
+                var best = null, bestNames = [];
+                gm.forEach(function (m) {
+                    [[m.player_a_id, m.points_a], [m.player_b_id, m.points_b]].forEach(function (pair) {
+                        var v = Number(pair[1]);
+                        if (pair[1] === null || pair[1] === undefined || pair[1] === "" || !Number.isFinite(v)) return;
+                        if (best === null || v > best) { best = v; bestNames = [pair[0]]; }
+                        else if (v === best && bestNames.indexOf(pair[0]) === -1) { bestNames.push(pair[0]); }
+                    });
+                });
+                var topTxt = "لا نقاط مسجلة بعد";
+                if (best !== null) {
+                    var names = bestNames.map(function (id) {
+                        var p = byId[String(id)];
+                        return p ? esc(p.name) : null;
+                    }).filter(Boolean);
+                    topTxt = "الأعلى نقاطاً: " + (names.length ? names.join(" و") : "—") + " (" + best + ")";
+                }
+                return '<article class="fp-archive-row">' +
+                    '<span class="fp-archive-gw" dir="ltr">GW' + esc(g.gw_number) + "</span>" +
+                    '<div class="fp-archive-main"><h4 class="fp-archive-title">الجولة ' + esc(g.gw_number) +
+                    (g.chapter ? ' <bdi class="fp-archive-chapter">' + esc(g.chapter) + "</bdi>" : "") + "</h4>" +
+                    '<p class="fp-archive-meta">' + gm.length + " مواجهات · " + completed + " مكتملة</p>" +
+                    '<p class="fp-archive-top">' + topTxt + "</p></div>" +
+                    '<span class="fp-archive-status">' + esc(statusAr(g.status)) + "</span></article>";
+            }).join("");
+        }).catch(function () {
+            list.innerHTML = '<p class="fp-empty">تعذّر تحميل الأرشيف حالياً — حاول لاحقاً.</p>';
+        });
+    }
+
+    var cta = $("fpFeatureCta");
+    if (cta) cta.addEventListener("click", function () {
+        if (typeof window.switchTab === "function") window.switchTab("leaderboard");
+    });
+
+    // P26: re-render Press once the public Forest load settles so live
+    // Chapter III facts bind without a manual refresh.
+    window.addEventListener("forest-public-settled", function () { render(); });
+
+    var tries = 0;
+    var timer = setInterval(function () {
+        tries++;
+        var ready = window.playersLoadedFromDatabase === true && roster().length > 0;
+        if (ready) {
+            clearInterval(timer);
+            render();
+            loadArchive();
+        } else if (tries >= 50) {
+            clearInterval(timer);
+            render();
+        }
+    }, 600);
+
+    if (typeof MutationObserver === "function") {
+        new MutationObserver(function () {
+            if (page.classList.contains("active") && window.playersLoadedFromDatabase === true) {
+                render();
+                loadArchive();
+            }
+        }).observe(page, { attributes: true, attributeFilter: ["class"] });
+    }
+})();
+</script>
 
 <!-- Vercel Speed Insights (static HTML) -->
 <script>

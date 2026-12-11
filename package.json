@@ -1,0 +1,32 @@
+{
+  "name": "the-last-of-fpl",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node shared/assemble/assemble.js",
+    "serve": "node --env-file=.env.local \"node_modules/vercel/dist/vc.js\" dev --local --listen 127.0.0.1:3999",
+    "test": "node --test test",
+    "start": "node server.js"
+  },
+  "devDependencies": {
+    "vercel": "68.0.0",
+    "yarn": "1.22.22"
+  },
+  "description": "",
+  "main": "check_escape.js",
+  "directories": {
+    "test": "test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ziaddalim31-commits/THE-LAST-OF-FPL.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ziaddalim31-commits/THE-LAST-OF-FPL/issues"
+  },
+  "homepage": "https://github.com/ziaddalim31-commits/THE-LAST-OF-FPL#readme"
+}

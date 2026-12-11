@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="chapter-two">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#060708">
+  <meta name="color-scheme" content="dark">
+  <title>STANDINGS — THE LAST OF FPL</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Teko:wght@600;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Vercel Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+
+  <!-- INJECT:STYLES -->
+</head>
+<body class="apocalypse-theme chapter-two" data-page="leaderboard">
+  <div class="scanline-overlay" aria-hidden="true"></div>
+  <div class="particle-ambient" aria-hidden="true"></div>
+
+  <!-- INJECT:navbar -->
+  <!-- INJECT:sidebar -->
+  <!-- INJECT:dataStatus -->
+  <!-- INJECT:dialogs -->
+
+  <main class="page-main" id="pageMain">
+    <div class="page-content">
+      <!-- Page Title Bar -->
+      <header class="page-title-bar lb-hero" aria-labelledby="standingsTitle">
+        <div class="lb-hero-copy">
+          <div class="page-title-block">
+            <span class="page-kicker" id="standingsKicker">Registry // Current</span>
+            <h2 id="standingsTitle">CURRENT STANDINGS & STATUS</h2>
+            <p class="page-title-note" id="standingsSubtitle">Field order by current state • Live registry</p>
+          </div>
+          <div class="lb-hero-chips" aria-label="Tournament features">
+            <span><i aria-hidden="true"></i> LIVE FIELD REGISTRY</span>
+            <span>STATUS · HEARTS · POINTS</span>
+          </div>
+        </div>
+        <aside class="lb-hero-art" aria-label="Official tournament identity">
+          <span class="lb-art-kicker">EMPERORES KINGDOM FANTASY</span>
+          <div class="lb-art-seal">
+            <span class="lb-art-ring" aria-hidden="true"></span>
+            <img src="assets/illustrations/official-tournament-logo.jpg" alt="" width="160" height="160" decoding="async">
+          </div>
+          <span class="lb-art-caption">SURVIVAL DIVISION <b>//</b> FIELD 02</span>
+        </aside>
+        <div class="lb-hero-index" aria-hidden="true"><span>EKF</span><b>02</b></div>
+      </header>
+
+      <!-- Status Board -->
+      <section class="lb-status-board" aria-label="Tournament status counts">
+        <article class="lb-stat-card" data-tone="active"><span class="lb-stat-label">ACTIVE SURVIVORS</span><strong data-stat="active">—</strong><small>STILL IN THE FIGHT</small></article>
+        <article class="lb-stat-card" data-tone="safe"><span class="lb-stat-label">SAFE</span><strong data-stat="safe">—</strong><small>SECURE FOR NOW</small></article>
+        <article class="lb-stat-card" data-tone="normal"><span class="lb-stat-label">NORMAL</span><strong data-stat="normal">—</strong><small>UNDER PRESSURE</small></article>
+        <article class="lb-stat-card" data-tone="danger"><span class="lb-stat-label">DANGER</span><strong data-stat="danger">—</strong><small>ONE LOSS FROM A HEART</small></article>
+        <article class="lb-stat-card" data-tone="infected"><span class="lb-stat-label">INFECTED</span><strong data-stat="infected">—</strong><small>CONFIRMED CASES</small></article>
+        <article class="lb-stat-card" data-tone="eliminated"><span class="lb-stat-label">ELIMINATED</span><strong data-stat="eliminated">—</strong><small>OUT OF THE TOURNAMENT</small></article>
+      </section>
+
+      <!-- Podium -->
+      <section class="lb-podium-section" aria-labelledby="lb-podium-title">
+        <div class="lb-section-heading">
+          <div><span class="lb-section-kicker">ELITE SURVIVORS // TOP 03</span><h3 id="lb-podium-title">THE PODIUM</h3></div>
+          <p>Every point earned.<br>Every place contested.</p>
+        </div>
+        <div id="leaderboard-podium" class="podium-container" aria-label="Top three survivors"></div>
+      </section>
+
+      <!-- Rankings Table & Filters -->
+      <section class="lb-rankings" aria-labelledby="lb-rankings-title">
+        <header class="lb-rankings-heading">
+          <div><span class="lb-section-kicker">COMPETITIVE FIELD // OFFICIAL ORDER</span><h3 id="lb-rankings-title">SURVIVOR RANKINGS</h3></div>
+          <span class="lb-ranking-standard">STATE <b>›</b> HEARTS <b>›</b> POINTS</span>
+          <p class="dossier-count lb-visible-count" id="survivorDossierCount" aria-live="polite">— SURVIVORS DISPLAYED</p>
+        </header>
+
+        <div class="lb-control-deck">
+          <div class="lb-filter-panel">
+            <div class="lb-control-label"><span>FILTER THE FIELD</span><span class="lb-control-mark" aria-hidden="true">01</span></div>
+            <div class="filter-group">
+              <button class="f-btn active" data-filter="ALL" aria-pressed="true">ALL (—)</button>
+              <button class="f-btn" data-filter="SAFE" aria-pressed="false">SAFE (—)</button>
+              <button class="f-btn" data-filter="NORMAL" aria-pressed="false">NORMAL (—)</button>
+              <button class="f-btn" data-filter="DANGER" aria-pressed="false">DANGER (—)</button>
+              <button class="f-btn" data-filter="INFECTED" aria-pressed="false">INFECTED (—)</button>
+            </div>
+          </div>
+
+          <div class="standings-search" role="search" aria-label="Search survivors">
+            <label class="search-label" for="playerSearch">Search Survivors</label>
+            <div class="search-field">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+              <input id="playerSearch" class="search-input" type="search" placeholder="Name or partial name…" autocomplete="off" spellcheck="false" aria-controls="standingsTable survivorCards" aria-describedby="searchHint">
+              <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <span class="search-hint" id="searchHint">Live results</span>
+          </div>
+        </div>
+
+        <div class="lb-table-heading">
+          <span>RANKED SURVIVOR DOSSIER</span>
+          <span class="lb-table-live"><i aria-hidden="true"></i> VERIFIED REGISTRY</span>
+        </div>
+
+        <div class="glass-table-wrapper" role="region" aria-label="Tournament standings — verified match points" tabindex="0">
+          <table class="survival-table">
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Participant</th>
+                <th scope="col">Current State</th>
+                <th scope="col"><span id="standingsPointsHeader">PTS</span></th>
+                <th scope="col">Hearts</th>
+                <th scope="col">Threat</th>
+              </tr>
+            </thead>
+            <tbody id="standingsTable"></tbody>
+          </table>
+        </div>
+
+        <p class="standings-note" id="standingsPointsNote">
+          Survivors are grouped SAFE → NORMAL → DANGER. Points load from the latest completed gameweek.
+        </p>
+
+        <!-- Survivor Dossier Cards -->
+        <section class="survivor-dossier" aria-labelledby="survivorDossierTitle">
+          <div class="dossier-head">
+            <div><span class="dossier-kicker" id="dossierKicker">Field Registry</span><h3 class="dossier-title" id="survivorDossierTitle">SURVIVOR DOSSIER</h3></div>
+          </div>
+          <div class="survivor-grid stagger-in" id="survivorCards"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <!-- INJECT:footer -->
+
+  <!-- INJECT:RUNTIME -->
+</body>
+</html>

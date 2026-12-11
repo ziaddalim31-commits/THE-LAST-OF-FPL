@@ -1,0 +1,154 @@
+/* ===================================================================== */
+/* THE LAST OF FPL — DESIGN TOKENS                                       */
+/* Extracted from style.css:root — single source of truth                */
+/* ===================================================================== */
+
+:root {
+  /* ---- Ink Scale (Chapter 1 Warm) ---- */
+  --ink-0: #050604;
+  --ink-1: #080a07;
+  --ink-2: #0d100c;
+  --ink-3: #131711;
+
+  /* ---- Bone Scale (Typography) ---- */
+  --bone: #e9e4d7;
+  --bone-dim: #c6c1b3;
+  --muted: #918d81;
+  --faint: #6f6c63;
+
+  /* ---- Lines ---- */
+  --line: rgba(233, 228, 215, 0.1);
+  --line-strong: rgba(233, 228, 215, 0.18);
+  --line-hot: rgba(180, 59, 46, 0.45);
+
+  /* ---- Accent (Infection/Warning) ---- */
+  --accent: #b43b2e;
+  --accent-bright: #d45545;
+  --accent-deep: #7c241d;
+  --accent-soft: rgba(180, 59, 46, 0.13);
+  --accent-glow: rgba(180, 59, 46, 0.38);
+
+  /* ---- State Colors (Tournament) ---- */
+  --safe: #6ab3d8;
+  --safe-soft: rgba(106, 179, 216, 0.12);
+  --safe-line: rgba(106, 179, 216, 0.32);
+  --normal: #dfb05b;
+  --normal-soft: rgba(223, 176, 91, 0.12);
+  --normal-line: rgba(223, 176, 91, 0.32);
+  --danger: #e0574b;
+  --danger-soft: rgba(224, 87, 75, 0.12);
+  --danger-line: rgba(224, 87, 75, 0.32);
+  --elim: #8b8f86;
+  --elim-soft: rgba(139, 143, 134, 0.12);
+  --elim-line: rgba(139, 143, 134, 0.3);
+
+  /* ---- Typography ---- */
+  --font-display: 'Teko', 'Montserrat', sans-serif;
+  --font-ui: 'Montserrat', sans-serif;
+  --font-body: 'Tajawal', 'Montserrat', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', 'Consolas', monospace;
+
+  /* ---- Layout ---- */
+  --container: 1240px;
+  --gutter: clamp(18px, 4vw, 32px);
+  --page-pad: clamp(44px, 7vw, 80px);
+  --radius: 2px;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  --shadow-deep: 0 24px 70px rgba(0, 0, 0, 0.5);
+
+  /* ---- Hero Art ---- */
+  --hero-art: url('assets/illustrations/hero-endure-city.jpg');
+  --forest: var(--hero-art);
+
+  /* ---- Noise Texture ---- */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+
+  /* ---- Z-Index Scale ---- */
+  --z-atmosphere: 0;
+  --z-content: 1;
+  --z-nav: 100;
+  --z-sidebar: 200;
+  --z-modal: 1000;
+  --z-toast: 1100;
+}
+
+/* ===================================================================== */
+/* CHAPTER 2 TOKEN OVERRIDES (Cold Steel / Moss Climate)                 */
+/* Extracted from chapter2.css body.chapter-two                          */
+/* ===================================================================== */
+
+body.chapter-two {
+  /* ---- Cold Ink Scale ---- */
+  --ink-0: #060708;
+  --ink-1: #0a0c0e;
+  --ink-2: #0e1113;
+  --ink-3: #141819;
+
+  /* ---- Cold Bone Scale ---- */
+  --bone: #e8eae7;
+  --bone-dim: #bcc3c3;
+  --muted: #8f989a;
+  --faint: #677073;
+
+  /* ---- Cold Lines ---- */
+  --line: rgba(160, 174, 179, 0.13);
+  --line-strong: rgba(160, 174, 179, 0.24);
+
+  /* ---- Chapter 2 Warning (Infection Red) ---- */
+  --c2-warning: #a8322a;
+  --c2-warning-bright: #c85142;
+  --c2-warning-deep: #6f201a;
+  --c2-warning-soft: rgba(168, 50, 42, 0.12);
+  --c2-warning-glow: rgba(168, 50, 42, 0.35);
+
+  /* ---- Moss / Spore (Infection Green) ---- */
+  --c2-moss: #8d9d63;
+  --c2-moss-bright: #c3d494;
+  --c2-moss-rgb: 141, 157, 99;
+  --c2-spore-rgb: 195, 212, 148;
+  --c2-moss-soft: rgba(141, 157, 99, 0.1);
+  --c2-moss-line: rgba(141, 157, 99, 0.25);
+  --c2-spore-soft: rgba(195, 212, 148, 0.08);
+  --c2-spore-line: rgba(195, 212, 148, 0.2);
+
+  /* ---- Mono Font for Tactical Data ---- */
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', 'Consolas', monospace;
+  --c2-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* ---- State Colors (Preserved from Chapter 1) ---- */
+  /* --safe, --normal, --danger, --elim inherited */
+}
+
+/* ===================================================================== */
+/* UTILITY TOKEN CLASSES                                                 */
+/* ===================================================================== */
+
+.text-safe { color: var(--safe); }
+.text-normal { color: var(--normal); }
+.text-danger { color: var(--danger); }
+.text-eliminated { color: var(--elim); }
+.text-infected { color: var(--c2-warning-bright); }
+.text-moss { color: var(--c2-moss-bright); }
+.text-accent { color: var(--accent-bright); }
+.text-muted { color: var(--muted); }
+.text-faint { color: var(--faint); }
+.text-bone { color: var(--bone); }
+
+.bg-safe-soft { background: var(--safe-soft); }
+.bg-normal-soft { background: var(--normal-soft); }
+.bg-danger-soft { background: var(--danger-soft); }
+.bg-elim-soft { background: var(--elim-soft); }
+.bg-infected-soft { background: var(--c2-warning-soft); }
+.bg-moss-soft { background: var(--c2-moss-soft); }
+.bg-accent-soft { background: var(--accent-soft); }
+
+.border-safe { border-color: var(--safe-line); }
+.border-normal { border-color: var(--normal-line); }
+.border-danger { border-color: var(--danger-line); }
+.border-elim { border-color: var(--elim-line); }
+.border-infected { border-color: var(--c2-warning-bright); }
+.border-moss { border-color: var(--c2-moss-line); }

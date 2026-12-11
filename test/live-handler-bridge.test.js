@@ -2,7 +2,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const previousAppEnv = process.env.APP_ENV;
+process.env.APP_ENV = "test";
 const { invokeLiveHandler } = require("../api/_lib/invoke-live-handler");
+if (previousAppEnv === undefined) delete process.env.APP_ENV;
+else process.env.APP_ENV = previousAppEnv;
 
 test("invokes the read-only live handler in-process for the requested gameweek", async () => {
     let receivedRequest;

@@ -24,12 +24,15 @@ const SPA_FILES = [
   'style.css',
   'dashboard.css',
   'chapter2.css',
+  'forest.css',
   'script.js',
 ];
 
 // Original asset directories required by the site (copied recursively).
+// `admin` is included so /admin/ serves the admin portal (index.html + css + js).
 const SPA_DIRS = [
   'assets',
+  'admin',
 ];
 
 function copyRecursive(src, dest) {
@@ -44,7 +47,49 @@ function copyRecursive(src, dest) {
   }
 }
 
+function fail(message) {
+  console.error(`[error] ${message}`);
+  process.exit(1);
+}
+
+function readAppConfig() {
+  const appEnv = process.env.APP_ENV;
+  if (appEnv !== 'test' && appEnv !== 'production') {
+    fail('APP_ENV must be exactly "test" or "production"');
+  }
+
+  const isTest = appEnv === 'test';
+  const url = isTest ? process.env.TEST_SUPABASE_URL : process.env.SUPABASE_URL;
+  const publishableKey = isTest
+    ? process.env.TEST_SUPABASE_PUBLISHABLE_KEY
+    : process.env.SUPABASE_PUBLISHABLE_KEY;
+
+  if (!url || !/^https:\/\//i.test(url)) {
+    fail(`${isTest ? 'TEST_SUPABASE_URL' : 'SUPABASE_URL'} must be a non-empty https URL`);
+  }
+  if (!publishableKey) {
+    fail(`${isTest ? 'TEST_SUPABASE_PUBLISHABLE_KEY' : 'SUPABASE_PUBLISHABLE_KEY'} is required`);
+  }
+  if (/^sb_secret_/i.test(publishableKey)) {
+    fail('Publishable key must not be a secret key');
+  }
+  if (/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(publishableKey)) {
+    fail('Publishable key must not be a JWT service role key');
+  }
+
+  return { appEnv, url, publishableKey };
+}
+
+function writeGeneratedConfig(config) {
+  const payload = JSON.stringify(config).replace(/</g, '\\u003c');
+  const contents = `window.TLF_SUPABASE_CONFIG = Object.freeze(${payload});\n`;
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'supabase-config.js'), contents);
+  console.log('[write] supabase-config.js');
+}
+
 function main() {
+  const config = readAppConfig();
+
   console.log('=== THE LAST OF FPL — Static Assembly (original SPA) ===');
   console.log(`Root:   ${ROOT}`);
   console.log(`Output: ${PUBLIC_DIR}`);
@@ -78,8 +123,15 @@ function main() {
     console.log(`[write] ${rel}/`);
   }
 
-  console.log(success ? '\n✅ Assembly complete' : '\n❌ Assembly completed with errors');
-  process.exit(success ? 0 : 1);
+  if (!success) {
+    console.error('\n❌ Assembly completed with errors');
+    process.exit(1);
+  }
+
+  writeGeneratedConfig(config);
+
+  console.log('\n✅ Assembly complete');
+  process.exit(0);
 }
 
 main();

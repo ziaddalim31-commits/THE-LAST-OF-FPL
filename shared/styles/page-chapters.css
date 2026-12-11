@@ -1,0 +1,8 @@
+/* ===================================================================== */
+/* THE LAST OF FPL — Chapters Page Styles                                */
+/* Scoped to body[data-page="chapters"] — STUB                           */
+/* ===================================================================== */
+
+body[data-page="chapters"] .container { width: 100%; max-width: var(--container); margin-inline: auto; }
+
+/* TODO: Implement chapters styles */

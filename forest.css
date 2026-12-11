@@ -1,0 +1,4899 @@
+/* =========================================================================
+   THE LAST OF FPL — CHAPTER III // THE FOREST
+   forest.css — P1 design-token foundation (single source of truth)
+
+   LOAD ORDER CONTRACT
+   Public : style.css -> dashboard.css -> chapter2.css -> forest.css
+   Admin  : admin.css -> forest.css
+   This file is loaded LAST. Equal-specificity rules in earlier sheets
+   (including chapter2.css) lose to the rules below, so every existing
+   component inherits the Forest climate through variables without any
+   DOM, class or JavaScript change.
+
+   ROLLBACK
+   Remove the <link rel="stylesheet" href="forest.css"> tags (public +
+   admin) and rebuild. chapter2.css is intentionally untouched and
+   remains the instant-rollback reference until a later phase passes
+   full regression.
+
+   P1 SCOPE
+   Tokens, base atmosphere, shell primitives, focus/selection/scrollbar,
+   responsive token breakpoints, touch targets and reduced-motion.
+   Page composition (Dashboard, Survivors, Match Center, Forest tab,
+   Chapters, Admin modules) belongs to later phases and is NOT styled
+   here beyond inherited variables.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   1. Forest design tokens (canonical scale)
+   Deep pine / canopy greens, warm fog text, achievement gold.
+   Danger red is restrained and reserved for infected/danger states;
+   the generic accent is living fern green, never danger red.
+   ------------------------------------------------------------------------- */
+:root {
+    color-scheme: dark;
+
+    /* Canonical Forest scale */
+    --forest-abyss: #060a07;
+    --forest-pine-950: #0a120d;
+    --forest-pine-900: #0e1a12;
+    --forest-pine-800: #14261a;
+    --forest-pine-700: #1d3626;
+    --forest-canopy: #2e5b3e;
+    --forest-moss: #5b7d4f;
+    --forest-fern: #7fb069;
+    --forest-fern-bright: #a9d68f;
+    --forest-fern-rgb: 127, 176, 105;
+    --forest-sage: #b9d2bc;
+
+    --forest-fog: #e8f1e6;
+    --forest-fog-dim: #a3bfa9;
+    --forest-fog-faint: #81998a;
+
+    --forest-gold: #c9a227;
+    --forest-gold-bright: #e6c85c;
+    --forest-gold-rgb: 201, 162, 39;
+
+    --forest-danger: #d64541;
+    --forest-danger-bright: #e8736b;
+    --forest-danger-deep: #8e2f2b;
+    --forest-danger-rgb: 214, 69, 65;
+
+    --forest-line: rgba(185, 210, 188, 0.12);
+    --forest-line-strong: rgba(185, 210, 188, 0.24);
+
+    --forest-font-display: 'Teko', 'Montserrat', sans-serif;
+    --forest-font-ui: 'Montserrat', sans-serif;
+    --forest-font-body: 'Tajawal', 'Montserrat', sans-serif;
+
+    --forest-radius-sm: 2px;
+    --forest-radius: 4px;
+    --forest-radius-lg: 6px;
+    --forest-shadow: 0 24px 70px rgba(2, 6, 3, 0.55);
+    --forest-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* -------------------------------------------------------------------------
+   2. Legacy variable remap (public style.css vocabulary + Admin vocabulary)
+   Existing components keep working unchanged; they now resolve to Forest.
+   NOTE: --accent is the brand accent (fern). Danger stays separate so
+   infected/danger states keep their meaning.
+   ------------------------------------------------------------------------- */
+:root {
+    --ink-0: var(--forest-abyss);
+    --ink-1: #091009;
+    --ink-2: #0d1810;
+    --ink-3: #132216;
+
+    --bone: var(--forest-fog);
+    --bone-dim: #c2d4c2;
+    --muted: var(--forest-fog-dim);
+    --faint: var(--forest-fog-faint);
+
+    --line: var(--forest-line);
+    --line-strong: var(--forest-line-strong);
+    --line-hot: rgba(214, 69, 65, 0.45);
+
+    --accent: var(--forest-fern);
+    --accent-bright: var(--forest-fern-bright);
+    --accent-deep: var(--forest-canopy);
+    --accent-soft: rgba(127, 176, 105, 0.14);
+    --accent-glow: rgba(127, 176, 105, 0.35);
+
+    /* Player-state colours: hues stay distinguishable, tones go Forest. */
+    --safe: #6fbfa5;
+    --safe-soft: rgba(111, 191, 165, 0.12);
+    --safe-line: rgba(111, 191, 165, 0.32);
+    --normal: var(--forest-gold);
+    --normal-soft: rgba(201, 162, 39, 0.12);
+    --normal-line: rgba(201, 162, 39, 0.35);
+    --danger: var(--forest-danger);
+    --danger-soft: rgba(214, 69, 65, 0.12);
+    --danger-line: rgba(214, 69, 65, 0.35);
+    --elim: #93a894;
+    --elim-soft: rgba(147, 168, 148, 0.12);
+    --elim-line: rgba(147, 168, 148, 0.3);
+
+    /* Admin vocabulary (admin.css) shares the same tokens. */
+    --bg: var(--forest-abyss);
+    --panel: var(--forest-pine-900);
+    --text: var(--forest-fog);
+
+    --font-display: var(--forest-font-display);
+    --font-ui: var(--forest-font-ui);
+    --font-body: var(--forest-font-body);
+
+    --container: 1240px;
+    --gutter: clamp(18px, 4vw, 32px);
+    --page-pad: clamp(44px, 7vw, 80px);
+    --radius: var(--forest-radius);
+
+    --ease: var(--forest-ease);
+    --shadow-deep: var(--forest-shadow);
+
+    /* Body atmosphere image: Chapter III forest artwork under fog gradients. */
+    --hero-art: url('assets/illustrations/chapter-3-the-forest.jpg');
+    --forest: var(--hero-art);
+
+    /* Infection layer (appended at the end of style.css) re-tinted to Forest. */
+    --inf-moss: var(--forest-fern);
+    --inf-moss-bright: var(--forest-fern-bright);
+    --inf-moss-dim: var(--forest-moss);
+    --inf-moss-rgb: 127, 176, 105;
+    --inf-spore-rgb: 169, 214, 143;
+    --inf-rust-rgb: 142, 47, 43;
+    --inf-line: rgba(127, 176, 105, 0.3);
+    --inf-line-soft: rgba(127, 176, 105, 0.16);
+    --inf-glow: rgba(127, 176, 105, 0.22);
+}
+
+/* -------------------------------------------------------------------------
+   3. Chapter II variable remap (body.chapter-two scoped)
+   chapter2.css defines --c2-* on body.chapter-two; redefining the same
+   custom properties here (later sheet, equal specificity) re-climates
+   every chapter2 component without editing that file.
+   ------------------------------------------------------------------------- */
+body.chapter-two {
+    --c2-black: var(--forest-abyss);
+    --c2-charcoal: var(--forest-pine-950);
+    --c2-panel: var(--forest-pine-900);
+    --c2-steel: var(--forest-pine-800);
+    --c2-steel-2: var(--forest-pine-700);
+
+    --c2-fog: var(--forest-fog);
+    --c2-fog-dim: var(--forest-fog-dim);
+    --c2-fog-faint: var(--forest-fog-faint);
+
+    --c2-hairline: var(--forest-line);
+    --c2-hairline-strong: var(--forest-line-strong);
+
+    --c2-warning: #b4443c;
+    --c2-warning-bright: #d96a5f;
+    --c2-warning-deep: var(--forest-danger-deep);
+
+    --c2-moss: var(--forest-fern);
+    --c2-moss-bright: var(--forest-fern-bright);
+    --c2-moss-rgb: 127, 176, 105;
+    --c2-spore-rgb: 169, 214, 143;
+
+    /* Legacy neutrals again: body-scoped definitions beat :root. */
+    --ink-0: var(--forest-abyss);
+    --ink-1: #091009;
+    --ink-2: #0d1810;
+    --ink-3: #132216;
+    --bone: var(--forest-fog);
+    --bone-dim: #c2d4c2;
+    --muted: var(--forest-fog-dim);
+    --faint: var(--forest-fog-faint);
+    --line: var(--forest-line);
+    --line-strong: var(--forest-line-strong);
+}
+
+/* -------------------------------------------------------------------------
+   4. Dashboard variable remap (colours only; layout stays for P3)
+   ------------------------------------------------------------------------- */
+#page-home {
+    --home-ink: var(--forest-abyss);
+    --home-panel: rgba(10, 18, 13, 0.94);
+    --home-panel-raised: rgba(20, 38, 26, 0.96);
+    --home-line: rgba(185, 210, 188, 0.13);
+    --home-line-strong: rgba(185, 210, 188, 0.25);
+    --home-paper: var(--forest-fog);
+    --home-muted: var(--forest-fog-dim);
+    --home-faint: var(--forest-fog-faint);
+    --home-amber: var(--forest-gold);
+    --home-amber-rgb: 201, 162, 39;
+    --home-safe: #6fbfa5;
+    --home-safe-rgb: 111, 191, 165;
+    --home-normal: var(--forest-gold);
+    --home-normal-rgb: 201, 162, 39;
+    --home-danger: #d96a5f;
+    --home-danger-rgb: 217, 106, 95;
+    --home-infected: #c08457;
+    --home-infected-rgb: 192, 132, 87;
+    --home-eliminated: #93a894;
+    --home-eliminated-rgb: 147, 168, 148;
+}
+
+/* -------------------------------------------------------------------------
+   5. Base (shared public + Admin): selection, focus, scrollbars
+   ------------------------------------------------------------------------- */
+::selection {
+    background: var(--forest-canopy);
+    color: #f2f7ee;
+}
+
+:focus-visible {
+    outline: 2px solid var(--forest-gold-bright);
+    outline-offset: 3px;
+}
+
+body.chapter-two ::selection {
+    background: var(--forest-canopy);
+    color: #f2f7ee;
+}
+
+body.chapter-two :focus-visible {
+    outline-color: var(--forest-gold-bright);
+}
+
+html {
+    scrollbar-color: var(--forest-pine-700) var(--forest-abyss);
+}
+
+::-webkit-scrollbar-track {
+    background: var(--forest-abyss);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--forest-pine-700);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* -------------------------------------------------------------------------
+   6. Atmosphere + shell primitives (public, colours/borders only)
+   No layout, display or positioning declarations: tab/dialog behaviour
+   driven by JavaScript classes is untouched.
+   ------------------------------------------------------------------------- */
+body.chapter-two {
+    background-color: var(--forest-abyss);
+    background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(var(--forest-fern-rgb), 0.12), transparent 52%),
+        radial-gradient(ellipse at 84% 10%, rgba(185, 210, 188, 0.06), transparent 46%),
+        linear-gradient(180deg, rgba(6, 10, 7, 0.78) 0%, rgba(6, 10, 7, 0.93) 46%, var(--forest-abyss) 100%),
+        var(--forest);
+    background-size: cover;
+    background-position: center;
+}
+
+body.chapter-two .particle-ambient::before {
+    background:
+        radial-gradient(ellipse at 24% 32%, rgba(var(--forest-fern-rgb), 0.09), transparent 52%),
+        radial-gradient(ellipse at 76% 58%, rgba(185, 210, 188, 0.05), transparent 56%),
+        radial-gradient(ellipse at 52% 94%, rgba(3, 7, 4, 0.55), transparent 60%);
+}
+
+body.chapter-two .scanline-overlay {
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(var(--forest-fern-rgb), 0.015) 0,
+        rgba(var(--forest-fern-rgb), 0.015) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.18;
+}
+
+body.chapter-two h1,
+body.chapter-two h2,
+body.chapter-two h3,
+body.chapter-two h4 {
+    font-family: var(--forest-font-display);
+}
+
+body.chapter-two .navbar {
+    background-image: linear-gradient(rgba(7, 13, 9, 0.92), rgba(7, 13, 9, 0.84));
+    border-bottom-color: var(--forest-line-strong);
+    box-shadow: 0 1px 0 rgba(var(--forest-fern-rgb), 0.08), 0 18px 40px rgba(2, 6, 3, 0.35);
+}
+
+body.chapter-two .nav-btn {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two .nav-btn:hover {
+    color: var(--forest-fog);
+}
+
+body.chapter-two .nav-btn.active {
+    color: var(--forest-fog);
+    background-image: linear-gradient(rgba(var(--forest-fern-rgb), 0.16), rgba(var(--forest-fern-rgb), 0.04));
+    box-shadow: inset 0 -2px 0 var(--forest-fern);
+}
+
+body.chapter-two .green-text {
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two .data-status {
+    background: var(--forest-pine-800);
+    border-bottom-color: var(--forest-line-strong);
+    color: var(--forest-fog);
+}
+
+body.chapter-two table th {
+    background-color: var(--forest-pine-800);
+    color: var(--forest-fog);
+}
+
+body.chapter-two button:disabled {
+    opacity: 0.55;
+}
+
+body.chapter-two #team-lineup-dialog {
+    background: var(--forest-pine-900);
+    border-color: var(--forest-line-strong);
+    color: var(--forest-fog);
+}
+
+body.chapter-two #team-lineup-dialog::backdrop {
+    background: rgba(4, 8, 5, 0.78);
+}
+
+/* JavaScript-generated state classes: tint only, never layout. */
+body.chapter-two .empty-state {
+    border-color: var(--forest-line-strong);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two .is-error {
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two .is-stale {
+    opacity: 0.75;
+}
+
+/* -------------------------------------------------------------------------
+   7. Admin foundation (.admin-shell scoped; shared tokens do most work)
+   Aligns Admin typography to Teko / Montserrat / Tajawal without
+   touching handlers, IDs or form behaviour.
+   ------------------------------------------------------------------------- */
+.admin-shell {
+    font-family: var(--forest-font-body);
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell button {
+    font-family: var(--forest-font-display);
+}
+
+.admin-shell button {
+    font-size: 17px;
+    letter-spacing: 0.06em;
+}
+
+.admin-shell label {
+    font-family: var(--forest-font-ui);
+}
+
+.admin-shell input,
+.admin-shell select,
+.admin-shell textarea {
+    font-family: var(--forest-font-body);
+    background: var(--forest-pine-950);
+    color: var(--forest-fog);
+    border-color: var(--forest-line-strong);
+}
+
+.admin-shell input:focus-visible,
+.admin-shell select:focus-visible,
+.admin-shell textarea:focus-visible {
+    outline: 2px solid var(--forest-gold-bright);
+    outline-offset: 2px;
+}
+
+.admin-shell .forest-subpanel {
+    border-color: var(--forest-line-strong);
+}
+
+/* -------------------------------------------------------------------------
+   8. Responsive foundation (token-level breakpoints)
+   Components consume --gutter / --page-pad / --container, so tightening
+   tokens per breakpoint keeps every page fluid without layout rewrites.
+   ------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+    :root {
+        --gutter: clamp(16px, 3vw, 24px);
+        --page-pad: 56px;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --gutter: 16px;
+        --page-pad: 40px;
+        --container: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --gutter: 14px;
+        --page-pad: 32px;
+    }
+}
+
+@media (pointer: coarse) {
+    body.chapter-two .nav-btn,
+    .admin-shell button {
+        min-height: 44px;
+    }
+}
+
+/* -------------------------------------------------------------------------
+   9. Reduced motion (accessibility foundation)
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .particle-ambient,
+    .scanline-overlay {
+        animation: none !important;
+    }
+}
+
+/* =========================================================================
+   10. P2 SHELL — command canopy, navigation, status strip, footer, buttons
+   Transformation of the sticky shell only. Page composition (Dashboard,
+   Survivors, Match Center, Forest, Chapters) is untouched; those tabs
+   inherit variables only. Colours/borders/shadows/typography only —
+   no layout, sizing or display declarations beyond nav scroll polish.
+   ========================================================================= */
+
+/* --- Atmosphere v2: canopy glow + mid-ground mist band (static, subtle) --- */
+body.chapter-two {
+    background-image:
+        radial-gradient(ellipse 62% 36% at 50% -6%, rgba(var(--forest-fern-rgb), 0.1), transparent 60%),
+        radial-gradient(ellipse 92% 42% at 50% 36%, rgba(185, 210, 188, 0.045), transparent 55%),
+        radial-gradient(ellipse at 18% 0%, rgba(var(--forest-fern-rgb), 0.12), transparent 52%),
+        radial-gradient(ellipse at 84% 10%, rgba(185, 210, 188, 0.06), transparent 46%),
+        linear-gradient(180deg, rgba(6, 10, 7, 0.78) 0%, rgba(6, 10, 7, 0.93) 46%, var(--forest-abyss) 100%),
+        var(--forest);
+}
+
+/* --- Navbar: pine glass canopy, fern-to-gold top hairline --- */
+body.chapter-two .navbar {
+    background-image: linear-gradient(180deg, rgba(9, 17, 11, 0.96), rgba(7, 13, 9, 0.88));
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+    backdrop-filter: blur(12px) saturate(1.15);
+    border-bottom-color: var(--forest-line-strong);
+}
+
+body.chapter-two .navbar::before {
+    background: linear-gradient(90deg, var(--forest-fern) 0%, var(--forest-canopy) 38%, rgba(var(--forest-gold-rgb), 0.55) 68%, transparent 92%);
+    opacity: 0.9;
+}
+
+body.chapter-two .navbar::after {
+    opacity: 0.65;
+}
+
+body.chapter-two .logo-mark {
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line-strong);
+}
+
+body.chapter-two .sub-logo {
+    color: var(--forest-fog-dim);
+}
+
+/* --- Sector chip: gold chapter marker (decorative, aria-hidden in markup) --- */
+body.chapter-two .nav-sector {
+    border-radius: 999px;
+    border-color: var(--forest-line-strong);
+    background: linear-gradient(180deg, var(--forest-pine-800), var(--forest-pine-900));
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two .nav-sector strong {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two .nav-sector-dot {
+    border-radius: 50%;
+    background: var(--forest-gold);
+    box-shadow: 0 0 8px rgba(var(--forest-gold-rgb), 0.65);
+}
+
+/* --- Navigation tabs: readable sans, fern active wash, fern-to-gold rule --- */
+body.chapter-two .nav-btn {
+    font-family: var(--forest-font-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding-inline: 14px;
+    border-radius: var(--forest-radius);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two .nav-btn:hover {
+    color: var(--forest-fog);
+    background: rgba(var(--forest-fern-rgb), 0.08);
+}
+
+body.chapter-two .nav-btn.active {
+    color: var(--forest-fog);
+    border-color: var(--forest-line-strong);
+    background: linear-gradient(180deg, rgba(var(--forest-fern-rgb), 0.16), rgba(var(--forest-fern-rgb), 0.03));
+    box-shadow: inset 0 1px 0 rgba(var(--forest-fern-rgb), 0.18), 0 6px 18px rgba(2, 6, 3, 0.35);
+}
+
+body.chapter-two .nav-btn::after {
+    background: linear-gradient(90deg, var(--forest-fern-bright), var(--forest-gold));
+    box-shadow: 0 0 10px rgba(var(--forest-gold-rgb), 0.35);
+}
+
+@media (max-width: 768px) {
+    body.chapter-two .nav-links {
+        mask-image: linear-gradient(90deg, #000 92%, transparent);
+        -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+        scroll-snap-type: x proximity;
+    }
+
+    body.chapter-two .nav-btn {
+        scroll-snap-align: start;
+    }
+}
+
+/* --- Data-status strip: deep pine panel, restrained danger signal --- */
+body.chapter-two .data-status {
+    background: linear-gradient(90deg, rgba(142, 47, 43, 0.22), rgba(10, 18, 13, 0.92) 55%);
+    border-bottom: 1px solid rgba(214, 69, 65, 0.4);
+    border-left: 3px solid var(--forest-danger);
+    color: var(--forest-danger-bright);
+    font-family: var(--forest-font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+/* --- Footer: deep pine ground, gold marker --- */
+body.chapter-two footer {
+    background: linear-gradient(180deg, rgba(10, 18, 13, 0.94), rgba(5, 9, 6, 0.98));
+    border-top-color: var(--forest-line-strong);
+}
+
+body.chapter-two .footer-logo {
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line-strong);
+}
+
+body.chapter-two footer p {
+    color: var(--forest-fog-dim);
+    font-size: 0.66rem;
+}
+
+body.chapter-two footer p::before {
+    border-radius: 50%;
+    background: var(--forest-gold);
+    box-shadow: 0 0 8px rgba(var(--forest-gold-rgb), 0.55);
+}
+
+/* --- Button primitives: fern primary with dark-on-fern contrast, gold focus --- */
+body.chapter-two .btn-main {
+    background: linear-gradient(135deg, var(--forest-fern-bright), var(--forest-fern));
+    border-color: rgba(10, 20, 12, 0.35);
+    color: #0a140c;
+    box-shadow: 0 14px 34px rgba(46, 91, 62, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+body.chapter-two .btn-main:hover {
+    box-shadow: 0 18px 42px rgba(127, 176, 105, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+body.chapter-two .btn-outline {
+    background: rgba(10, 18, 13, 0.55);
+    border-color: var(--forest-line-strong);
+}
+
+body.chapter-two .btn-outline:hover {
+    background: rgba(var(--forest-fern-rgb), 0.1);
+    border-color: var(--forest-fern);
+}
+
+body.chapter-two .btn:focus-visible {
+    box-shadow: 0 0 0 2px var(--forest-abyss), 0 0 0 4px var(--forest-gold-bright);
+}
+
+/* =========================================================================
+   11. HEADER FIT (desktop) — every nav label fully visible, never clipped
+   Measured overflow (P2): nav content 807px vs 761px allocated inside the
+   1240px container (735px at 1024px), OVERVIEW clipped by flex-end +
+   overflow. Fix: tighter tab padding/letter-spacing (font size kept),
+   slimmer container gaps, and start-aligned nav scrolling so overflow
+   can never strand the first tab. Mobile keeps horizontal scrolling.
+   ========================================================================= */
+body.chapter-two .nav-links {
+    justify-content: flex-start;
+    margin-left: auto;
+}
+
+@media (min-width: 1025px) {
+    body.chapter-two .nav-container {
+        gap: 16px;
+    }
+
+    /* P3: desktop nav never scrolls horizontally — every label (OVERVIEW
+       first) stays fully visible; buttons may shrink instead of clipping.
+       Horizontal scrolling remains for tablet/mobile only (base rules). */
+    body.chapter-two .nav-links {
+        overflow: visible;
+    }
+
+    body.chapter-two .nav-btn {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding-inline: 10px;
+        letter-spacing: 0.1em;
+    }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+    body.chapter-two .nav-btn {
+        padding-inline: 8px;
+        letter-spacing: 0.08em;
+    }
+}
+
+@media (max-width: 1024px) {
+    body.chapter-two .nav-btn {
+        padding-inline: 9px;
+        letter-spacing: 0.08em;
+    }
+
+    body.chapter-two .logo-text h1 {
+        letter-spacing: 0.08em;
+    }
+}
+
+/* =========================================================================
+   12. P3 DASHBOARD — Chapter III Forest hero, registry, operations,
+   featured survivor and access routes. Dashboard-local presentation
+   only (scoped to #page-home). Every dynamic ID/class/text written by
+   script.js keeps its place; no data is invented and no element that
+   JavaScript populates is hidden or restyled into invisibility.
+   ========================================================================= */
+
+/* --- Page ground: pine depths under canopy glow --- */
+body.chapter-two #page-home {
+    background:
+        radial-gradient(ellipse 70% 30% at 50% -4%, rgba(var(--forest-fern-rgb), 0.07), transparent 60%),
+        linear-gradient(180deg, #070d08 0%, var(--forest-abyss) 42%, #050805 100%);
+    color: var(--forest-fog);
+}
+
+/* --- Hero: forest artwork under layered fog scrims (readability first) --- */
+body.chapter-two #page-home .dash-hero {
+    background-image:
+        linear-gradient(90deg, rgba(5, 10, 6, 0.97) 0%, rgba(6, 12, 7, 0.9) 38%, rgba(7, 14, 8, 0.55) 72%, rgba(6, 11, 7, 0.74) 100%),
+        linear-gradient(0deg, var(--forest-abyss) 0%, transparent 26%, rgba(4, 8, 5, 0.28) 100%),
+        linear-gradient(180deg, rgba(6, 10, 7, 0.38) 0%, transparent 32%),
+        url("assets/illustrations/chapter-3-the-forest.jpg");
+    background-position: center 42%;
+    background-size: cover;
+    border-bottom-color: var(--forest-line-strong);
+}
+
+body.chapter-two #page-home .dash-hero::before {
+    background:
+        radial-gradient(ellipse at 76% 38%, rgba(var(--forest-fern-rgb), 0.16), transparent 34%),
+        linear-gradient(90deg, transparent 0 74%, rgba(5, 10, 6, 0.35) 100%);
+}
+
+/* Retire the city-grid overlay: the old blueprint grid fights the forest. */
+body.chapter-two #page-home .dash-hero::after {
+    background-image: none;
+}
+
+body.chapter-two #page-home .dash-hero-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
+    gap: clamp(40px, 6vw, 88px);
+}
+
+body.chapter-two #page-home .dash-chapter {
+    color: var(--forest-gold-bright);
+    letter-spacing: 0.24em;
+}
+
+body.chapter-two #page-home .dash-chapter span {
+    color: var(--forest-fern);
+}
+
+body.chapter-two #page-home #dashboardTitle {
+    font-size: clamp(5.2rem, 9.8vw, 8.4rem);
+    line-height: 0.76;
+    letter-spacing: 0;
+    text-shadow: 0 10px 42px rgba(2, 6, 3, 0.6);
+}
+
+body.chapter-two #page-home #dashboardTitle em {
+    color: var(--forest-gold-bright);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    body.chapter-two #page-home #dashboardTitle em {
+        background: linear-gradient(92deg, var(--forest-fern-bright) 0%, var(--forest-fern) 45%, var(--forest-gold-bright) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+body.chapter-two #page-home .dash-hero-slogan {
+    color: var(--forest-sage);
+    letter-spacing: 0.26em;
+}
+
+body.chapter-two #page-home .dash-intro {
+    max-width: 600px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.98rem;
+    line-height: 1.8;
+}
+
+body.chapter-two #page-home .dash-btn {
+    min-height: 52px;
+    padding-inline: 20px;
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line-strong);
+    background: rgba(9, 17, 11, 0.78);
+    color: var(--forest-fog);
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, filter 0.22s ease;
+}
+
+body.chapter-two #page-home .dash-btn span {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-btn:hover {
+    border-color: rgba(var(--forest-fern-rgb), 0.55);
+    background-color: rgba(var(--forest-fern-rgb), 0.12);
+}
+
+body.chapter-two #page-home .dash-btn-primary {
+    background: linear-gradient(135deg, var(--forest-fern-bright), var(--forest-fern));
+    border-color: rgba(10, 20, 12, 0.4);
+    color: #0a140c;
+    box-shadow: 0 16px 38px rgba(46, 91, 62, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+body.chapter-two #page-home .dash-btn-primary span {
+    color: #0a140c;
+}
+
+body.chapter-two #page-home .dash-btn-primary:hover {
+    background: linear-gradient(135deg, var(--forest-fern-bright), var(--forest-fern));
+    border-color: rgba(10, 20, 12, 0.4);
+    filter: brightness(1.07);
+}
+
+body.chapter-two #page-home .dash-hero-foot {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-hero-foot b {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-pulse {
+    background: var(--forest-fern);
+    box-shadow: 0 0 10px rgba(var(--forest-fern-rgb), 0.7);
+}
+
+body.chapter-two #page-home .dash-registry {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-bottom-line {
+    border-top-color: var(--forest-line-strong);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-bottom-line b {
+    color: var(--forest-gold-bright);
+}
+
+/* --- Hero artwork: pine insignia frame --- */
+body.chapter-two #page-home .dash-art-frame {
+    border-radius: var(--forest-radius-lg);
+    border-color: var(--forest-line-strong);
+    background:
+        linear-gradient(145deg, rgba(var(--forest-fern-rgb), 0.15), rgba(7, 13, 9, 0.9) 48%),
+        #070d08;
+    box-shadow: 0 28px 80px rgba(2, 6, 3, 0.62), 0 0 52px rgba(var(--forest-fern-rgb), 0.1);
+}
+
+body.chapter-two #page-home .dash-art-frame::before {
+    border-color: rgba(185, 210, 188, 0.2);
+}
+
+body.chapter-two #page-home .dash-art-frame img {
+    filter: saturate(1.03) contrast(1.04);
+}
+
+body.chapter-two #page-home .dash-art-index {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-art-index::before {
+    background: var(--forest-fern);
+}
+
+/* --- Section rhythm + headings --- */
+body.chapter-two #page-home .dash-section,
+body.chapter-two #page-home .dash-operations,
+body.chapter-two #page-home .dash-featured,
+body.chapter-two #page-home .dash-access {
+    padding-top: clamp(56px, 7vw, 88px);
+}
+
+body.chapter-two #page-home .dash-section-heading .dash-kicker {
+    color: var(--forest-fern);
+}
+
+body.chapter-two #page-home .dash-section-heading h2 em {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-section-heading > p {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-text-link {
+    border-bottom-color: rgba(var(--forest-gold-rgb), 0.45);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-text-link:hover {
+    border-bottom-color: var(--forest-gold);
+    color: var(--forest-fog);
+}
+
+/* --- Survivor registry metrics: deep pine panels, state top-rules kept --- */
+body.chapter-two #page-home .dash-metrics {
+    gap: 12px;
+}
+
+body.chapter-two #page-home .dash-metric {
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line);
+    background: linear-gradient(160deg, rgba(20, 38, 26, 0.96), rgba(9, 17, 11, 0.98));
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.chapter-two #page-home .dash-metric::after {
+    border-color: rgba(185, 210, 188, 0.09);
+}
+
+body.chapter-two #page-home .dash-metric:hover {
+    box-shadow: 0 16px 34px rgba(2, 6, 3, 0.5);
+}
+
+body.chapter-two #page-home .dash-metric-featured {
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(var(--forest-gold-rgb), 0.15), transparent 58%),
+        linear-gradient(155deg, rgba(31, 48, 30, 0.97), rgba(11, 20, 12, 0.98) 76%);
+    border-top-color: var(--forest-gold);
+}
+
+body.chapter-two #page-home .dash-metric-featured strong {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .metric-safe,
+body.chapter-two #page-home .metric-normal,
+body.chapter-two #page-home .metric-danger,
+body.chapter-two #page-home .metric-infected,
+body.chapter-two #page-home .metric-eliminated {
+    background:
+        linear-gradient(145deg, rgba(var(--metric-rgb), 0.09), transparent 62%),
+        linear-gradient(180deg, rgba(17, 29, 19, 0.96), rgba(8, 14, 9, 0.98));
+}
+
+body.chapter-two #page-home .dash-metric-label {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-metric small {
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-home .dash-heart-strip {
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line);
+    background: linear-gradient(90deg, rgba(142, 47, 43, 0.2), rgba(10, 18, 13, 0.96) 46%, rgba(9, 17, 11, 0.97));
+}
+
+body.chapter-two #page-home .dash-heart-icon {
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-home .dash-heart-strip > span:nth-child(2) {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-heart-strip small {
+    color: var(--forest-fog-faint);
+}
+
+/* --- Field operations: fixture cycle + resting survivor --- */
+body.chapter-two #page-home .dash-ops-main,
+body.chapter-two #page-home .dash-bye-card {
+    border-radius: var(--forest-radius-lg);
+    border-color: var(--forest-line);
+}
+
+body.chapter-two #page-home .dash-ops-main {
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(var(--forest-fern-rgb), 0.1), transparent 48%),
+        linear-gradient(135deg, rgba(21, 40, 27, 0.97), rgba(9, 17, 11, 0.98) 76%);
+}
+
+body.chapter-two #page-home .dash-ops-main::before {
+    background: var(--forest-fern);
+}
+
+body.chapter-two #page-home .dash-bye-card {
+    background:
+        radial-gradient(ellipse at 90% 0%, rgba(var(--forest-gold-rgb), 0.12), transparent 55%),
+        linear-gradient(145deg, rgba(26, 34, 20, 0.97), rgba(10, 16, 10, 0.98) 76%);
+}
+
+body.chapter-two #page-home .dash-bye-card::before {
+    background: var(--forest-gold);
+}
+
+body.chapter-two #page-home .dash-bye-card .dash-kicker {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-ops-top {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-status-chip {
+    border-color: rgba(var(--forest-fern-rgb), 0.45);
+    background: rgba(var(--forest-fern-rgb), 0.1);
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two #page-home .dash-gw-number {
+    color: var(--forest-fog);
+    text-shadow: 0 6px 30px rgba(2, 6, 3, 0.5);
+}
+
+body.chapter-two #page-home .dash-ops-main > p,
+body.chapter-two #page-home .dash-bye-card p {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-fixture-counts strong {
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-home .dash-fixture-counts span {
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-home .dash-bye-card > strong {
+    color: var(--forest-fog);
+}
+
+/* --- Featured survivor (state chip keeps its gold token treatment) --- */
+body.chapter-two #page-home .dash-survivor-card {
+    border-radius: var(--forest-radius-lg);
+    background:
+        radial-gradient(ellipse at 0% 50%, rgba(var(--forest-fern-rgb), 0.11), transparent 46%),
+        linear-gradient(110deg, rgba(22, 40, 26, 0.98), rgba(9, 17, 11, 0.98) 72%);
+}
+
+body.chapter-two #page-home .dash-survivor-card::before {
+    background: var(--forest-fern);
+}
+
+body.chapter-two #page-home .dash-survivor-mark {
+    border-radius: var(--forest-radius);
+    border-color: rgba(var(--forest-fern-rgb), 0.35);
+    background: rgba(var(--forest-fern-rgb), 0.06);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-survivor-mark b {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-survivor-copy p {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-survivor-stats strong {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .dash-survivor-stats span {
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-home .dash-survivor-stats {
+    flex-wrap: wrap;
+}
+
+/* --- Access routes --- */
+body.chapter-two #page-home .dash-access-grid button {
+    border-radius: var(--forest-radius-lg);
+    border-color: var(--forest-line);
+    background:
+        linear-gradient(145deg, rgba(185, 210, 188, 0.045), transparent 62%),
+        linear-gradient(180deg, rgba(20, 38, 26, 0.96), rgba(9, 17, 11, 0.98));
+}
+
+body.chapter-two #page-home .dash-access-grid button:hover {
+    border-color: rgba(var(--forest-fern-rgb), 0.5);
+    background:
+        linear-gradient(145deg, rgba(var(--forest-fern-rgb), 0.11), transparent 64%),
+        linear-gradient(180deg, rgba(24, 46, 30, 0.97), rgba(10, 18, 12, 0.98));
+}
+
+body.chapter-two #page-home .dash-access-grid button > span {
+    color: var(--forest-fern);
+}
+
+body.chapter-two #page-home .dash-access-grid button small {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-home .dash-access-grid button > b {
+    color: var(--forest-gold-bright);
+}
+
+/* --- Dashboard breakpoints (mirrors dashboard.css 1020 / 760) --- */
+@media (max-width: 1020px) {
+    body.chapter-two #page-home .dash-hero-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(265px, 0.95fr);
+        gap: 30px;
+    }
+
+    body.chapter-two #page-home #dashboardTitle {
+        font-size: clamp(3.4rem, 9vw, 4.8rem);
+    }
+}
+
+@media (max-width: 760px) {
+    body.chapter-two #page-home .dash-hero {
+        background-position: 62% center;
+    }
+
+    body.chapter-two #page-home .dash-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.chapter-two #page-home .dash-intro {
+        font-size: 0.92rem;
+    }
+
+    body.chapter-two #page-home .dash-hero-art {
+        border-color: rgba(var(--forest-fern-rgb), 0.3);
+        background: linear-gradient(110deg, rgba(12, 22, 14, 0.85), rgba(8, 14, 9, 0.9));
+    }
+}
+
+/* =========================================================================
+   13. P4 SURVIVORS — Forest roster interface (Standings page).
+   Presentation for the existing registry: hero, status board, podium,
+   control deck, ranked table, survivor cards, plus the Chapter III
+   filter panel and player-profile dialog. Chapter III fields that are
+   not published in the public registry are shown as unavailable —
+   nothing here relabels league state as Chapter III state.
+   ========================================================================= */
+
+/* --- Leaderboard token remap (chapter2 --lb-* vocabulary → Forest) --- */
+body.chapter-two #page-leaderboard {
+    --lb-forest: var(--forest-fern);
+    --lb-forest-rgb: var(--forest-fern-rgb);
+    --lb-amber: var(--forest-gold);
+    --lb-amber-bright: var(--forest-gold-bright);
+    --lb-surface: rgba(9, 17, 11, 0.96);
+    --lb-surface-raised: rgba(16, 28, 18, 0.97);
+    --lb-line: rgba(185, 210, 188, 0.14);
+    --lb-line-strong: rgba(185, 210, 188, 0.27);
+    --lb-safe: #6fbfa5;
+    --lb-safe-rgb: 111, 191, 165;
+    --lb-normal: var(--forest-gold);
+    --lb-normal-rgb: var(--forest-gold-rgb);
+    --lb-danger: #d96a5f;
+    --lb-danger-rgb: 217, 106, 95;
+    --lb-infected: #c08457;
+    --lb-infected-rgb: 192, 132, 87;
+    --lb-eliminated: #93a894;
+    --lb-eliminated-rgb: 147, 168, 148;
+    color: var(--forest-fog);
+}
+
+/* --- Hero: same forest artwork, blueprint grid retired --- */
+body.chapter-two #page-leaderboard .lb-hero {
+    border-radius: var(--forest-radius-lg);
+    background:
+        linear-gradient(90deg, rgba(5, 10, 6, 0.96) 0%, rgba(6, 12, 7, 0.85) 53%, rgba(7, 14, 8, 0.5) 100%),
+        linear-gradient(0deg, rgba(5, 9, 6, 0.75), transparent 60%),
+        url("assets/illustrations/chapter-3-the-forest.jpg") center 48% / cover no-repeat;
+    box-shadow: 0 28px 72px rgba(2, 6, 3, 0.55), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+body.chapter-two #page-leaderboard .lb-hero::before {
+    background: radial-gradient(ellipse at 86% 16%, rgba(var(--forest-fern-rgb), 0.15), transparent 34%);
+}
+
+body.chapter-two #page-leaderboard #standingsTitle {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+body.chapter-two #page-leaderboard .lb-hero-chips span {
+    border-color: var(--forest-line-strong);
+    background: rgba(13, 24, 15, 0.82);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-leaderboard .lb-hero-chips i {
+    background: var(--forest-fern);
+    box-shadow: 0 0 8px rgba(var(--forest-fern-rgb), 0.7);
+}
+
+/* --- Status board --- */
+body.chapter-two #page-leaderboard .lb-stat-card {
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line);
+    background: linear-gradient(165deg, rgba(20, 38, 26, 0.96), rgba(9, 17, 11, 0.98));
+}
+
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="active"] { border-top: 2px solid var(--forest-gold); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="safe"] { border-top: 2px solid var(--lb-safe); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="normal"] { border-top: 2px solid var(--lb-normal); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="danger"] { border-top: 2px solid var(--lb-danger); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="infected"] { border-top: 2px solid var(--lb-infected); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="eliminated"] { border-top: 2px solid var(--lb-eliminated); }
+
+body.chapter-two #page-leaderboard .lb-stat-card strong { color: var(--forest-fog); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="active"] strong { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="safe"] strong { color: var(--lb-safe); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="normal"] strong { color: var(--lb-normal); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="danger"] strong { color: var(--lb-danger); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="infected"] strong { color: var(--lb-infected); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="eliminated"] strong { color: var(--lb-eliminated); }
+
+body.chapter-two #page-leaderboard .lb-stat-label { color: var(--forest-fog-dim); }
+body.chapter-two #page-leaderboard .lb-stat-card small { color: var(--forest-fog-faint); }
+
+/* --- Podium: gold / sage / ember tiers on pine --- */
+body.chapter-two #page-leaderboard .podium-card {
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(22, 40, 26, 0.97), rgba(9, 17, 11, 0.98));
+}
+
+body.chapter-two #page-leaderboard .podium-card.podium-place-1 {
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.16), transparent 60%),
+        linear-gradient(165deg, rgba(24, 44, 28, 0.98), rgba(10, 18, 12, 0.99));
+    border-top-color: var(--forest-gold);
+}
+
+body.chapter-two #page-leaderboard .podium-card.podium-place-2 { border-top-color: var(--forest-sage); }
+body.chapter-two #page-leaderboard .podium-card.podium-place-3 { border-top-color: var(--lb-infected); }
+
+body.chapter-two #page-leaderboard .podium-place-1 .podium-player-name { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .podium-place-1 .podium-rank { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .podium-place-2 .podium-rank,
+body.chapter-two #page-leaderboard .podium-place-3 .podium-rank { color: var(--forest-fog-dim); }
+
+/* --- Section headings --- */
+body.chapter-two #page-leaderboard .lb-section-kicker,
+body.chapter-two #page-leaderboard .dossier-kicker { color: var(--forest-fern); }
+
+body.chapter-two #page-leaderboard .lb-visible-count { color: var(--forest-fog-dim); }
+
+/* --- Control deck: registry filters + search --- */
+body.chapter-two #page-leaderboard .lb-control-deck {
+    border-radius: var(--forest-radius-lg);
+    border-color: var(--forest-line);
+    background: linear-gradient(165deg, rgba(18, 34, 22, 0.92), rgba(9, 17, 11, 0.96));
+}
+
+body.chapter-two #page-leaderboard .search-field {
+    border-radius: var(--forest-radius);
+    border-color: var(--forest-line-strong);
+    background: rgba(8, 15, 10, 0.85);
+}
+
+body.chapter-two #page-leaderboard .search-field:focus-within {
+    border-color: var(--forest-fern);
+    box-shadow: 0 0 0 3px rgba(var(--forest-fern-rgb), 0.18);
+}
+
+body.chapter-two #page-leaderboard .search-input {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .search-input::placeholder { color: var(--forest-fog-faint); }
+
+/* --- Chapter III filter panel (additive) --- */
+body.chapter-two #page-leaderboard .cf-panel {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(20, 38, 26, 0.92), rgba(9, 17, 11, 0.96));
+}
+
+body.chapter-two #page-leaderboard .cf-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+}
+
+body.chapter-two #page-leaderboard .cf-panel-title {
+    color: var(--forest-gold-bright);
+    font: 800 0.62rem/1.4 var(--forest-font-ui);
+    letter-spacing: 0.18em;
+}
+
+body.chapter-two #page-leaderboard .cf-panel-note {
+    color: var(--forest-fog-dim);
+    font: 500 0.72rem/1.5 var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .cf-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+}
+
+body.chapter-two #page-leaderboard .cf-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+body.chapter-two #page-leaderboard .cf-group-label {
+    color: var(--forest-fog-dim);
+    font: 800 0.56rem/1.4 var(--forest-font-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-leaderboard .cf-chip {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: 999px;
+    background: rgba(10, 18, 13, 0.7);
+    color: var(--forest-fog-dim);
+    font: 700 0.62rem/1.2 var(--forest-font-ui);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+body.chapter-two #page-leaderboard .cf-chip:hover {
+    border-color: var(--forest-fern);
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-leaderboard .cf-group [data-cf-survival].cf-active {
+    border-color: var(--forest-fern);
+    background: linear-gradient(180deg, rgba(var(--forest-fern-rgb), 0.22), rgba(var(--forest-fern-rgb), 0.07));
+    color: var(--forest-fog);
+    box-shadow: inset 0 -2px 0 var(--forest-fern);
+}
+
+body.chapter-two #page-leaderboard .cf-group [data-cf-infection].cf-active {
+    border-color: var(--forest-gold);
+    background: linear-gradient(180deg, rgba(var(--forest-gold-rgb), 0.2), rgba(var(--forest-gold-rgb), 0.06));
+    color: var(--forest-fog);
+    box-shadow: inset 0 -2px 0 var(--forest-gold);
+}
+
+body.chapter-two #page-leaderboard .cf-sort {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius);
+    background: var(--forest-pine-950);
+    color: var(--forest-fog);
+    font: 600 0.72rem/1.2 var(--forest-font-ui);
+}
+
+body.chapter-two #page-leaderboard .cf-reset {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-bottom: 1px solid rgba(var(--forest-gold-rgb), 0.5);
+    border-radius: var(--forest-radius);
+    background: transparent;
+    color: var(--forest-gold-bright);
+    font: 800 0.62rem/1.2 var(--forest-font-ui);
+    letter-spacing: 0.08em;
+    cursor: pointer;
+}
+
+body.chapter-two #page-leaderboard .cf-reset:hover { color: var(--forest-fog); }
+
+body.chapter-two #page-leaderboard .cf-count {
+    margin: 0;
+    color: var(--forest-fern-bright);
+    font: 700 0.7rem/1.5 var(--forest-font-ui);
+}
+
+body.chapter-two #page-leaderboard .cf-count:empty { display: none; }
+
+body.chapter-two #page-leaderboard .cf-note {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(214, 69, 65, 0.38);
+    border-radius: var(--forest-radius);
+    background: rgba(142, 47, 43, 0.14);
+    color: #eec0b8;
+    font: 500 0.74rem/1.6 var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .cf-note[hidden] { display: none; }
+
+/* --- Ranked table --- */
+body.chapter-two #page-leaderboard .glass-table-wrapper {
+    border-radius: var(--forest-radius-lg);
+    border-color: var(--forest-line-strong);
+    background: linear-gradient(180deg, rgba(13, 24, 15, 0.96), rgba(8, 14, 9, 0.98));
+}
+
+body.chapter-two #page-leaderboard .survival-table th {
+    background-color: var(--forest-pine-800);
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-leaderboard .survival-table tbody tr[data-player-id] { cursor: pointer; }
+body.chapter-two #page-leaderboard .survival-table tbody tr[data-player-id]:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: -2px;
+    background: rgba(var(--forest-fern-rgb), 0.08);
+}
+body.chapter-two #page-leaderboard .podium-card:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: 2px;
+}
+
+/* --- Survivor cards --- */
+body.chapter-two #page-leaderboard .survivor-card {
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(160deg, rgba(21, 40, 27, 0.97), rgba(9, 17, 11, 0.98));
+    cursor: pointer;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.chapter-two #page-leaderboard .survivor-card:hover,
+body.chapter-two #page-leaderboard .survivor-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgba(var(--forest-fern-rgb), 0.5);
+    box-shadow: 0 18px 38px rgba(2, 6, 3, 0.55);
+}
+
+body.chapter-two #page-leaderboard .survivor-card .survivor-avatar {
+    border-radius: 50%;
+    border-color: rgba(var(--forest-fern-rgb), 0.45);
+    background: var(--forest-pine-800);
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two #page-leaderboard .survivor-card .survivor-name { color: var(--forest-fog); }
+
+body.chapter-two #page-leaderboard .survivor-card .survivor-points strong { color: var(--forest-gold-bright); }
+
+body.chapter-two #page-leaderboard .podium-card { cursor: pointer; }
+
+/* --- Survivor profile dialog --- */
+body.chapter-two #page-leaderboard .cf-dialog {
+    width: min(680px, calc(100vw - 28px));
+    max-width: none;
+    max-height: min(86vh, 900px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-leaderboard .cf-dialog::backdrop {
+    background: rgba(3, 7, 4, 0.72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+body.chapter-two #page-leaderboard .cf-dialog-panel {
+    max-height: min(86vh, 900px);
+    overflow: auto;
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(22, 40, 26, 0.98), rgba(8, 14, 9, 0.99));
+    box-shadow: 0 34px 90px rgba(0, 0, 0, 0.6);
+}
+
+body.chapter-two #page-leaderboard .cf-profile-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--forest-line);
+}
+
+body.chapter-two #page-leaderboard .cf-profile-avatar {
+    display: grid;
+    flex: 0 0 auto;
+    width: 60px;
+    height: 60px;
+    place-items: center;
+    border: 1px solid rgba(var(--forest-fern-rgb), 0.5);
+    border-radius: 50%;
+    background: var(--forest-pine-800);
+    color: var(--forest-fern-bright);
+    font: 700 1.25rem/1 var(--forest-font-display);
+}
+
+body.chapter-two #page-leaderboard .cf-profile-heading { min-width: 0; flex: 1; }
+
+body.chapter-two #page-leaderboard .cf-profile-heading h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--forest-fog);
+    font: 700 clamp(1.7rem, 4vw, 2.3rem)/1 var(--forest-font-display);
+    letter-spacing: 0.01em;
+}
+
+body.chapter-two #page-leaderboard .cf-profile-heading p {
+    margin: 5px 0 0;
+    color: var(--forest-fog-dim);
+    font: 700 0.66rem/1.5 var(--forest-font-ui);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-leaderboard .cf-profile-close {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: 50%;
+    background: rgba(10, 18, 13, 0.7);
+    color: var(--forest-fog);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+body.chapter-two #page-leaderboard .cf-profile-close:hover { border-color: var(--forest-gold); color: var(--forest-gold-bright); }
+
+body.chapter-two #page-leaderboard .cf-section { margin-top: 20px; }
+
+body.chapter-two #page-leaderboard .cf-section h4 {
+    margin: 0 0 10px;
+    color: var(--forest-gold-bright);
+    font: 700 1.05rem/1.2 var(--forest-font-display);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-leaderboard .cf-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+body.chapter-two #page-leaderboard .cf-fact {
+    padding: 10px 12px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background: rgba(var(--forest-fern-rgb), 0.04);
+}
+
+body.chapter-two #page-leaderboard .cf-fact span {
+    display: block;
+    color: var(--forest-fog-faint);
+    font: 800 0.54rem/1.45 var(--forest-font-ui);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-leaderboard .cf-fact strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--forest-fog);
+    font: 600 0.88rem/1.45 var(--forest-font-body);
+    overflow-wrap: anywhere;
+}
+
+body.chapter-two #page-leaderboard .cf-fact strong.cf-notavail {
+    color: var(--forest-fog-dim);
+    border: 1px dashed var(--forest-line-strong);
+    border-radius: var(--forest-radius-sm);
+    padding: 2px 8px;
+    width: fit-content;
+    font-size: 0.76rem;
+}
+
+body.chapter-two #page-leaderboard .cf-record {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+body.chapter-two #page-leaderboard .cf-record div {
+    padding: 12px 8px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background: rgba(var(--forest-fern-rgb), 0.04);
+    text-align: center;
+}
+
+body.chapter-two #page-leaderboard .cf-record strong {
+    display: block;
+    color: var(--forest-fog);
+    font: 700 1.7rem/1 var(--forest-font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+body.chapter-two #page-leaderboard .cf-record span {
+    display: block;
+    margin-top: 5px;
+    color: var(--forest-fog-faint);
+    font: 800 0.52rem/1.4 var(--forest-font-ui);
+    letter-spacing: 0.12em;
+}
+
+body.chapter-two #page-leaderboard .cf-history { margin-top: 10px; display: grid; gap: 6px; }
+
+body.chapter-two #page-leaderboard .cf-history-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background: rgba(10, 18, 13, 0.6);
+    font: 600 0.78rem/1.4 var(--forest-font-body);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-leaderboard .cf-history-row strong { color: var(--forest-fog); overflow-wrap: anywhere; }
+
+body.chapter-two #page-leaderboard .cf-result {
+    font: 800 0.66rem/1 var(--forest-font-ui);
+    font-style: normal;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--forest-line-strong);
+}
+
+body.chapter-two #page-leaderboard .cf-result-w { color: var(--forest-fern-bright); border-color: rgba(var(--forest-fern-rgb), 0.5); }
+body.chapter-two #page-leaderboard .cf-result-l { color: var(--forest-danger-bright); border-color: rgba(214, 69, 65, 0.5); }
+body.chapter-two #page-leaderboard .cf-result-d { color: var(--forest-gold-bright); border-color: rgba(var(--forest-gold-rgb), 0.5); }
+
+body.chapter-two #page-leaderboard .cf-na {
+    margin: 0;
+    color: var(--forest-fog-dim);
+    font: 500 0.82rem/1.6 var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .cf-fineprint {
+    margin: 10px 0 0;
+    color: var(--forest-fog-faint);
+    font: 500 0.72rem/1.65 var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .cf-current {
+    margin: 0;
+    color: var(--forest-fog-dim);
+    font: 500 0.86rem/1.65 var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .cf-loading {
+    margin: 18px 0;
+    color: var(--forest-fog-dim);
+    font: 500 0.86rem/1.6 var(--forest-font-body);
+}
+
+/* --- Survivors breakpoints --- */
+@media (max-width: 760px) {
+    body.chapter-two #page-leaderboard .cf-groups { flex-direction: column; align-items: stretch; }
+    body.chapter-two #page-leaderboard .cf-facts { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-leaderboard .cf-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+    body.chapter-two #page-leaderboard .cf-history-row { grid-template-columns: 46px minmax(0, 1fr) auto; }
+    body.chapter-two #page-leaderboard .cf-history-row > span:nth-child(3) { display: none; }
+}
+
+/* =========================================================================
+   14. P5 MATCH CENTER — Forest arena interface (#page-matchups).
+   Presentation only: hero, round-status stats, legend, live-score banner,
+   group headers, status sections, match cards, player sides, VS emblem,
+   bye card and empty states. Pairings, scores, statuses, hearts, points,
+   winner/loser derivation and lineup-dialog hooks are untouched.
+   Section accents stay semantic: upcoming = gold, live = ember, completed
+   = sage-green. League survival/infection colours match Survivors (P4).
+   ========================================================================= */
+
+/* --- Match Center tokens + section accent remap --- */
+body.chapter-two #page-matchups {
+    --mc-safe: #6fbfa5;
+    --mc-safe-rgb: 111, 191, 165;
+    --mc-normal: var(--forest-gold);
+    --mc-normal-rgb: var(--forest-gold-rgb);
+    --mc-danger: #d96a5f;
+    --mc-danger-rgb: 214, 69, 65;
+    --mc-infected: #c08457;
+    --mc-infected-rgb: 192, 132, 87;
+    --mc-elim: #93a894;
+    --mc-elim-rgb: 147, 168, 148;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-matchups .match-status-section--upcoming .match-card {
+    --card-accent: var(--forest-gold-bright);
+    --card-rgb: var(--forest-gold-rgb);
+}
+
+body.chapter-two #page-matchups .match-status-section--live .match-card {
+    --card-accent: var(--forest-danger-bright);
+    --card-rgb: var(--forest-danger-rgb);
+}
+
+body.chapter-two #page-matchups .match-status-section--completed .match-card {
+    --card-accent: var(--mc-safe);
+    --card-rgb: var(--mc-safe-rgb);
+}
+
+/* --- Hero: forest artwork under fog, blueprint retired --- */
+body.chapter-two #page-matchups .match-center-hero {
+    border: 1px solid var(--forest-line-strong);
+    border-left: 3px solid var(--forest-fern);
+    border-radius: var(--forest-radius-lg);
+    background:
+        linear-gradient(90deg, rgba(5, 10, 6, 0.96) 0%, rgba(6, 12, 7, 0.86) 53%, rgba(7, 14, 8, 0.52) 100%),
+        linear-gradient(0deg, rgba(5, 9, 6, 0.78), transparent 60%),
+        url("assets/illustrations/chapter-3-the-forest.jpg") center 48% / cover no-repeat;
+    box-shadow: var(--forest-shadow), inset 0 1px rgba(255, 255, 255, 0.035);
+}
+
+body.chapter-two #page-matchups .match-center-hero::after {
+    background: radial-gradient(ellipse at 86% 16%, rgba(var(--forest-fern-rgb), 0.15), transparent 34%);
+    opacity: 1;
+}
+
+body.chapter-two #page-matchups .match-center-brandline {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-ui);
+    font-size: 0.58rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-matchups .match-center-brandline span + span {
+    border-left-color: var(--forest-line-strong);
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .match-center-hero .page-kicker { color: var(--forest-fern-bright); }
+
+body.chapter-two #page-matchups .match-center-hero .section-heading {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    text-shadow: 0 8px 32px rgba(0, 0, 0, 0.62);
+}
+
+body.chapter-two #page-matchups .match-center-hero .section-heading::after {
+    background: linear-gradient(90deg, var(--forest-gold), transparent);
+}
+
+body.chapter-two #page-matchups .match-center-hero .sub-heading {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.6;
+}
+
+/* --- Round-status stats --- */
+body.chapter-two #page-matchups .match-center-stat {
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background: linear-gradient(165deg, rgba(16, 28, 18, 0.88), rgba(8, 14, 9, 0.92));
+}
+
+body.chapter-two #page-matchups .match-center-stat dt {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+body.chapter-two #page-matchups .match-center-stat dd {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-size: clamp(1.35rem, 2vw, 1.8rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+body.chapter-two #page-matchups .match-center-stat--phase {
+    border-color: rgba(var(--forest-gold-rgb), 0.3);
+    background: linear-gradient(100deg, rgba(var(--forest-gold-rgb), 0.09), rgba(8, 14, 9, 0.9) 70%);
+}
+
+body.chapter-two #page-matchups .match-center-stat .match-center-phase {
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-center-stat .phase-upcoming {
+    border-color: rgba(var(--forest-gold-rgb), 0.45);
+    background: rgba(var(--forest-gold-rgb), 0.12);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .match-center-stat .phase-live {
+    border-color: rgba(var(--forest-danger-rgb), 0.55);
+    background: rgba(var(--forest-danger-rgb), 0.14);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .match-center-stat .phase-completed {
+    border-color: rgba(var(--mc-safe-rgb), 0.5);
+    background: rgba(var(--mc-safe-rgb), 0.12);
+    color: var(--mc-safe);
+}
+
+body.chapter-two #page-matchups .match-center-stat .phase-unavailable {
+    border-color: var(--forest-line);
+    background: rgba(185, 210, 188, 0.05);
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .legend-item {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+body.chapter-two #page-matchups .legend-note {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+/* --- Live-score banner (inserted by script.js only when live data runs) --- */
+body.chapter-two #page-matchups .match-live-meta {
+    border: 1px solid rgba(var(--forest-danger-rgb), 0.35);
+    border-left: 3px solid var(--forest-danger);
+    border-radius: var(--forest-radius);
+    background:
+        radial-gradient(ellipse at 0% 50%, rgba(var(--forest-danger-rgb), 0.13), transparent 55%),
+        linear-gradient(90deg, rgba(22, 16, 14, 0.94), rgba(8, 14, 9, 0.92));
+    box-shadow: 0 14px 34px rgba(2, 6, 3, 0.45);
+}
+
+body.chapter-two #page-matchups .match-live-meta .live-dot {
+    background: var(--forest-danger-bright);
+    box-shadow: 0 0 12px rgba(var(--forest-danger-rgb), 0.8);
+}
+
+body.chapter-two #page-matchups .match-live-meta .live-label {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+}
+
+body.chapter-two #page-matchups .match-live-meta .live-stamp {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-ui);
+}
+
+body.chapter-two #page-matchups .match-live-meta .live-note {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.74rem;
+}
+
+body.chapter-two #page-matchups .match-live-meta.is-stale {
+    border-color: var(--forest-line);
+    border-left-color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .match-live-meta.is-stale .live-dot { background: var(--forest-fog-faint); box-shadow: none; }
+body.chapter-two #page-matchups .match-live-meta.is-stale .live-label { color: var(--forest-fog-dim); }
+body.chapter-two #page-matchups .match-live-meta.is-stale .live-stamp { color: var(--forest-fog-faint); }
+
+body.chapter-two #page-matchups .match-live-meta.is-error {
+    border-left-color: var(--forest-danger);
+}
+
+body.chapter-two #page-matchups .match-live-meta.is-error .live-label { color: var(--forest-danger-bright); }
+
+/* --- Group headers --- */
+body.chapter-two #page-matchups .grp-header {
+    border: 1px solid var(--forest-line);
+    border-left: 3px solid var(--forest-fern);
+    border-radius: var(--forest-radius);
+    background: linear-gradient(100deg, rgba(18, 34, 22, 0.95), rgba(8, 14, 9, 0.92));
+    box-shadow: 0 10px 24px rgba(2, 6, 3, 0.3);
+}
+
+body.chapter-two #page-matchups .grp-header.grp-b { border-left-color: var(--forest-gold); }
+
+body.chapter-two #page-matchups .grp-header.grp-a::after {
+    background: linear-gradient(90deg, var(--mc-safe), var(--mc-danger) 48%, transparent);
+}
+
+body.chapter-two #page-matchups .grp-header.grp-b::after {
+    background: linear-gradient(90deg, var(--forest-gold), transparent 65%);
+}
+
+body.chapter-two #page-matchups .grp-chip {
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .grp-chip.safe {
+    border-color: rgba(var(--mc-safe-rgb), 0.45);
+    background: rgba(var(--mc-safe-rgb), 0.12);
+    color: var(--mc-safe);
+}
+
+body.chapter-two #page-matchups .grp-chip.normal {
+    border-color: rgba(var(--mc-normal-rgb), 0.45);
+    background: rgba(var(--mc-normal-rgb), 0.12);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .grp-chip.danger {
+    border-color: rgba(var(--mc-danger-rgb), 0.45);
+    background: rgba(var(--mc-danger-rgb), 0.12);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .grp-count {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+/* --- Status sections (LIVE / UPCOMING / COMPLETED) --- */
+body.chapter-two #page-matchups .match-status-heading {
+    border-bottom-color: var(--forest-line);
+}
+
+body.chapter-two #page-matchups .match-status-heading h3 {
+    font-family: var(--forest-font-ui);
+    font-size: 0.8125rem;
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-status-section--upcoming .match-status-heading h3 { color: var(--forest-gold-bright); }
+body.chapter-two #page-matchups .match-status-section--live .match-status-heading h3 { color: var(--forest-danger-bright); }
+body.chapter-two #page-matchups .match-status-section--completed .match-status-heading h3 { color: var(--mc-safe); }
+
+body.chapter-two #page-matchups .match-status-heading > span {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+/* --- Match cards --- */
+body.chapter-two #page-matchups .match-card {
+    border: 1px solid var(--forest-line-strong);
+    border-top: 2px solid rgba(var(--card-rgb), 0.75);
+    border-left: 1px solid rgba(var(--card-rgb), 0.3);
+    border-radius: var(--forest-radius-lg);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--card-rgb), 0.08), transparent 60%),
+        linear-gradient(165deg, rgba(18, 34, 22, 0.97), rgba(7, 12, 8, 0.99));
+    box-shadow: 0 16px 40px rgba(2, 6, 3, 0.45);
+}
+
+body.chapter-two #page-matchups .match-card--draw {
+    border-color: rgba(var(--forest-gold-rgb), 0.4);
+    border-top-color: var(--forest-gold);
+}
+
+body.chapter-two #page-matchups .match-card--missing {
+    border: 1px dashed var(--forest-line-strong);
+    border-top: 2px dashed var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .match-card-head {
+    border-bottom-color: var(--forest-line);
+    background: rgba(6, 10, 7, 0.72);
+}
+
+body.chapter-two #page-matchups .match-number {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-status-section--upcoming .match-number { color: var(--forest-gold-bright); }
+body.chapter-two #page-matchups .match-status-section--live .match-number { color: var(--forest-danger-bright); }
+body.chapter-two #page-matchups .match-status-section--completed .match-number { color: var(--mc-safe); }
+
+body.chapter-two #page-matchups .match-badge {
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-badge.pending {
+    border-color: rgba(var(--forest-gold-rgb), 0.45);
+    background: rgba(var(--forest-gold-rgb), 0.1);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .match-badge.completed {
+    border-color: rgba(var(--mc-safe-rgb), 0.45);
+    background: rgba(var(--mc-safe-rgb), 0.1);
+    color: var(--mc-safe);
+}
+
+body.chapter-two #page-matchups .match-badge.live {
+    border-color: rgba(var(--forest-danger-rgb), 0.5);
+    background: rgba(var(--forest-danger-rgb), 0.14);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .match-badge.live-provisional {
+    border-color: rgba(var(--forest-danger-rgb), 0.5);
+    background: rgba(var(--forest-danger-rgb), 0.14);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .match-badge.unknown {
+    border-color: var(--forest-line-strong);
+    background: rgba(185, 210, 188, 0.05);
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .match-draw-badge {
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.5);
+    border-radius: 999px;
+    background: rgba(var(--forest-gold-rgb), 0.12);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-missing {
+    padding: 18px 16px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    text-align: center;
+}
+
+body.chapter-two #page-matchups .match-missing strong { color: var(--forest-fog); font-family: var(--forest-font-ui); }
+
+/* --- Player sides: league-state colours remapped to Forest (same hues as P4) --- */
+body.chapter-two #page-matchups .match-player {
+    border-radius: var(--forest-radius);
+}
+
+body.chapter-two #page-matchups .match-avatar {
+    border-radius: 50%;
+    border-color: rgba(var(--p-rgb), 0.55);
+    background: radial-gradient(circle at 50% 35%, rgba(var(--p-rgb), 0.2), var(--forest-pine-900) 76%);
+    color: var(--p-state);
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+}
+
+body.chapter-two #page-matchups .match-name-trigger {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+}
+
+body.chapter-two #page-matchups .match-name-trigger:hover {
+    color: var(--forest-gold-bright);
+    text-shadow: 0 0 14px rgba(var(--forest-gold-rgb), 0.3);
+}
+
+body.chapter-two #page-matchups .match-name-trigger:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: 2px;
+    border-radius: var(--forest-radius-sm);
+}
+
+body.chapter-two #page-matchups .match-result-tag {
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-result-tag.winner {
+    border-color: rgba(var(--mc-safe-rgb), 0.55);
+    background: rgba(var(--mc-safe-rgb), 0.14);
+    color: var(--mc-safe);
+}
+
+body.chapter-two #page-matchups .match-result-tag.loser {
+    border-color: var(--forest-line);
+    background: rgba(185, 210, 188, 0.04);
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .match-player.is-winner {
+    border-top-color: var(--mc-safe);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--mc-safe-rgb), 0.14), transparent 72%),
+        linear-gradient(180deg, rgba(16, 34, 26, 0.85), rgba(7, 12, 9, 0.92));
+}
+
+body.chapter-two #page-matchups .match-player.is-draw {
+    border-top-color: var(--forest-gold);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.1), transparent 72%),
+        linear-gradient(180deg, rgba(20, 32, 20, 0.8), rgba(7, 12, 9, 0.9));
+}
+
+body.chapter-two #page-matchups .match-vitals { border-top-color: var(--forest-line); }
+
+body.chapter-two #page-matchups .match-points strong {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-display);
+    font-size: 1.45rem;
+    font-weight: 600;
+}
+
+body.chapter-two #page-matchups .match-points.is-pending strong { color: var(--forest-fog-faint); }
+
+body.chapter-two #page-matchups .match-points small {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+body.chapter-two #page-matchups .match-live-score {
+    border: 1px solid rgba(var(--forest-danger-rgb), 0.5);
+    border-radius: 999px;
+    background: rgba(var(--forest-danger-rgb), 0.14);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .match-live-score strong {
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+}
+
+body.chapter-two #page-matchups .match-live-score small {
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+/* --- VS emblem --- */
+body.chapter-two #page-matchups .match-vs {
+    border: 1.5px solid rgba(var(--card-rgb), 0.6);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--card-rgb), 0.18), var(--forest-pine-950) 74%);
+    color: var(--card-accent);
+    font-family: var(--forest-font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+body.chapter-two #page-matchups .match-vs::before,
+body.chapter-two #page-matchups .match-vs::after {
+    background: linear-gradient(180deg, transparent, rgba(var(--card-rgb), 0.5));
+}
+
+body.chapter-two #page-matchups .match-vs.is-draw {
+    border-color: rgba(var(--forest-gold-rgb), 0.6);
+    background: radial-gradient(circle, rgba(var(--forest-gold-rgb), 0.18), var(--forest-pine-950) 74%);
+    color: var(--forest-gold-bright);
+    font-size: 0.78rem;
+}
+
+/* --- Bye card --- */
+body.chapter-two #page-matchups .match-bye-card {
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.35);
+    border-left: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(var(--forest-gold-rgb), 0.1), transparent 52%),
+        linear-gradient(150deg, rgba(22, 34, 20, 0.97), rgba(8, 13, 9, 0.99));
+    box-shadow: 0 16px 40px rgba(2, 6, 3, 0.45);
+}
+
+body.chapter-two #page-matchups .match-bye-head { border-bottom-color: rgba(var(--forest-gold-rgb), 0.18); }
+
+body.chapter-two #page-matchups .match-bye-head .c2-label {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-badge.bye {
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.45);
+    border-radius: 999px;
+    background: rgba(var(--forest-gold-rgb), 0.12);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .match-bye-body .match-avatar {
+    border-radius: 50%;
+    border-color: rgba(var(--forest-gold-rgb), 0.55);
+    background: radial-gradient(circle at 50% 35%, rgba(var(--forest-gold-rgb), 0.18), var(--forest-pine-900) 76%);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .match-bye-name {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+}
+
+body.chapter-two #page-matchups .match-bye-note {
+    border-left-color: var(--forest-gold);
+    background: rgba(var(--forest-gold-rgb), 0.06);
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+/* --- Empty / unavailable states --- */
+body.chapter-two #page-matchups .group-message {
+    padding: 18px 16px;
+    border: 1px dashed var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(10, 18, 13, 0.7);
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* --- Match Center breakpoints --- */
+@media (max-width: 760px) {
+    body.chapter-two #page-matchups .match-center-hero { padding: 22px 18px; }
+    body.chapter-two #page-matchups .match-center-stat dd { font-size: 1.25rem; }
+    body.chapter-two #page-matchups .match-body { padding: 12px 10px; gap: 6px; }
+    body.chapter-two #page-matchups .match-avatar { width: 38px; height: 38px; flex-basis: 38px; }
+    body.chapter-two #page-matchups .match-live-meta .live-note { margin-left: 0; }
+}
+
+@media (max-width: 480px) {
+    body.chapter-two #page-matchups .match-body { grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); }
+    body.chapter-two #page-matchups .match-vs { width: 34px; height: 34px; font-size: 0.8rem; }
+    body.chapter-two #page-matchups .match-vs.is-draw { width: 34px; height: 34px; font-size: 0.56rem; }
+    body.chapter-two #page-matchups .match-name-trigger { font-size: 1.08rem; }
+    body.chapter-two #page-matchups .match-vitals { flex-direction: column; align-items: center; gap: 3px; }
+    body.chapter-two #page-matchups .match-points strong { font-size: 1.2rem; }
+    body.chapter-two #page-matchups .match-bye-body { padding: 2px 12px; }
+    body.chapter-two #page-matchups .match-bye-note { margin: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-matchups .match-card:hover { transform: none; }
+    body.chapter-two #page-matchups .match-badge.live-provisional { animation: none; }
+}
+
+/* =========================================================================
+   15. P6 LEADERBOARD & RANKINGS — podium and ranked-table polish
+   (#page-leaderboard). Presentation only, layered over P4 §13: the ranking
+   algorithm, podium qualification (active-only top 3, filter-independent),
+   search/filters/sort, survivor cards and the profile dialog are untouched.
+   No rank-movement indicators are shown: no previous-gameweek rank snapshot
+   is published, so movement is unavailable rather than invented.
+   ========================================================================= */
+
+/* --- Section headings --- */
+body.chapter-two #page-leaderboard .lb-section-heading h3,
+body.chapter-two #page-leaderboard .lb-rankings-heading h3 {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+body.chapter-two #page-leaderboard .lb-ranking-standard {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+body.chapter-two #page-leaderboard .lb-ranking-standard b { color: var(--forest-gold-bright); }
+
+/* --- Podium tiers: gold / sage / ember, restrained --- */
+body.chapter-two #page-leaderboard .podium-card {
+    border: 1px solid var(--forest-line);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.chapter-two #page-leaderboard .podium-card.podium-place-1 {
+    border-top: 3px solid var(--forest-gold);
+    box-shadow: 0 22px 54px rgba(2, 6, 3, 0.5), 0 0 34px rgba(var(--forest-gold-rgb), 0.12);
+}
+
+body.chapter-two #page-leaderboard .podium-card.podium-place-2 {
+    border-top: 2px solid var(--forest-sage);
+    box-shadow: 0 18px 44px rgba(2, 6, 3, 0.45);
+}
+
+body.chapter-two #page-leaderboard .podium-card.podium-place-3 {
+    border-top: 2px solid var(--lb-infected);
+    box-shadow: 0 18px 44px rgba(2, 6, 3, 0.45);
+}
+
+body.chapter-two #page-leaderboard .podium-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--forest-line-strong);
+}
+
+body.chapter-two #page-leaderboard .podium-place-label {
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-family: var(--forest-font-ui);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--forest-fog-dim);
+    border: 1px solid var(--forest-line);
+    background: rgba(185, 210, 188, 0.05);
+}
+
+body.chapter-two #page-leaderboard .podium-place-1 .podium-place-label {
+    border-color: rgba(var(--forest-gold-rgb), 0.5);
+    background: rgba(var(--forest-gold-rgb), 0.14);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-leaderboard .podium-place-2 .podium-place-label {
+    border-color: rgba(185, 210, 188, 0.4);
+    background: rgba(185, 210, 188, 0.1);
+    color: var(--forest-sage);
+}
+
+body.chapter-two #page-leaderboard .podium-place-3 .podium-place-label {
+    border-color: rgba(var(--lb-infected-rgb), 0.5);
+    background: rgba(var(--lb-infected-rgb), 0.14);
+    color: #e0b184;
+}
+
+body.chapter-two #page-leaderboard .podium-rank {
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-leaderboard .podium-place-1 .podium-rank { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .podium-place-2 .podium-rank { color: var(--forest-sage); }
+body.chapter-two #page-leaderboard .podium-place-3 .podium-rank { color: #e0b184; }
+
+body.chapter-two #page-leaderboard .podium-player-name {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-leaderboard .podium-place-1 .podium-player-name { color: var(--forest-gold-bright); }
+
+body.chapter-two #page-leaderboard .podium-points strong {
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+body.chapter-two #page-leaderboard .podium-place-1 .podium-points strong { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .podium-place-2 .podium-points strong { color: var(--forest-sage); }
+body.chapter-two #page-leaderboard .podium-place-3 .podium-points strong { color: #e0b184; }
+
+body.chapter-two #page-leaderboard .podium-points span {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+body.chapter-two #page-leaderboard .podium-empty {
+    border: 1px dashed var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(10, 18, 13, 0.7);
+}
+
+body.chapter-two #page-leaderboard .podium-empty-title {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-leaderboard .podium-empty-text {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+}
+
+/* --- Ranked table --- */
+body.chapter-two #page-leaderboard .lb-table-heading {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
+body.chapter-two #page-leaderboard .lb-table-live { color: var(--forest-fern-bright); }
+body.chapter-two #page-leaderboard .lb-table-live i { background: var(--forest-fern); box-shadow: 0 0 8px rgba(var(--forest-fern-rgb), 0.8); }
+
+body.chapter-two #page-leaderboard .glass-table-wrapper:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: 2px;
+}
+
+body.chapter-two #page-leaderboard .survival-table th {
+    font-family: var(--forest-font-ui);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-leaderboard .survival-table th:first-child { color: var(--forest-gold-bright); }
+
+body.chapter-two #page-leaderboard .survival-table tbody tr[data-player-id] {
+    transition: background-color 0.18s ease;
+}
+
+body.chapter-two #page-leaderboard .survival-table tbody tr[data-player-id]:hover {
+    background: rgba(var(--forest-fern-rgb), 0.055);
+}
+
+body.chapter-two #page-leaderboard .survival-table .cell-rank {
+    font-family: var(--forest-font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--forest-fog);
+    font-variant-numeric: tabular-nums;
+}
+
+body.chapter-two #page-leaderboard .survival-table .player-name {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-weight: 700;
+}
+
+body.chapter-two #page-leaderboard .survival-table .cell-points strong {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+body.chapter-two #page-leaderboard .survival-table .cell-points .unit {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+body.chapter-two #page-leaderboard .standings-note {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-size: 0.74rem;
+    font-weight: 500;
+}
+
+/* --- Empty states (table + dossier share the empty-state vocabulary) --- */
+body.chapter-two #page-leaderboard .empty-state,
+body.chapter-two #page-leaderboard .dossier-empty {
+    border: 1px dashed var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(10, 18, 13, 0.7);
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+}
+
+body.chapter-two #page-leaderboard .empty-state-title,
+body.chapter-two #page-leaderboard .dossier-empty .empty-state-title {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+/* --- Leaderboard breakpoints (podium/table surfaces only) --- */
+@media (max-width: 820px) {
+    body.chapter-two #page-leaderboard .podium-place-1 .podium-player-name { font-size: clamp(1.7rem, 6vw, 2.2rem); }
+}
+
+@media (max-width: 480px) {
+    body.chapter-two #page-leaderboard .podium-place-1 { border-top-width: 2px; }
+    body.chapter-two #page-leaderboard .podium-points strong { font-size: 1.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-leaderboard .podium-card:hover { transform: none; }
+}
+
+/* =========================================================================
+   16. P7 THE FOREST PRESS — Arabic RTL newspaper (#page-community).
+   Editorial presentation only. All news content is derived at runtime from
+   the published registry (additive script in index.html); empty states are
+   honest Arabic placeholders. Arabic text never gets letter-spacing (it
+   would break letter joining). Latin brand/digits are isolated with
+   dir="ltr"/<bdi>. The preserved community hero card is restyled at the end
+   of the page under «عن البطولة».
+   ========================================================================= */
+
+body.chapter-two #page-community.active { display: block; }
+
+body.chapter-two #page-community {
+    font-family: var(--forest-font-body);
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-community .fp-shell {
+    width: min(1240px, calc(100% - 40px));
+    max-width: 1240px;
+    padding-inline: 0;
+}
+
+body.chapter-two #page-community .fp-kicker {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-community .fp-kicker bdi {
+    font-family: var(--forest-font-ui);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+/* --- Masthead --- */
+body.chapter-two #page-community .fp-masthead {
+    margin-top: 14px;
+    padding: 26px 16px 20px;
+    text-align: center;
+    border-top: 3px solid var(--forest-gold);
+    border-bottom: 1px solid var(--forest-line-strong);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-fern-rgb), 0.12), transparent 55%),
+        linear-gradient(180deg, rgba(14, 26, 18, 0.92), rgba(7, 12, 8, 0.94));
+}
+
+body.chapter-two #page-community .fp-masthead-brand {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-size: clamp(2.6rem, 7vw, 4.6rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: 0.06em;
+    text-shadow: 0 10px 34px rgba(0, 0, 0, 0.6);
+}
+
+body.chapter-two #page-community .fp-masthead-sub {
+    margin: 12px auto 0;
+    max-width: 640px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.9;
+}
+
+body.chapter-two #page-community .fp-masthead-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    margin-top: 14px;
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-community .fp-masthead-sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--forest-gold);
+}
+
+/* --- Breaking strip --- */
+body.chapter-two #page-community .fp-breaking {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 12px 16px;
+    border: 1px solid rgba(var(--forest-danger-rgb), 0.4);
+    border-inline-start: 3px solid var(--forest-danger);
+    border-radius: var(--forest-radius);
+    background:
+        radial-gradient(ellipse at 100% 50%, rgba(var(--forest-danger-rgb), 0.14), transparent 55%),
+        linear-gradient(90deg, rgba(26, 17, 15, 0.95), rgba(10, 16, 11, 0.94));
+}
+
+body.chapter-two #page-community .fp-breaking-label {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--forest-danger);
+    color: #fff;
+    font-family: var(--forest-font-body);
+    font-size: 0.8rem;
+    font-weight: 900;
+}
+
+body.chapter-two #page-community .fp-breaking-text {
+    margin: 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.7;
+}
+
+/* --- Lead story --- */
+body.chapter-two #page-community .fp-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    margin-top: 22px;
+    overflow: hidden;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(160deg, rgba(18, 34, 22, 0.97), rgba(7, 12, 8, 0.99));
+    box-shadow: var(--forest-shadow);
+}
+
+body.chapter-two #page-community .fp-feature-media {
+    position: relative;
+    min-height: 260px;
+    display: grid;
+    place-items: center;
+    background:
+        linear-gradient(0deg, rgba(5, 9, 6, 0.82), rgba(5, 9, 6, 0.25) 55%, rgba(5, 9, 6, 0.45)),
+        url("assets/illustrations/chapter-3-the-forest.jpg") center 45% / cover no-repeat;
+}
+
+body.chapter-two #page-community .fp-feature-mark {
+    color: rgba(232, 241, 230, 0.9);
+    font-family: var(--forest-font-display);
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+}
+
+body.chapter-two #page-community .fp-feature-mark span { color: var(--forest-gold-bright); }
+
+body.chapter-two #page-community .fp-feature-copy { padding: clamp(22px, 3.4vw, 38px); }
+
+body.chapter-two #page-community .fp-cat {
+    display: inline-flex;
+    padding: 4px 12px;
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.5);
+    border-radius: 999px;
+    background: rgba(var(--forest-gold-rgb), 0.12);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-body);
+    font-size: 0.72rem;
+    font-weight: 900;
+}
+
+body.chapter-two #page-community .fp-feature-title {
+    margin: 14px 0 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.35;
+}
+
+body.chapter-two #page-community .fp-feature-title bdi { unicode-bidi: isolate; }
+
+body.chapter-two #page-community .fp-feature-dek {
+    margin: 12px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.95;
+}
+
+body.chapter-two #page-community .fp-feature-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+body.chapter-two #page-community .fp-fact {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 14px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background: rgba(10, 18, 13, 0.75);
+}
+
+body.chapter-two #page-community .fp-fact small {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-size: 0.64rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-community .fp-fact strong {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+body.chapter-two #page-community .fp-feature-cta {
+    margin-top: 20px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: var(--forest-radius);
+    background: linear-gradient(180deg, var(--forest-gold-bright), var(--forest-gold));
+    color: var(--forest-pine-950);
+    font-family: var(--forest-font-body);
+    font-size: 0.92rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+body.chapter-two #page-community .fp-feature-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+body.chapter-two #page-community .fp-feature-cta:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: 2px;
+}
+
+/* --- Sections --- */
+body.chapter-two #page-community .fp-section { margin-top: 38px; }
+
+body.chapter-two #page-community .fp-section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+body.chapter-two #page-community .fp-section-title {
+    margin: 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+    font-weight: 900;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+body.chapter-two #page-community .fp-section-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--forest-gold), var(--forest-line-strong) 45%, transparent);
+}
+
+body.chapter-two #page-community .fp-section-note {
+    margin: -6px 0 14px;
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+body.chapter-two #page-community .fp-empty {
+    padding: 20px 18px;
+    border: 1px dashed var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(10, 18, 13, 0.7);
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.9;
+    text-align: center;
+}
+
+/* --- Latest news --- */
+body.chapter-two #page-community .fp-news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+body.chapter-two #page-community .fp-news-grid .fp-empty { grid-column: 1 / -1; }
+
+body.chapter-two #page-community .fp-news-card {
+    padding: 20px;
+    border: 1px solid var(--forest-line);
+    border-top: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(18, 34, 22, 0.95), rgba(8, 13, 9, 0.98));
+    box-shadow: 0 16px 40px rgba(2, 6, 3, 0.4);
+}
+
+body.chapter-two #page-community .fp-news-card--fern { border-top-color: var(--forest-fern); }
+body.chapter-two #page-community .fp-news-card--fern .fp-cat {
+    border-color: rgba(var(--forest-fern-rgb), 0.5);
+    background: rgba(var(--forest-fern-rgb), 0.12);
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two #page-community .fp-news-card--ember { border-top-color: var(--forest-danger); }
+body.chapter-two #page-community .fp-news-card--ember .fp-cat {
+    border-color: rgba(var(--forest-danger-rgb), 0.5);
+    background: rgba(var(--forest-danger-rgb), 0.12);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-community .fp-news-title {
+    margin: 12px 0 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 1.12rem;
+    font-weight: 900;
+    line-height: 1.55;
+}
+
+body.chapter-two #page-community .fp-news-body {
+    margin: 10px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.9;
+}
+
+body.chapter-two #page-community .fp-news-body bdi { color: var(--forest-fog); font-weight: 700; }
+
+body.chapter-two #page-community .fp-news-meta {
+    display: block;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--forest-line);
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+/* --- Reports --- */
+body.chapter-two #page-community .fp-reports-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+body.chapter-two #page-community .fp-report-card {
+    padding: 22px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(16, 28, 18, 0.95), rgba(8, 13, 9, 0.98));
+}
+
+body.chapter-two #page-community .fp-report-title {
+    margin: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--forest-gold);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-body);
+    font-size: 1.15rem;
+    font-weight: 900;
+    line-height: 1.5;
+}
+
+body.chapter-two #page-community .fp-report-list {
+    margin: 14px 0 0;
+    padding-inline-start: 20px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 2;
+}
+
+body.chapter-two #page-community .fp-report-list li::marker { color: var(--forest-fern); }
+
+body.chapter-two #page-community .fp-report-list bdi { color: var(--forest-fog); font-weight: 700; }
+
+/* --- Survivor files --- */
+body.chapter-two #page-community .fp-survivors-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+body.chapter-two #page-community .fp-survivors-row .fp-empty { grid-column: 1 / -1; }
+
+body.chapter-two #page-community .fp-survivor-file {
+    padding: 20px;
+    border: 1px solid var(--forest-line);
+    border-top: 3px solid var(--forest-sage);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(18, 34, 22, 0.95), rgba(8, 13, 9, 0.98));
+    box-shadow: 0 16px 40px rgba(2, 6, 3, 0.4);
+}
+
+body.chapter-two #page-community .fp-survivor-file--1 { border-top-color: var(--forest-gold); }
+body.chapter-two #page-community .fp-survivor-file--3 { border-top-color: #c08457; }
+
+body.chapter-two #page-community .fp-survivor-file-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+body.chapter-two #page-community .fp-survivor-rank {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+body.chapter-two #page-community .fp-survivor-file--1 .fp-survivor-rank { color: var(--forest-gold-bright); }
+body.chapter-two #page-community .fp-survivor-file--2 .fp-survivor-rank { color: var(--forest-sage); }
+body.chapter-two #page-community .fp-survivor-file--3 .fp-survivor-rank { color: #e0b184; }
+
+body.chapter-two #page-community .fp-survivor-name {
+    margin: 12px 0 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 1.3rem;
+    font-weight: 900;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+body.chapter-two #page-community .fp-survivor-points {
+    margin: 10px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+/* --- Archive --- */
+body.chapter-two #page-community .fp-archive-list {
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(16, 28, 18, 0.95), rgba(8, 13, 9, 0.98));
+    overflow: hidden;
+}
+
+body.chapter-two #page-community .fp-archive-list .fp-empty {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+body.chapter-two #page-community .fp-archive-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--forest-line);
+    transition: background-color 0.18s ease;
+}
+
+body.chapter-two #page-community .fp-archive-row:last-child { border-bottom: 0; }
+body.chapter-two #page-community .fp-archive-row:hover { background: rgba(var(--forest-fern-rgb), 0.045); }
+
+body.chapter-two #page-community .fp-archive-gw {
+    flex: 0 0 auto;
+    min-width: 74px;
+    padding: 8px 10px;
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.4);
+    border-radius: var(--forest-radius);
+    background: rgba(var(--forest-gold-rgb), 0.1);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+body.chapter-two #page-community .fp-archive-main { flex: 1; min-width: 0; }
+
+body.chapter-two #page-community .fp-archive-title {
+    margin: 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 1.05rem;
+    font-weight: 900;
+    line-height: 1.5;
+}
+
+body.chapter-two #page-community .fp-archive-chapter {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+body.chapter-two #page-community .fp-archive-meta {
+    margin: 3px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+body.chapter-two #page-community .fp-archive-top {
+    margin: 2px 0 0;
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-body);
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.8;
+}
+
+body.chapter-two #page-community .fp-archive-status {
+    flex: 0 0 auto;
+    padding: 4px 12px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: 999px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.72rem;
+    font-weight: 900;
+}
+
+/* --- Preserved community hero (عن البطولة) RTL adjustments --- */
+body.chapter-two #page-community .community-hero-card {
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(160deg, rgba(18, 34, 22, 0.97), rgba(7, 12, 8, 0.99));
+    box-shadow: var(--forest-shadow);
+}
+
+body.chapter-two #page-community .tag-green {
+    border: 1px solid rgba(var(--forest-fern-rgb), 0.45);
+    border-radius: 999px;
+    background: rgba(var(--forest-fern-rgb), 0.12);
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-body);
+    font-weight: 900;
+}
+
+body.chapter-two #page-community .tag-green::before { background: var(--forest-fern-bright); }
+
+body.chapter-two #page-community .community-details h2 {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    letter-spacing: 0.03em;
+}
+
+body.chapter-two #page-community .lead-p {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 2;
+}
+
+body.chapter-two #page-community .lead-p strong { color: var(--forest-gold-bright); }
+
+body.chapter-two #page-community .spec-box {
+    border-right: 0;
+    border-inline-end: 1px solid var(--forest-line);
+    padding-inline-start: 18px;
+}
+
+body.chapter-two #page-community .spec-box:last-child {
+    border-inline-end: 0;
+    padding-inline-start: 0;
+}
+
+body.chapter-two #page-community .spec-box strong {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-display);
+    font-weight: 600;
+}
+
+body.chapter-two #page-community .spec-box span {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-community .crest-sub {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-weight: 700;
+}
+
+/* --- Press breakpoints --- */
+@media (max-width: 1024px) {
+    body.chapter-two #page-community .fp-news-grid { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-community .fp-news-card { display: block; }
+}
+
+@media (max-width: 900px) {
+    body.chapter-two #page-community .fp-feature { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-community .fp-feature-media { min-height: 170px; }
+    body.chapter-two #page-community .fp-reports-grid { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-community .fp-survivors-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+    body.chapter-two #page-community .fp-shell { width: calc(100% - 28px); }
+    body.chapter-two #page-community .fp-breaking { flex-wrap: wrap; }
+    body.chapter-two #page-community .fp-archive-row { flex-wrap: wrap; gap: 10px; }
+    body.chapter-two #page-community .fp-archive-status { margin-inline-start: auto; }
+    body.chapter-two #page-community .specs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    body.chapter-two #page-community .spec-box { padding-inline-start: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-community .fp-feature-cta:hover { transform: none; }
+}
+
+/* =========================================================================
+   17. P8 CODEX & RULES — Arabic RTL encyclopedia (#page-rules).
+   Editorial presentation over the preserved .c2-codex structure (all legacy
+   codex-* ids kept) plus the new .cx3-codex Chapter III entries. Rule texts
+   are the verified Chapter III rules only; Chapter II content stays framed
+   as history. Arabic text never gets letter-spacing.
+   ========================================================================= */
+
+body.chapter-two #page-rules.active { display: block; }
+
+body.chapter-two #page-rules {
+    font-family: var(--forest-font-body);
+    color: var(--forest-fog);
+    scroll-margin-top: 96px;
+}
+
+body.chapter-two #page-rules .cx-shell {
+    width: min(1240px, calc(100% - 40px));
+    max-width: 1240px;
+    padding-inline: 0;
+}
+
+body.chapter-two #page-rules .cx-kicker {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-body);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-rules .cx-kicker bdi {
+    font-family: var(--forest-font-ui);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+body.chapter-two #page-rules .cx-heading {
+    text-align: start;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
+    font-weight: 900;
+    line-height: 1.4;
+}
+
+body.chapter-two #page-rules .cx-heading bdi {
+    font-family: var(--forest-font-display);
+    font-size: 0.82em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--forest-gold-bright);
+}
+
+/* --- Index --- */
+body.chapter-two #page-rules .cx-index {
+    position: sticky;
+    top: 78px;
+    z-index: 30;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(9, 16, 11, 0.92);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 36px rgba(2, 6, 3, 0.45);
+}
+
+body.chapter-two #page-rules .cx-index-label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-body);
+    font-size: 0.85rem;
+    font-weight: 900;
+}
+
+body.chapter-two #page-rules .cx-index-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+body.chapter-two #page-rules .cx-index-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 7px 14px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: 999px;
+    background: rgba(185, 210, 188, 0.04);
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+body.chapter-two #page-rules .cx-index-link:hover {
+    border-color: rgba(var(--forest-gold-rgb), 0.55);
+    background: rgba(var(--forest-gold-rgb), 0.1);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-rules .cx-index-link:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: 2px;
+}
+
+/* --- World intro + chapter history --- */
+body.chapter-two #page-rules .cx-world { margin-top: 36px; scroll-margin-top: 150px; }
+
+body.chapter-two #page-rules .cx-section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+body.chapter-two #page-rules .cx-section-index {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-display);
+    font-size: 1.9rem;
+    font-weight: 600;
+}
+
+body.chapter-two #page-rules .cx-section-title {
+    margin: 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: clamp(1.45rem, 2.8vw, 2rem);
+    font-weight: 900;
+    line-height: 1.4;
+}
+
+body.chapter-two #page-rules .cx-lead {
+    margin: 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 2;
+}
+
+body.chapter-two #page-rules .cx-lead bdi { color: var(--forest-fog); font-weight: 700; }
+
+body.chapter-two #page-rules .cx-chapters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+body.chapter-two #page-rules .cx-chapter-card {
+    padding: 18px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(18, 34, 22, 0.95), rgba(8, 13, 9, 0.98));
+}
+
+body.chapter-two #page-rules .cx-chapter-card--active {
+    border-color: rgba(var(--forest-gold-rgb), 0.5);
+    border-top: 3px solid var(--forest-gold);
+    box-shadow: 0 18px 44px rgba(2, 6, 3, 0.45), 0 0 30px rgba(var(--forest-gold-rgb), 0.1);
+}
+
+body.chapter-two #page-rules .cx-chapter-code {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+body.chapter-two #page-rules .cx-chapter-card--active .cx-chapter-code { color: var(--forest-gold-bright); }
+
+body.chapter-two #page-rules .cx-chapter-name {
+    margin: 6px 0 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+}
+
+body.chapter-two #page-rules .cx-chapter-window {
+    display: block;
+    margin-top: 4px;
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+body.chapter-two #page-rules .cx-chapter-card p {
+    margin: 10px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.9;
+}
+
+body.chapter-two #page-rules .cx-chapter-card p bdi { color: var(--forest-fog); font-weight: 700; }
+
+/* --- Legacy summary cards (rules-grid) --- */
+body.chapter-two #page-rules .rules-grid { margin-top: 16px; gap: 14px; }
+
+body.chapter-two #page-rules .rule-card {
+    padding: 18px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(16, 28, 18, 0.95), rgba(8, 13, 9, 0.98));
+}
+
+body.chapter-two #page-rules .rule-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 1.02rem;
+    font-weight: 900;
+    line-height: 1.5;
+}
+
+body.chapter-two #page-rules .rule-card h3 bdi {
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+}
+
+body.chapter-two #page-rules .rule-card p {
+    margin: 9px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.95;
+}
+
+body.chapter-two #page-rules .cx-dot {
+    flex: 0 0 auto;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+body.chapter-two #page-rules .cx-dot--safe { background: #6fbfa5; box-shadow: 0 0 8px rgba(111, 191, 165, 0.8); }
+body.chapter-two #page-rules .cx-dot--normal { background: var(--forest-gold); box-shadow: 0 0 8px rgba(var(--forest-gold-rgb), 0.8); }
+body.chapter-two #page-rules .cx-dot--danger { background: #d96a5f; box-shadow: 0 0 8px rgba(214, 69, 65, 0.8); }
+
+body.chapter-two #page-rules .cx-dot--hearts {
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+body.chapter-two #page-rules .cx-dot--hearts::before {
+    content: "♥";
+    color: var(--forest-danger-bright);
+    font-size: 0.95rem;
+}body.chapter-two #page-rules .cx3-title {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+    font-weight: 900;
+    line-height: 1.35;
+    scroll-margin-top: 150px;
+}body.chapter-two #page-rules .cx3-lead {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.95;
+}body.chapter-two #page-rules .cx3-lead bdi { color: var(--forest-fog); font-weight: 700; }body.chapter-two #page-rules .cx3-entry-title {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 1.22rem;
+    font-weight: 900;
+    line-height: 1.5;
+}body.chapter-two #page-rules .cx3-body p {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.95;
+}body.chapter-two #page-rules .cx3-body bdi {
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+    color: var(--forest-fog);
+}body.chapter-two #page-rules .cx3-alert-label {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-body);
+    font-weight: 900;
+}body.chapter-two #page-rules .cx3-alert p {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-weight: 500;
+    line-height: 1.9;
+}body.chapter-two #page-rules .cx3-system-label {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-body);
+    font-weight: 900;
+}body.chapter-two #page-rules .cx3-table th {
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-weight: 900;
+}body.chapter-two #page-rules .cx3-table td {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+body.chapter-two #page-rules .c2-codex-outro-line {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-body);
+    font-weight: 900;
+}
+
+body.chapter-two #page-rules .c2-codex-outro-sub {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-weight: 500;
+    line-height: 1.95;
+}
+
+/* --- Chapter III codex --- */
+body.chapter-two #page-rules .cx3-codex { margin-top: 52px; }
+
+body.chapter-two #page-rules .cx3-kicker {
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+body.chapter-two #page-rules .cx3-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+body.chapter-two #page-rules .cx3-entry {
+    padding: 22px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(18, 34, 22, 0.97), rgba(8, 13, 9, 0.99));
+    box-shadow: 0 16px 40px rgba(2, 6, 3, 0.4);
+    scroll-margin-top: 150px;
+}
+
+body.chapter-two #page-rules .cx3-entry.is-wide { grid-column: 1 / -1; }
+
+body.chapter-two #page-rules .cx3-entry-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+body.chapter-two #page-rules .cx3-index {
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+}
+
+body.chapter-two #page-rules .cx3-entry-title { margin: 0; }
+body.chapter-two #page-rules .cx3-entry-title bdi {
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-rules .cx3-list {
+    margin: 0;
+    padding-inline-start: 20px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.95;
+}
+
+body.chapter-two #page-rules .cx3-list li { margin-bottom: 0.35em; }
+body.chapter-two #page-rules .cx3-list li::marker { color: var(--forest-fern); }
+body.chapter-two #page-rules .cx3-list strong { color: var(--forest-fog); font-weight: 700; }
+
+body.chapter-two #page-rules .cx3-list bdi,
+body.chapter-two #page-rules .cx3-body > p bdi {
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-rules .cx3-systems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+body.chapter-two #page-rules .cx3-state-cards {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+body.chapter-two #page-rules .cx3-state-card {
+    padding: 14px 16px;
+    border: 1px solid var(--forest-line);
+    border-inline-start: 3px solid var(--forest-fog-faint);
+    border-radius: var(--forest-radius);
+    background: rgba(10, 18, 13, 0.75);
+}
+
+body.chapter-two #page-rules .cx3-state-card bdi {
+    font-family: var(--forest-font-display);
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-rules .cx3-state-card p {
+    margin: 6px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.9;
+}
+
+body.chapter-two #page-rules .cx3-state-card p bdi {
+    font-family: var(--forest-font-ui);
+    font-size: 0.92em;
+    font-weight: 800;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-rules .cx3-state-card--stable { border-inline-start-color: var(--forest-fern); }
+body.chapter-two #page-rules .cx3-state-card--stable bdi { color: var(--forest-fern-bright); }
+
+body.chapter-two #page-rules .cx3-state-card--critical {
+    border-color: rgba(var(--forest-danger-rgb), 0.45);
+    border-inline-start-color: var(--forest-danger);
+    background: rgba(var(--forest-danger-rgb), 0.07);
+}
+
+body.chapter-two #page-rules .cx3-state-card--critical bdi { color: var(--forest-danger-bright); }
+
+body.chapter-two #page-rules .cx3-system .cx3-state-card:nth-child(1) bdi { color: var(--forest-sage); }
+body.chapter-two #page-rules .cx3-system .cx3-state-card:nth-child(2) bdi { color: #e0b184; }
+body.chapter-two #page-rules .cx3-system .cx3-state-card:nth-child(3) bdi { color: var(--forest-danger-bright); }
+
+body.chapter-two #page-rules .cx3-alert {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.35);
+    border-inline-start: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius);
+    background: rgba(var(--forest-gold-rgb), 0.06);
+}
+
+body.chapter-two #page-rules .cx3-table-wrap { overflow-x: auto; }
+
+body.chapter-two #page-rules .cx3-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+body.chapter-two #page-rules .cx3-table th {
+    padding: 10px 12px;
+    background: var(--forest-pine-800);
+    text-align: start;
+}
+
+body.chapter-two #page-rules .cx3-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--forest-line);
+}
+
+body.chapter-two #page-rules .cx3-table td bdi {
+    font-family: var(--forest-font-ui);
+    font-weight: 800;
+    color: var(--forest-gold-bright);
+}
+
+/* --- FAQ --- */
+body.chapter-two #page-rules .cx3-faq-item {
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background: rgba(10, 18, 13, 0.75);
+    margin-bottom: 10px;
+}
+
+body.chapter-two #page-rules .cx3-faq-item summary {
+    padding: 14px 16px;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 0.98rem;
+    font-weight: 900;
+    line-height: 1.6;
+    cursor: pointer;
+    list-style-position: inside;
+}
+
+body.chapter-two #page-rules .cx3-faq-item summary::marker { color: var(--forest-fern); }
+
+body.chapter-two #page-rules .cx3-faq-item summary:focus-visible {
+    outline: 2px solid var(--forest-fern);
+    outline-offset: 2px;
+    border-radius: var(--forest-radius);
+}
+
+body.chapter-two #page-rules .cx3-faq-item p {
+    margin: 0;
+    padding: 0 16px 16px;
+}
+
+/* --- Codex breakpoints --- */
+@media (max-width: 1024px) {
+    body.chapter-two #page-rules .cx-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+    body.chapter-two #page-rules .cx3-grid { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-rules .cx3-systems { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 620px) {
+    body.chapter-two #page-rules .cx-shell { width: calc(100% - 28px); }
+    body.chapter-two #page-rules .cx-index { position: static; }
+    body.chapter-two #page-rules .cx-chapters { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-rules .cx3-entry { padding: 18px; }
+}
+
+/* =========================================================================
+   18. SURVIVAL page (P9) — Chapter III forest survival system
+   Scoped to #page-infected only (DOM hook preserved). Static official
+   facts; no per-player data is rendered by this section.
+   ========================================================================= */
+
+body.chapter-two #page-infected .sv-shell {
+    width: min(1240px, calc(100% - 40px));
+    margin-inline: auto;
+}
+
+body.chapter-two #page-infected .sv-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr);
+    gap: 22px;
+    align-items: stretch;
+    margin-top: 10px;
+    padding: clamp(22px, 4vw, 40px);
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius-lg);
+    background:
+        linear-gradient(102deg, rgba(6, 10, 7, 0.94) 8%, rgba(10, 18, 13, 0.78) 52%, rgba(10, 18, 13, 0.62) 100%),
+        var(--hero-art);
+    background-size: cover;
+    background-position: center;
+    box-shadow: var(--forest-shadow);
+}
+
+body.chapter-two #page-infected .sv-title {
+    font-family: var(--forest-font-display);
+    font-size: clamp(56px, 9vw, 104px);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    color: var(--forest-fog);
+    margin: 6px 0 10px;
+}
+
+body.chapter-two #page-infected .sv-lead {
+    max-width: 58ch;
+    color: var(--forest-sage);
+    font-size: clamp(15px, 1.6vw, 18px);
+    line-height: 1.65;
+}
+
+body.chapter-two #page-infected .sv-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+body.chapter-two #page-infected .sv-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius);
+    background: rgba(14, 26, 18, 0.72);
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: border-color 0.25s var(--forest-ease), background 0.25s var(--forest-ease), transform 0.25s var(--forest-ease);
+}
+
+body.chapter-two #page-infected .sv-btn:hover {
+    border-color: var(--forest-gold);
+    background: rgba(29, 54, 38, 0.85);
+    transform: translateY(-1px);
+}
+
+body.chapter-two #page-infected .sv-btn:focus-visible {
+    outline: 2px solid var(--forest-gold-bright);
+    outline-offset: 2px;
+}
+
+body.chapter-two #page-infected .sv-btn-primary {
+    background: var(--forest-gold);
+    border-color: var(--forest-gold);
+    color: #171204;
+}
+
+body.chapter-two #page-infected .sv-btn-primary:hover {
+    background: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-infected .sv-meter {
+    align-self: center;
+    padding: 22px;
+    border: 1px solid var(--forest-line-strong);
+    border-top: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(6, 10, 7, 0.72);
+    backdrop-filter: blur(6px);
+}
+
+body.chapter-two #page-infected .sv-label {
+    display: block;
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-infected .sv-total {
+    margin: 4px 0 0;
+    font-family: var(--forest-font-display);
+    font-size: clamp(64px, 8vw, 92px);
+    line-height: 1;
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-infected .sv-caption {
+    margin: 2px 0 16px;
+    font-family: var(--forest-font-body);
+    font-size: 14px;
+    color: var(--forest-sage);
+}
+
+body.chapter-two #page-infected .sv-meta {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+body.chapter-two #page-infected .sv-meta div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--forest-line);
+    font-size: 13px;
+}
+
+body.chapter-two #page-infected .sv-meta dt {
+    color: var(--forest-fog-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+body.chapter-two #page-infected .sv-meta dd {
+    margin: 0;
+    color: var(--forest-fog);
+    text-align: end;
+}
+
+body.chapter-two #page-infected .sv-notice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid rgba(var(--forest-danger-rgb), 0.35);
+    border-radius: var(--forest-radius);
+    background: linear-gradient(90deg, rgba(var(--forest-danger-rgb), 0.14), rgba(14, 26, 18, 0.6));
+}
+
+body.chapter-two #page-infected .sv-notice-bar {
+    width: 26px;
+    height: 4px;
+    background: var(--forest-danger);
+    flex: none;
+}
+
+body.chapter-two #page-infected .sv-notice-code {
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-infected .sv-notice-text {
+    font-family: var(--forest-font-body);
+    font-size: 14px;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-infected .sv-notice-text strong {
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-infected .sv-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+body.chapter-two #page-infected .sv-stat {
+    padding: 18px;
+    border: 1px solid var(--forest-line);
+    border-top: 3px solid var(--forest-canopy);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(180deg, var(--forest-pine-800), var(--forest-pine-900));
+    text-align: center;
+}
+
+body.chapter-two #page-infected .sv-stat strong {
+    display: block;
+    font-family: var(--forest-font-display);
+    font-size: clamp(40px, 5vw, 56px);
+    line-height: 1;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-infected .sv-stat span {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two #page-infected .sv-stat small {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--forest-font-body);
+    font-size: 13px;
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-infected .sv-heart {
+    color: var(--forest-danger-bright);
+    font-size: 0.72em;
+    letter-spacing: 0.08em;
+}
+
+body.chapter-two #page-infected .sv-heart-empty {
+    color: var(--forest-fog-faint);
+    opacity: 0.45;
+}
+
+body.chapter-two #page-infected .sv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+    padding-bottom: var(--page-pad);
+}
+
+body.chapter-two #page-infected .sv-card {
+    padding: 22px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(180deg, rgba(20, 38, 26, 0.85), rgba(14, 26, 18, 0.92));
+    transition: border-color 0.25s var(--forest-ease), transform 0.25s var(--forest-ease);
+}
+
+body.chapter-two #page-infected .sv-card:hover {
+    border-color: var(--forest-line-strong);
+    transform: translateY(-2px);
+}
+
+body.chapter-two #page-infected .sv-card-danger {
+    border-top: 3px solid var(--forest-danger);
+}
+
+body.chapter-two #page-infected .sv-card-note {
+    border-top: 3px solid var(--forest-gold);
+}
+
+body.chapter-two #page-infected .sv-card-kicker {
+    display: block;
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--forest-gold-bright);
+    margin-bottom: 8px;
+}
+
+body.chapter-two #page-infected .sv-card h3 {
+    margin: 0 0 10px;
+    font-family: var(--forest-font-display);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-infected .sv-card p {
+    margin: 0 0 10px;
+    font-family: var(--forest-font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--forest-sage);
+}
+
+body.chapter-two #page-infected .sv-card p strong {
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-infected .sv-hearts-row {
+    font-size: 26px;
+    letter-spacing: 0.12em;
+    margin-top: 14px;
+}
+
+body.chapter-two #page-infected .sv-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+body.chapter-two #page-infected .sv-pill {
+    padding: 5px 12px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--forest-fog);
+    background: rgba(6, 10, 7, 0.5);
+}
+
+body.chapter-two #page-infected .sv-pill-stable {
+    border-color: rgba(var(--forest-fern-rgb), 0.55);
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two #page-infected .sv-pill-critical {
+    border-color: rgba(var(--forest-danger-rgb), 0.55);
+    color: var(--forest-danger-bright);
+}
+
+@media (max-width: 1024px) {
+    body.chapter-two #page-infected .sv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.chapter-two #page-infected .sv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+    body.chapter-two #page-infected .sv-hero { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-infected .sv-grid { grid-template-columns: minmax(0, 1fr); }
+    body.chapter-two #page-infected .sv-shell { width: calc(100% - 28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-infected .sv-btn,
+    body.chapter-two #page-infected .sv-card {
+        transition: none;
+    }
+    body.chapter-two #page-infected .sv-btn:hover,
+    body.chapter-two #page-infected .sv-card:hover {
+        transform: none;
+    }
+}
+
+/* =========================================================================
+   19. Dashboard + Leaderboard survival metrics (P10) — Chapter III
+   Replaces the Chapter II SAFE/NORMAL/DANGER/INFECTED/ELIMINATED tiles.
+   Values are static markup or written by syncJourneyLedger() from
+   already-loaded public data; this section only restyles them.
+   ========================================================================= */
+
+/* --- Dashboard metric tones (border-top + value colour) --- */
+body.chapter-two #page-home .metric-currentgw { --metric-color: var(--forest-fern); --metric-rgb: var(--forest-fern-rgb); border-top-width: 2px; }
+body.chapter-two #page-home .metric-fixtures { --metric-color: var(--forest-sage); --metric-rgb: 185, 210, 188; border-top-width: 2px; }
+body.chapter-two #page-home .metric-topscore { --metric-color: var(--forest-gold); --metric-rgb: var(--forest-gold-rgb); border-top-width: 2px; }
+body.chapter-two #page-home .metric-bye { --metric-color: var(--forest-fog-dim); --metric-rgb: 163, 191, 169; border-top-width: 2px; }
+body.chapter-two #page-home .metric-survivalstatus { --metric-color: var(--forest-danger); --metric-rgb: var(--forest-danger-rgb); border-top-width: 2px; }
+
+body.chapter-two #page-home .metric-currentgw strong { color: var(--forest-fern-bright); }
+body.chapter-two #page-home .metric-fixtures strong { color: var(--forest-fog); }
+body.chapter-two #page-home .metric-topscore strong { color: var(--forest-gold-bright); }
+body.chapter-two #page-home .metric-bye strong { color: var(--forest-fog); font-size: clamp(26px, 2.6vw, 38px); line-height: 1.05; }
+body.chapter-two #page-home .metric-survivalstatus .metric-status-value {
+    color: var(--forest-danger-bright);
+    font-size: clamp(24px, 2.4vw, 34px);
+    line-height: 1.05;
+}
+
+/* --- Leaderboard strip tones mirror the dashboard tiles --- */
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="inplay"] { border-top: 2px solid var(--forest-gold); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="inplay"] strong { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="currentgw"] { border-top: 2px solid var(--forest-fern); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="currentgw"] strong { color: var(--forest-fern-bright); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="fixtures"] { border-top: 2px solid var(--forest-sage); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="fixtures"] strong { color: var(--forest-fog); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="topscore"] { border-top: 2px solid var(--forest-gold); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="topscore"] strong { color: var(--forest-gold-bright); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="bye"] { border-top: 2px solid var(--forest-fog-dim); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="bye"] strong { color: var(--forest-fog); font-size: clamp(26px, 2.6vw, 38px); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="survivalstatus"] { border-top: 2px solid var(--forest-danger); }
+body.chapter-two #page-leaderboard .lb-stat-card[data-tone="survivalstatus"] strong {
+    color: var(--forest-danger-bright);
+    font-size: clamp(24px, 2.4vw, 34px);
+    line-height: 1.05;
+}
+
+/* --- Message strip (replaces the legacy hearts total) --- */
+body.chapter-two #page-home .dash-heart-strip.metric-message-strip {
+    flex-wrap: wrap;
+    border-color: rgba(var(--forest-danger-rgb), 0.35);
+    background: linear-gradient(90deg, rgba(var(--forest-danger-rgb), 0.16), rgba(10, 18, 13, 0.96) 55%, rgba(9, 17, 11, 0.97));
+}
+
+body.chapter-two #page-home .metric-message-main {
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-home .metric-message-sub {
+    font-family: var(--forest-font-display);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-home .metric-message-link {
+    margin-inline-start: auto;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius);
+    background: rgba(14, 26, 18, 0.72);
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: border-color 0.25s var(--forest-ease), background 0.25s var(--forest-ease);
+}
+
+body.chapter-two #page-home .metric-message-link:hover {
+    border-color: var(--forest-gold);
+    background: rgba(29, 54, 38, 0.85);
+}
+
+body.chapter-two #page-home .metric-message-link:focus-visible {
+    outline: 2px solid var(--forest-gold-bright);
+    outline-offset: 2px;
+}
+
+/* --- Featured survivor: unpublished hearts value fits its stat box --- */
+body.chapter-two #page-home #homeFeaturedHearts {
+    font-size: clamp(20px, 2.2vw, 28px);
+    letter-spacing: 0.04em;
+    color: var(--forest-fog-dim);
+}
+
+@media (max-width: 620px) {
+    body.chapter-two #page-home .metric-message-link { margin-inline-start: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-home .metric-message-link { transition: none; }
+}
+
+/* =========================================================================
+   20. Leaderboard control deck without legacy filters (P11)
+   The Chapter II filter panel is removed from markup; the search stands
+   alone above the Chapter III filter panel. JS hooks (filterStandings,
+   activeStatusFilter, search) are unchanged and guarded.
+   ========================================================================= */
+
+body.chapter-two #page-leaderboard .lb-control-deck {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+body.chapter-two #page-leaderboard .lb-control-deck .standings-search {
+    width: 100%;
+}
+
+@media (max-width: 820px) {
+    body.chapter-two #page-leaderboard .lb-control-deck {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* =========================================================================
+   21. Chapters & Journey redesign (P13) — Chapter III is the active sector
+   Scoped to #page-chapters only. chapter2.css layout/classes/hooks kept;
+   this section restyles states: completed = archive, III = active gold,
+   sealed chapters readable but muted.
+   ========================================================================= */
+
+body.chapter-two #page-chapters .section-heading {
+    font-family: var(--forest-font-display);
+    letter-spacing: 0.03em;
+}
+
+body.chapter-two #page-chapters .journey-board {
+    border: 1px solid var(--forest-line-strong);
+    border-left: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background:
+        linear-gradient(100deg, rgba(6, 10, 7, 0.96) 10%, rgba(10, 18, 13, 0.82) 58%, rgba(10, 18, 13, 0.68) 100%),
+        var(--hero-art);
+    background-size: cover;
+    background-position: center;
+    box-shadow: var(--forest-shadow);
+    margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+body.chapter-two #page-chapters .journey-board::before {
+    background: linear-gradient(90deg, rgba(var(--forest-gold-rgb), 0.55), transparent 62%);
+    opacity: 0.7;
+}
+
+body.chapter-two #page-chapters .journey-stat[data-journey="active"] {
+    background: rgba(var(--forest-gold-rgb), 0.08);
+}
+
+body.chapter-two #page-chapters .journey-stat[data-journey="active"] .journey-num {
+    color: var(--forest-gold-bright);
+    text-shadow: 0 0 22px rgba(var(--forest-gold-rgb), 0.35);
+}
+
+body.chapter-two #page-chapters .journey-stat[data-journey="active"]::after {
+    background: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-chapters .journey-stat[data-journey="locked"] .journey-num {
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-chapters .route-arrow {
+    color: var(--forest-gold-bright);
+}
+
+/* --- Group headings: archived sage, active gold, sealed muted --- */
+body.chapter-two #page-chapters .c2-group-head[data-group="active"] {
+    border-bottom-color: rgba(var(--forest-gold-rgb), 0.45);
+}
+
+body.chapter-two #page-chapters .c2-group-head[data-group="active"] .c2-label {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-chapters .c2-group-head[data-group="locked"] .c2-label {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-chapters .c2-group-head[data-group="locked"] .c2-label::before {
+    background: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-chapters .c2-live-dot {
+    background: var(--forest-gold-bright);
+    box-shadow: 0 0 8px rgba(var(--forest-gold-rgb), 0.7);
+}
+
+body.chapter-two #page-chapters .chap-sealed-note {
+    margin: 0 0 6px;
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--forest-line-strong);
+    font-family: var(--forest-font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--forest-fog-faint);
+}
+
+/* --- Chapter rows: pine shells --- */
+body.chapter-two #page-chapters .chapter-row {
+    border-color: var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background-image: linear-gradient(180deg, rgba(20, 38, 26, 0.88), rgba(10, 18, 13, 0.95));
+}
+
+body.chapter-two #page-chapters .chapter-row .chap-info h3 {
+    font-family: var(--forest-font-display);
+    letter-spacing: 0.03em;
+}
+
+body.chapter-two #page-chapters .chapter-row.completed .chapter-visual img {
+    filter: grayscale(0.55) brightness(0.62) sepia(0.12);
+}
+
+body.chapter-two #page-chapters .chapter-row.completed .chap-info h3 {
+    color: var(--forest-sage);
+}
+
+body.chapter-two #page-chapters .chapter-row.locked .chapter-visual img {
+    filter: grayscale(0.3) saturate(0.65) brightness(0.6);
+}
+
+body.chapter-two #page-chapters .chapter-row.locked .chap-info p {
+    color: var(--forest-sage);
+}
+
+/* --- Active chapter (Chapter III): gold sector over the forest art --- */
+body.chapter-two #page-chapters .chapter-row.active-now {
+    border-color: rgba(var(--forest-gold-rgb), 0.5);
+    border-top: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background-image:
+        linear-gradient(92deg, rgba(6, 10, 7, 0.97) 0%, rgba(10, 18, 13, 0.9) 52%, rgba(10, 18, 13, 0.66) 100%),
+        radial-gradient(ellipse at 84% 18%, rgba(var(--forest-gold-rgb), 0.14), transparent 56%),
+        var(--chapter-art);
+    background-size: cover, cover, cover;
+    background-position: center, center, 74% 46%;
+    box-shadow: var(--forest-shadow);
+}
+
+body.chapter-two #page-chapters .chapter-row.active-now .chapter-visual {
+    border-left-color: rgba(var(--forest-gold-rgb), 0.25);
+}
+
+body.chapter-two #page-chapters .chapter-row.active-now .chapter-visual img {
+    filter: saturate(0.95) contrast(1.05) brightness(0.82);
+}
+
+body.chapter-two #page-chapters .chapter-row.active-now .chap-info h3 {
+    color: var(--forest-fog);
+    text-shadow: 0 0 40px rgba(var(--forest-gold-rgb), 0.25), 0 2px 16px rgba(0, 0, 0, 0.7);
+}
+
+body.chapter-two #page-chapters .chapter-row.active-now .chap-span {
+    color: var(--forest-gold-bright);
+    border-color: rgba(var(--forest-gold-rgb), 0.45);
+    background: rgba(var(--forest-gold-rgb), 0.1);
+}
+
+body.chapter-two #page-chapters .chap-status-badge.active-tag {
+    color: #171204;
+    border-color: var(--forest-gold);
+    background: var(--forest-gold);
+    text-shadow: none;
+}
+
+body.chapter-two #page-chapters .c2-current-flag {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-chapters .c2-current-flag::before {
+    background: var(--forest-gold-bright);
+    box-shadow: 0 0 8px rgba(var(--forest-gold-rgb), 0.7);
+}
+
+body.chapter-two #page-chapters .chapter-row.active-now:hover {
+    border-color: var(--forest-gold);
+}
+
+body.chapter-two #page-chapters .chap-cta {
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 0 18px;
+    border: 1px solid var(--forest-gold);
+    border-radius: var(--forest-radius);
+    background: var(--forest-gold);
+    color: #171204;
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: background 0.25s var(--forest-ease), transform 0.25s var(--forest-ease);
+}
+
+body.chapter-two #page-chapters .chap-cta:hover {
+    background: var(--forest-gold-bright);
+    transform: translateY(-1px);
+}
+
+body.chapter-two #page-chapters .chap-cta:focus-visible {
+    outline: 2px solid var(--forest-gold-bright);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-chapters .chapter-row,
+    body.chapter-two #page-chapters .chap-cta {
+        transition: none;
+    }
+    body.chapter-two #page-chapters .chap-cta:hover {
+        transform: none;
+    }
+}
+
+/* =========================================================================
+   22. THE FOREST ARENA (P15) — Match Center full redesign
+   Scoped to #page-matchups only. Legacy state/hearts/infection display was
+   removed from card markup (script.js); winner/loser/draw derivation,
+   points, pairings and the lineup hook are untouched. Gold = results and
+   upcoming accent, ember = live, sage = completed.
+   ========================================================================= */
+
+/* --- Arena hero --- */
+body.chapter-two #page-matchups .match-center-hero {
+    padding: clamp(26px, 4.4vw, 52px);
+    border: 1px solid var(--forest-line-strong);
+    border-left: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background:
+        linear-gradient(92deg, rgba(5, 9, 6, 0.97) 4%, rgba(6, 12, 7, 0.88) 54%, rgba(7, 14, 8, 0.55) 100%),
+        linear-gradient(0deg, rgba(5, 9, 6, 0.88), transparent 58%),
+        radial-gradient(ellipse at 86% 14%, rgba(var(--forest-gold-rgb), 0.16), transparent 52%),
+        url("assets/illustrations/chapter-3-the-forest.jpg") center 46% / cover no-repeat;
+    box-shadow: var(--forest-shadow);
+}
+
+body.chapter-two #page-matchups .match-center-hero .section-heading {
+    font-size: clamp(52px, 8vw, 96px);
+    line-height: 0.92;
+    letter-spacing: 0.03em;
+}
+
+body.chapter-two #page-matchups .match-arena-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 7px 14px;
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.4);
+    border-radius: 999px;
+    background: rgba(6, 10, 7, 0.66);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+}
+
+body.chapter-two #page-matchups .match-center-stat {
+    border-radius: var(--forest-radius-lg);
+    background: rgba(6, 10, 7, 0.68);
+    backdrop-filter: blur(6px);
+}
+
+body.chapter-two #page-matchups .match-center-stat--phase {
+    border-top: 2px solid var(--forest-gold);
+}
+
+/* --- Group headers: chip hooks kept, semantics recoloured to the arena --- */
+body.chapter-two #page-matchups .grp-chip.safe {
+    border-color: rgba(var(--forest-gold-rgb), 0.55);
+    background: rgba(var(--forest-gold-rgb), 0.12);
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .grp-chip.danger {
+    border-color: var(--forest-line-strong);
+    background: rgba(185, 210, 188, 0.06);
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-matchups .grp-chip.normal {
+    border-color: rgba(var(--forest-fern-rgb), 0.5);
+    background: rgba(var(--forest-fern-rgb), 0.1);
+    color: var(--forest-fern-bright);
+}
+
+/* --- Match cards: arena slabs --- */
+body.chapter-two #page-matchups .match-card {
+    border: 1px solid var(--forest-line-strong);
+    border-top: 3px solid rgba(var(--card-rgb), 0.85);
+    border-radius: var(--forest-radius-lg);
+    background:
+        radial-gradient(ellipse at 50% -10%, rgba(var(--card-rgb), 0.12), transparent 58%),
+        linear-gradient(170deg, rgba(22, 40, 28, 0.97), rgba(7, 12, 8, 0.99));
+    box-shadow: 0 22px 48px rgba(2, 6, 3, 0.55);
+    overflow: hidden;
+    transition: transform 0.25s var(--forest-ease), border-color 0.25s var(--forest-ease), box-shadow 0.25s var(--forest-ease);
+}
+
+body.chapter-two #page-matchups .match-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(var(--forest-gold-rgb), 0.45);
+    box-shadow: 0 28px 56px rgba(2, 6, 3, 0.62);
+}
+
+body.chapter-two #page-matchups .match-card-head {
+    padding: 10px 14px;
+    background: rgba(5, 9, 6, 0.82);
+}
+
+body.chapter-two #page-matchups .match-status-section--completed .match-number { color: var(--forest-fern-bright); }
+
+/* --- Player sides: neutral fern base, gold winner --- */
+body.chapter-two #page-matchups .match-player {
+    --p-state: var(--forest-fern-bright);
+    --p-rgb: var(--forest-fern-rgb);
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(180deg, rgba(20, 38, 26, 0.7), rgba(7, 12, 9, 0.88));
+}
+
+body.chapter-two #page-matchups .match-player.is-winner {
+    border-color: rgba(var(--forest-gold-rgb), 0.65);
+    border-top: 3px solid var(--forest-gold);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.2), transparent 74%),
+        linear-gradient(180deg, rgba(34, 46, 24, 0.92), rgba(9, 14, 9, 0.95));
+    box-shadow: 0 0 0 1px rgba(var(--forest-gold-rgb), 0.18), 0 14px 34px rgba(2, 6, 3, 0.5);
+}
+
+body.chapter-two #page-matchups .match-player.is-loser {
+    opacity: 0.72;
+}
+
+body.chapter-two #page-matchups .match-player.is-draw {
+    border-top: 3px solid var(--forest-gold);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.12), transparent 74%),
+        linear-gradient(180deg, rgba(24, 38, 24, 0.85), rgba(7, 12, 9, 0.92));
+}
+
+body.chapter-two #page-matchups .match-result-tag.winner {
+    padding: 6px 14px;
+    border-color: var(--forest-gold);
+    background: var(--forest-gold);
+    color: #171204;
+    box-shadow: 0 6px 18px rgba(var(--forest-gold-rgb), 0.35);
+}
+
+body.chapter-two #page-matchups .match-result-tag.loser {
+    padding: 6px 12px;
+    border-color: var(--forest-line-strong);
+    background: rgba(6, 10, 7, 0.6);
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-matchups .match-avatar {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    font-size: 1.3rem;
+}
+
+body.chapter-two #page-matchups .match-name-trigger {
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+}
+
+body.chapter-two #page-matchups .match-vitals {
+    justify-content: center;
+    padding-top: 10px;
+}
+
+body.chapter-two #page-matchups .match-points strong {
+    font-size: clamp(30px, 3vw, 40px);
+    line-height: 1;
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .match-player.is-loser .match-points strong {
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-matchups .match-points.is-pending strong {
+    color: var(--forest-fog-faint);
+    font-size: clamp(26px, 2.6vw, 34px);
+}
+
+/* --- VS emblem --- */
+body.chapter-two #page-matchups .match-vs {
+    width: 56px;
+    height: 56px;
+    font-size: 1.25rem;
+    border-width: 2px;
+    box-shadow: 0 10px 26px rgba(2, 6, 3, 0.55);
+}
+
+/* --- Bye card: distinct resting alcove --- */
+body.chapter-two #page-matchups .match-bye-card {
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.45);
+    border-top: 3px solid var(--forest-gold);
+    border-radius: var(--forest-radius-lg);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.14), transparent 62%),
+        linear-gradient(180deg, rgba(24, 40, 28, 0.94), rgba(7, 12, 8, 0.97));
+    box-shadow: 0 20px 44px rgba(2, 6, 3, 0.5);
+    text-align: center;
+}
+
+body.chapter-two #page-matchups .match-bye-body {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 16px 6px;
+}
+
+body.chapter-two #page-matchups .match-bye-body .match-avatar {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+    font-size: 1.6rem;
+    border-color: rgba(var(--forest-gold-rgb), 0.6);
+    color: var(--forest-gold-bright);
+    background: radial-gradient(circle at 50% 35%, rgba(var(--forest-gold-rgb), 0.22), var(--forest-pine-900) 76%);
+}
+
+body.chapter-two #page-matchups .match-bye-name {
+    font-family: var(--forest-font-display);
+    font-size: clamp(28px, 3.4vw, 38px);
+    letter-spacing: 0.03em;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-matchups .match-bye-note {
+    margin: 10px 16px 18px;
+    font-family: var(--forest-font-body);
+    font-size: 14px;
+    color: var(--forest-sage);
+}
+
+/* --- Live meta pill --- */
+body.chapter-two #page-matchups .match-live-meta {
+    border-radius: 999px;
+    background: rgba(6, 10, 7, 0.82);
+    backdrop-filter: blur(6px);
+}
+
+/* --- Responsive arena stacking --- */
+@media (max-width: 640px) {
+    body.chapter-two #page-matchups .match-body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        justify-items: stretch;
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    body.chapter-two #page-matchups .match-vs {
+        justify-self: center;
+        width: 48px;
+        height: 48px;
+        font-size: 1.05rem;
+    }
+
+    body.chapter-two #page-matchups .match-vs.is-draw {
+        width: 56px;
+        height: 48px;
+        border-radius: 999px;
+    }
+
+    body.chapter-two #page-matchups .match-player {
+        text-align: center;
+    }
+
+    body.chapter-two #page-matchups .match-avatar {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+    }
+
+    body.chapter-two #page-matchups .match-card:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-matchups .match-card {
+        transition: none;
+    }
+
+    body.chapter-two #page-matchups .match-card:hover {
+        transform: none;
+    }
+}
+
+/* ============================================================
+   23. P17 — Leaderboard registry-only table + touch targets
+   Table now shows rank / participant / verified points only.
+   Neutral gold rank rule replaces the removed per-state rules.
+   ============================================================ */
+body.chapter-two #page-leaderboard .survival-table tr .cell-rank {
+    box-shadow: inset 3px 0 0 var(--forest-gold);
+}
+
+body.chapter-two #page-home .dash-text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+/* ============================================================
+   25. P25 — Live Chapter III survival registry (SURVIVAL page)
+   Cards render only from the validated /api/forest-public cohort
+   bound by script.js renderInfected(); the unavailable message
+   stays in markup until then. Reuses .sv-pill variants above
+   (CLEAN -> stable, INFECTED -> base pill, MUTATED -> critical).
+   ============================================================ */
+body.chapter-two #page-infected .sv-live {
+    margin-top: 22px;
+    padding: 22px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(180deg, rgba(20, 38, 26, 0.85), rgba(14, 26, 18, 0.92));
+}
+
+body.chapter-two #page-infected .sv-live-head h3 {
+    margin: 6px 0 4px;
+    font-family: var(--forest-font-display);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-infected .sv-live-meta {
+    margin: 0;
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-infected .sv-live-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+body.chapter-two #page-infected .sv-live-unavailable {
+    margin: 0;
+    grid-column: 1 / -1;
+    font-family: var(--forest-font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--forest-sage);
+}
+
+body.chapter-two #page-infected .sv-live-card {
+    padding: 16px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(6, 10, 7, 0.45);
+    transition: border-color 0.25s var(--forest-ease), transform 0.25s var(--forest-ease);
+}
+
+body.chapter-two #page-infected .sv-live-card:hover {
+    border-color: var(--forest-line-strong);
+    transform: translateY(-2px);
+}
+
+body.chapter-two #page-infected .sv-live-name {
+    margin: 0;
+    font-family: var(--forest-font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    color: var(--forest-fog);
+    overflow-wrap: anywhere;
+}
+
+body.chapter-two #page-infected .sv-live-card .sv-pills {
+    margin-top: 10px;
+}
+
+body.chapter-two #page-infected .sv-live-hearts {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: 22px;
+    letter-spacing: 0.12em;
+}
+
+body.chapter-two #page-infected .sv-live-heartcount {
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-infected .sv-live-rows {
+    margin: 12px 0 0;
+}
+
+body.chapter-two #page-infected .sv-live-rows > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--forest-line);
+}
+
+body.chapter-two #page-infected .sv-live-rows dt {
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-infected .sv-live-rows dd {
+    margin: 0;
+    font-family: var(--forest-font-body);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--forest-fog);
+}
+
+@media (max-width: 760px) {
+    body.chapter-two #page-infected .sv-live {
+        padding: 16px;
+    }
+
+    body.chapter-two #page-infected .sv-live-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-infected .sv-live-card {
+        transition: none;
+    }
+
+    body.chapter-two #page-infected .sv-live-card:hover {
+        transform: none;
+    }
+}
+
+/* ============================================================
+   26. P26 — THE FOREST PRESS live challenges (P26)
+   Cards render only from the validated /api/forest-public cohort
+   bound by the Press script; loading / partial / unavailable
+   states keep the existing .fp-empty message style.
+   ============================================================ */
+body.chapter-two #page-community .fp-challenges-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+body.chapter-two #page-community .fp-challenges-list .fp-empty {
+    grid-column: 1 / -1;
+}
+
+body.chapter-two #page-community .fp-challenge-card {
+    padding: 20px;
+    border: 1px solid var(--forest-line);
+    border-top: 3px solid var(--forest-fern);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(165deg, rgba(18, 34, 22, 0.95), rgba(8, 13, 9, 0.98));
+    box-shadow: 0 16px 40px rgba(2, 6, 3, 0.4);
+}
+
+body.chapter-two #page-community .fp-challenge-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+body.chapter-two #page-community .fp-challenge-gw {
+    padding: 4px 10px;
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.55);
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--forest-gold-bright);
+    background: rgba(var(--forest-gold-rgb), 0.1);
+}
+
+body.chapter-two #page-community .fp-challenge-type {
+    padding: 4px 10px;
+    border: 1px solid rgba(var(--forest-fern-rgb), 0.5);
+    border-radius: 999px;
+    font-family: var(--forest-font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--forest-fern-bright);
+    background: rgba(var(--forest-fern-rgb), 0.12);
+}
+
+body.chapter-two #page-community .fp-challenge-title {
+    margin: 12px 0 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-body);
+    font-size: 1.05rem;
+    font-weight: 900;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+body.chapter-two #page-community .fp-challenge-desc {
+    margin: 8px 0 0;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.9;
+}
+
+body.chapter-two #page-community .fp-challenge-rewards {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--forest-line);
+}
+
+body.chapter-two #page-community .fp-challenge-rewards span {
+    font-family: var(--forest-font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-community .fp-challenge-rewards strong {
+    font-family: var(--forest-font-ui);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--forest-fog);
+}
+
+body.chapter-two #page-community .fp-challenge-results {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+}
+
+body.chapter-two #page-community .fp-challenge-await {
+    padding: 4px 10px;
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.55);
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--forest-gold-bright);
+    background: rgba(var(--forest-gold-rgb), 0.1);
+}
+
+body.chapter-two #page-community .fp-challenge-resultstate {
+    font-family: var(--forest-font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.8;
+    color: var(--forest-fog-dim);
+}
+
+body.chapter-two #page-community .fp-challenge-resultstate bdi {
+    color: var(--forest-fog);
+    font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+    body.chapter-two #page-community .fp-challenges-list { grid-template-columns: minmax(0, 1fr); }
+}

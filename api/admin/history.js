@@ -1,8 +1,9 @@
 ﻿"use strict";
+const APP_ENV = require("../_lib/env").requireAppEnv();
 const { auditChapterMatchHistory, auditRoundSnapshotCoverage } = require("../_lib/chapter-history");
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_URL = APP_ENV.url;
+const SUPABASE_ANON_KEY = APP_ENV.publishableKey;
+const SUPABASE_SERVICE_ROLE_KEY = APP_ENV.serviceRoleKey;
 function send(res, status, data) { return res.status(status).json(data); }
 async function db(path, resource) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {

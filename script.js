@@ -76,10 +76,6 @@ function getPlayerHearts(player) {
     return Math.max(0, Math.min(3, Number(player.hearts) || 0));
 }
 
-function getDisplayHearts(player) {
-    return getPlayerHearts(player);
-}
-
 function isEliminated(player) {
     return getPlayerHearts(player) <= 0;
 }
@@ -96,26 +92,6 @@ function getStateClass(player) {
 
 function isInfectedPlayer(player) {
     return player?.is_infected === true;
-}
-
-function getThreatStatus(player) {
-    const hearts = getPlayerHearts(player);
-
-    if (hearts <= 0) return "ELIMINATED";
-    if (hearts <= 1) return "CRITICAL";
-    if (normalizeStatus(player.state) === "DANGER") return "HIGH";
-    if (normalizeStatus(player.state) === "NORMAL") return "MEDIUM";
-
-    return "LOW";
-}
-
-function getThreatTone(player) {
-    const hearts = getPlayerHearts(player);
-
-    if (hearts <= 0) return "eliminated";
-    if (hearts <= 1) return "danger";
-
-    return normalizeStatus(player.state).toLowerCase();
 }
 
 function getGameweekPoints(player) {
@@ -467,8 +443,8 @@ function syncPointsNote() {
     const label = getPointsGwLabel();
 
     note.textContent = gwPointsLoaded
-        ? `Rankings: state → hearts (high to low) → ${label} points (high to low) → alphabetical. Points are verified scores from the latest completed gameweek.`
-        : `Rankings: state → hearts (high to low) → alphabetical. ${label} scores are currently unavailable.`;
+        ? `Points are verified scores from the latest completed gameweek (${label}).`
+        : `${label} scores are currently unavailable.`;
 }
 
 // ---------------------------------------------------------
@@ -485,11 +461,11 @@ function renderStandings(players = roster) {
     if (sortedPlayers.length === 0) {
         container.innerHTML = `
             <tr class="table-empty">
-                <td colspan="6">
+                <td colspan="3">
                     <div class="empty-state">
                         <span class="empty-state-mark" aria-hidden="true"></span>
                         <span class="empty-state-title">No survivors found</span>
-                        <span class="empty-state-text">Adjust the state filter or clear the search to restore the registry.</span>
+                        <span class="empty-state-text">Clear the search to restore the registry.</span>
                     </div>
                 </td>
             </tr>
@@ -497,39 +473,22 @@ function renderStandings(players = roster) {
         return;
     }
 
+    // P17 (Chapter III): the public table shows only the official registry
+    // facts (rank, name, verified points). Legacy Chapter II state, hearts
+    // and threat presentation is removed; live Chapter III survival status
+    // is not published publicly, so nothing here is derived from it.
     container.innerHTML = sortedPlayers.map(player => {
-        const hearts = getDisplayHearts(player);
-        const displayState = getDisplayState(player);
-        const stateClass = getStateClass(player);
-        const threat = getThreatStatus(player);
-        const threatTone = getThreatTone(player);
         const rank = rankById.get(String(player.id)) || 0;
-        const infected = isInfectedPlayer(player);
 
         return `
-            <tr class="row-${stateClass}${infected ? " row-infected" : ""}" data-player-id="${escapeHTML(player.id)}">
+            <tr data-player-id="${escapeHTML(player.id)}">
                 <td class="cell-rank" data-label="Rank">${String(rank).padStart(2, "0")}</td>
                 <td class="cell-player" data-label="Participant">
-                    <strong class="player-name">${escapeHTML(player.name)}</strong>${infected ? '<span class="status infected c2-infected-tag">INFECTED</span>' : ""}
-                </td>
-                <td class="cell-state" data-label="Current state">
-                    <span class="status ${stateClass}">${escapeHTML(displayState)}</span>
+                    <strong class="player-name">${escapeHTML(player.name)}</strong>
                 </td>
                 <td class="cell-points" data-label="${escapeHTML(getPointsGwLabel())} points">
                     <strong>${formatGameweekPoints(player)}</strong>
                     <span class="unit">PTS</span>
-                </td>
-                <td class="cell-hearts" data-label="Hearts">
-                    <span class="hearts" role="img" aria-label="${hearts} of 3 hearts remaining">
-                        ${renderHeartMarks(hearts)}
-                    </span>
-                    <span class="heart-count">${hearts}/3</span>
-                </td>
-                <td class="cell-threat" data-label="Threat assessment">
-                    <span class="threat-box ${threatTone}">
-                        <span class="threat-dot" aria-hidden="true"></span>
-                        ${escapeHTML(threat)}
-                    </span>
                 </td>
             </tr>
         `;
@@ -548,30 +507,21 @@ function renderSurvivorCards(players = roster) {
             <div class="dossier-empty">
                 <span class="empty-state-mark" aria-hidden="true"></span>
                 <span class="empty-state-title">No survivors found</span>
-                <span class="empty-state-text">Try another name or switch back to ALL.</span>
+                <span class="empty-state-text">Try another name to restore the registry.</span>
             </div>
         `;
         return;
     }
 
+    // P17 (Chapter III): dossier cards carry only rank, name and verified
+    // points — no legacy state/hearts/threat presentation.
     container.innerHTML = sortedPlayers.map(player => {
-        const hearts = getDisplayHearts(player);
-        const displayState = getDisplayState(player);
-        const stateClass = getStateClass(player);
-        const threat = getThreatStatus(player);
-        const threatTone = getThreatTone(player);
         const rank = rankById.get(String(player.id)) || 0;
-        const threatLabel = threat === "ELIMINATED"
-            ? "ELIMINATED"
-            : `${threat} THREAT`;
-        const infected = isInfectedPlayer(player);
 
         return `
-            <article class="survivor-card ${stateClass}${infected ? " c2-infected" : ""}" data-player-id="${escapeHTML(player.id)}" data-state="${stateClass}">
+            <article class="survivor-card" data-player-id="${escapeHTML(player.id)}">
                 <div class="survivor-top">
                     <span class="survivor-rank">#${String(rank).padStart(2, "0")}</span>
-                    ${infected ? '<span class="status infected c2-infected-tag">INFECTED</span>' : ""}
-                    <span class="survivor-state">${escapeHTML(displayState)}</span>
                 </div>
                 <div class="survivor-identity">
                     <span class="survivor-avatar" aria-hidden="true">${escapeHTML(getInitials(player.name))}</span>
@@ -580,119 +530,142 @@ function renderSurvivorCards(players = roster) {
                         <p class="survivor-points"><strong>${formatGameweekPoints(player)}</strong> ${escapeHTML(getPointsGwLabel())} PTS</p>
                     </div>
                 </div>
-                <div class="survivor-vitals">
-                    <span class="survivor-hearts" role="img" aria-label="${hearts} of 3 hearts remaining">
-                        ${renderHeartMarks(hearts)}
-                    </span>
-                    <span class="survivor-heart-count">${hearts}/3</span>
-                </div>
-                <div class="survivor-threat ${threatTone}">
-                    <span class="threat-dot" aria-hidden="true"></span>
-                    ${escapeHTML(threatLabel)}
-                </div>
             </article>
         `;
     }).join("");
 }
 
+// P25 (Chapter III): live public Forest registry via the read-only
+// /api/forest-public endpoint (server-side service role; the browser never
+// queries Forest tables directly and never falls back to Chapter II fields).
+// On failure the UI keeps its honest "not published" placeholders.
+const forestPlayersById = new Map();
+let forestPublicLoaded = false;
+let forestPublicMeta = null;
+let forestChallenges = [];
+window.forestPlayersById = forestPlayersById;
+
+function getForestEntry(playerId) {
+    return forestPlayersById.get(String(playerId)) || null;
+}
+
+async function loadForestPublic() {
+    try {
+        const response = await fetch("/api/forest-public", { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error(`FOREST_PUBLIC_HTTP_${response.status}`);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.players)) throw new Error("FOREST_PUBLIC_INVALID_RESPONSE");
+
+        forestPlayersById.clear();
+        data.players.forEach(player => {
+            if (player && Number.isFinite(Number(player.player_id))) {
+                forestPlayersById.set(String(player.player_id), player);
+            }
+        });
+        forestPublicMeta = data.meta && typeof data.meta === "object" ? data.meta : null;
+        forestChallenges = Array.isArray(data.challenges) ? data.challenges : [];
+        // Only a complete, initialized 14-player cohort counts as loaded.
+        forestPublicLoaded = data.initialized === true && forestPlayersById.size === 14;
+    } catch (error) {
+        console.error("Public Forest registry unavailable:", error);
+        forestPlayersById.clear();
+        forestPublicMeta = null;
+        forestChallenges = [];
+        forestPublicLoaded = false;
+    }
+    window.forestPublicData = forestPublicLoaded
+        ? { players: [...forestPlayersById.values()], challenges: forestChallenges, meta: forestPublicMeta }
+        : null;
+    window.forestPublicLoaded = forestPublicLoaded;
+    // P26: notify inline layers (THE FOREST PRESS) that the public Forest
+    // load has settled, so they can bind loading/error/partial/live states
+    // without polling. Listeners must not throw into the loader.
+    try {
+        window.dispatchEvent(new CustomEvent("forest-public-settled", { detail: { loaded: forestPublicLoaded } }));
+    } catch (dispatchError) {
+        console.error("Forest public settled dispatch failed:", dispatchError);
+    }
+    return forestPublicLoaded;
+}
+
+// P9 (Chapter III): the SURVIVAL page is static official tournament
+// structure, not per-player case files. This hook is preserved so the
+// existing init call and element guards keep working unchanged.
 function renderInfected() {
-    const container = document.getElementById("infectedDossier");
     const totalElement = document.getElementById("infectedTotal");
-
-    const cases = roster.filter(isInfectedPlayer);
-    const loaded = playersLoadedFromDatabase;
-    const caseCount = loaded ? String(cases.length).padStart(2, "0") : "—";
-
     if (totalElement) {
-        totalElement.textContent = caseCount;
+        totalElement.textContent = "14";
     }
 
     const sectorCount = document.getElementById("sectorInfected");
-    if (sectorCount) sectorCount.textContent = caseCount;
+    if (sectorCount) sectorCount.textContent = "14";
 
     const registryCount = document.getElementById("infectedRegistry");
     if (registryCount) {
-        registryCount.textContent = loaded
-            ? `Supabase \u00b7 ${caseCount} Names`
-            : "Supabase \u00b7 unavailable";
+        registryCount.textContent = "Chapter III // GW15\u2013GW22";
     }
 
     const caseRange = document.getElementById("infectedCaseRange");
     if (caseRange) {
-        caseRange.textContent = loaded
-            ? `BIOHAZARD // CASE FILES 01\u2013${caseCount}`
-            : "BIOHAZARD // CASE FILES";
+        caseRange.textContent = "SURVIVAL // THE FOREST";
     }
-
-    if (!container) return;
-
-    if (!loaded) {
-        container.innerHTML = `
-            <div class="c2-infected-empty">
-                <span class="c2-label">Registry unavailable</span>
-                <p>Infected player records could not be loaded from Supabase.</p>
-            </div>
-        `;
-        return;
-    }
-
-    if (cases.length === 0) {
-        container.innerHTML = `
-            <div class="c2-infected-empty">
-                <span class="c2-label">No case files</span>
-                <p>No infected players are currently recorded in the player database.</p>
-            </div>
-        `;
-        return;
-    }
-
-    container.innerHTML = cases.map((player, index) => {
-        const hearts = getPlayerHearts(player);
-        const displayState = getDisplayState(player);
-        const stateClass = getStateClass(player);
-        const threat = getThreatStatus(player);
-
-        return `
-            <article class="c2-infected-card" data-player-id="${escapeHTML(player.id)}">
-                <header class="c2-infected-card-head">
-                    <span class="c2-file-no">Case File ${String(index + 1).padStart(2, "0")}</span>
-                    <span class="status infected">Infected</span>
-                </header>
-                <div class="c2-infected-identity">
-                    <span class="c2-infected-avatar" aria-hidden="true">${escapeHTML(getInitials(player.name))}</span>
-                    <div>
-                        <h3 class="c2-infected-name">${escapeHTML(player.name)}</h3>
-                        <span class="c2-infected-sub">Confirmed Case // Sector 02</span>
-                    </div>
-                </div>
-                <dl class="c2-infected-data">
-                    <div class="c2-infected-row">
-                        <dt>Current State</dt>
-                        <dd><span class="status ${stateClass}">${escapeHTML(displayState)}</span></dd>
-                    </div>
-                    <div class="c2-infected-row">
-                        <dt>Hearts</dt>
-                        <dd>
-                            <span class="hearts" role="img" aria-label="${hearts} of 3 hearts remaining">${renderHeartMarks(hearts)}</span>
-                            <span class="heart-count">${hearts}/3</span>
-                        </dd>
-                    </div>
-                    <div class="c2-infected-row">
-                        <dt>${escapeHTML(getPointsGwLabel())} Points</dt>
-                        <dd><strong class="c2-infected-pts">${formatGameweekPoints(player)}</strong><span class="unit">PTS</span></dd>
-                    </div>
-                    <div class="c2-infected-row">
-                        <dt>Threat</dt>
-                        <dd><span class="threat-box ${getThreatTone(player)}"><span class="threat-dot" aria-hidden="true"></span>${escapeHTML(threat)}</span></dd>
-                    </div>
+    // The survival cards inside #infectedDossier are static Chapter III
+    // facts rendered in markup. Live per-player STABLE / CRITICAL status,
+    // hearts and resources now come from /api/forest-public (P25) when the
+    // initialized 14-player cohort loads; on failure the live panel keeps
+    // its unavailable message and nothing is derived from roster data
+    // (and never from players.is_infected).
+    const setStat = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    };
+    const liveGrid = document.getElementById("svLiveGrid");
+    const liveMeta = document.getElementById("svLiveMeta");
+    if (liveGrid) {
+        if (forestPublicLoaded && forestPlayersById.size === 14) {
+            const meta = forestPublicMeta || {};
+            const infected = Number.isFinite(Number(meta.infected_count)) ? Number(meta.infected_count) : [...forestPlayersById.values()].filter(p => p.infection_status === "INFECTED").length;
+            const clean = Number.isFinite(Number(meta.clean_count)) ? Number(meta.clean_count) : [...forestPlayersById.values()].filter(p => p.infection_status === "CLEAN").length;
+            const mutated = Number.isFinite(Number(meta.mutated_count)) ? Number(meta.mutated_count) : [...forestPlayersById.values()].filter(p => p.infection_status === "MUTATED").length;
+            const totalHearts = Number.isFinite(Number(meta.total_hearts)) ? Number(meta.total_hearts) : [...forestPlayersById.values()].reduce((sum, p) => sum + (Number(p.hearts) || 0), 0);
+            setStat("svStatSurvivors", String(forestPlayersById.size));
+            setStat("svStatInfected", String(infected));
+            setStat("svStatClean", String(clean));
+            if (liveMeta) {
+                liveMeta.textContent = `${infected} INFECTED · ${clean} CLEAN · ${mutated} MUTATED · ${totalHearts} HEARTS · LIVE REGISTRY`;
+            }
+            liveGrid.innerHTML = [...forestPlayersById.values()].map(player => {
+                const survivalClass = player.survival_status === "CRITICAL" ? "sv-pill-critical" : "sv-pill-stable";
+                const infectionClass = player.infection_status === "CLEAN" ? "sv-pill-stable" : player.infection_status === "MUTATED" ? "sv-pill-critical" : "";
+                return `
+            <article class="sv-live-card" data-player-id="${escapeHTML(player.player_id)}">
+                <h4 class="sv-live-name">${escapeHTML(player.name || `PLAYER ${player.player_id}`)}</h4>
+                <p class="sv-pills">
+                    <span class="sv-pill ${survivalClass}">${escapeHTML(player.survival_status)}</span>
+                    <span class="sv-pill ${infectionClass}">${escapeHTML(player.infection_status)}</span>
+                </p>
+                <p class="sv-live-hearts" role="img" aria-label="${escapeHTML(player.hearts)} of 3 hearts">${renderHeartMarks(player.hearts)}<span class="sv-live-heartcount">${escapeHTML(player.hearts)}/3</span></p>
+                <dl class="sv-live-rows">
+                    <div><dt>Medkits</dt><dd>${escapeHTML(player.medkits)}</dd></div>
+                    <div><dt>Antidotes</dt><dd>${escapeHTML(player.antidotes)}</dd></div>
+                    <div><dt>Pending</dt><dd>${escapeHTML(player.pending_antidotes)}</dd></div>
+                    <div><dt>Survival Points</dt><dd>${escapeHTML(player.survival_points)}</dd></div>
                 </dl>
-                <footer class="c2-infected-card-foot">
-                    <span>Registry // Supabase</span>
-                    <span>Confirmed</span>
-                </footer>
-            </article>
-        `;
-    }).join("");
+            </article>`;
+            }).join("");
+        } else if (forestPublicMeta || forestPlayersById.size > 0) {
+            // Partial data is never presented as the complete cohort.
+            if (liveMeta) liveMeta.textContent = "LIVE REGISTRY — INCOMPLETE DATA";
+            liveGrid.innerHTML = `<p class="sv-live-unavailable">The live Chapter III registry is incomplete right now. Official standings and the match center remain available.</p>`;
+        } else if (window.forestPublicLoaded === false) {
+            // P26: settled failure replaces the static loading placeholder
+            // with an honest unavailable message (no Chapter II fallback).
+            if (liveMeta) liveMeta.textContent = "LIVE REGISTRY — UNAVAILABLE";
+            liveGrid.innerHTML = `<p class="sv-live-unavailable">Live Chapter III registry unavailable right now. Official standings and the match center remain available.</p>`;
+        }
+        // Otherwise (still loading): the static loading message in markup
+        // stays as-is; no values are invented.
+    }
 }
 
 function syncSearchClear() {
@@ -702,25 +675,6 @@ function syncSearchClear() {
     if (!searchInput || !clearButton) return;
 
     clearButton.hidden = searchInput.value.length === 0;
-}
-
-function syncFilterLabels() {
-    const stateCounts = {
-        ALL: roster.length,
-        SAFE: roster.filter(player => getDisplayState(player) === "SAFE").length,
-        NORMAL: roster.filter(player => getDisplayState(player) === "NORMAL").length,
-        DANGER: roster.filter(player => getDisplayState(player) === "DANGER").length,
-        INFECTED: roster.filter(isInfectedPlayer).length
-    };
-
-    document.querySelectorAll("[data-filter]").forEach(button => {
-        const key = button.dataset.filter;
-        if (!(key in stateCounts)) return;
-
-        button.textContent = playersLoadedFromDatabase
-            ? `${key} (${stateCounts[key]})`
-            : `${key} (—)`;
-    });
 }
 
 function renderLeaderboardPodium() {
@@ -737,7 +691,7 @@ function renderLeaderboardPodium() {
         return;
     }
 
-    // The podium is intentionally independent from search and status filters.
+    // The podium is intentionally independent from search.
     // Only active players qualify; ranking uses the official full-roster order.
     const activePlayers = getSortedRoster(
         roster.filter(player => player.is_active === true)
@@ -758,10 +712,9 @@ function renderLeaderboardPodium() {
 
     container.innerHTML = activePlayers.map((player, index) => {
         const rank = rankById.get(String(player.id)) || "—";
-        const hearts = getPlayerHearts(player);
-        const state = getDisplayState(player);
-        const infected = isInfectedPlayer(player);
 
+        // P17 (Chapter III): podium shows place, rank, name and verified
+        // points only — no legacy state/hearts/infection tags.
         return `
             <article class="podium-card podium-place-${index + 1}" data-player-id="${escapeHTML(player.id)}">
                 <div class="podium-card-head">
@@ -769,14 +722,6 @@ function renderLeaderboardPodium() {
                     <span class="podium-rank">#${String(rank).padStart(2, "0")}</span>
                 </div>
                 <div class="podium-player-name">${escapeHTML(player.name)}</div>
-                <div class="podium-player-tags">
-                    <span class="status ${getStateClass(player)}">${escapeHTML(state)}</span>
-                    ${infected ? '<span class="status infected c2-infected-tag">INFECTED</span>' : ""}
-                </div>
-                <div class="podium-vitals">
-                    <span class="podium-hearts">${renderHeartMarks(hearts)}</span>
-                    <span class="podium-heart-count">${hearts}/3</span>
-                </div>
                 <div class="podium-points">
                     <strong>${formatGameweekPoints(player)}</strong>
                     <span>${escapeHTML(getPointsGwLabel())} PTS</span>
@@ -871,63 +816,49 @@ function initPlayerSearch() {
 // ---------------------------------------------------------
 
 function syncJourneyLedger() {
+    // P10 (Chapter III): dashboard metrics come only from already-loaded
+    // public arrays. Legacy Chapter II registry counts (SAFE / NORMAL /
+    // DANGER / INFECTED / ELIMINATED, players.hearts totals) are retired:
+    // those fields are not written by the Forest and must not be presented
+    // as Chapter III state. Live STABLE / CRITICAL status is not published
+    // publicly, so the SURVIVAL STATUS tile is static text in markup.
     const loaded = playersLoadedFromDatabase;
-    const safeCount = roster.filter(p => getDisplayState(p) === "SAFE").length;
-    const normalCount = roster.filter(p => getDisplayState(p) === "NORMAL").length;
-    const dangerCount = roster.filter(p => getDisplayState(p) === "DANGER").length;
-    const eliminatedCount = roster.filter(isEliminated).length;
-    const infectedCount = roster.filter(isInfectedPlayer).length;
-    const activePlayers = roster.filter(p => p.is_active === true).length;
-    const heartsTotal = roster.reduce((total, player) => total + getPlayerHearts(player), 0);
-
-    const metrics = {
-        safeCount,
-        normalCount,
-        dangerCount,
-        eliminatedCount,
-        activePlayers,
-        heartsTotal
-    };
-
-    Object.entries(metrics).forEach(([id, value]) => {
-        const element = document.getElementById(id);
-        if (element) element.textContent = loaded ? value : "—";
+    const inPlayIds = new Set();
+    currentMatches.forEach(match => {
+        if (match.player_a_id !== null && match.player_a_id !== undefined) inPlayIds.add(String(match.player_a_id));
+        if (match.player_b_id !== null && match.player_b_id !== undefined) inPlayIds.add(String(match.player_b_id));
     });
+    const inPlayCount = matchesLoadedFromDatabase ? inPlayIds.size : null;
+    const fixturesCompletedCount = currentMatches.filter(match =>
+        String(match.status || "").toUpperCase() === "COMPLETED"
+    ).length;
+    const fixturesTotalCount = currentMatches.length;
+    const topScoreValues = [...gwPointsByPlayerId.values()]
+        .filter(value => Number.isFinite(value));
+    const topScoreValue = gwPointsLoaded && topScoreValues.length > 0
+        ? Math.max(...topScoreValues)
+        : null;
+    const metricGwLabel = currentGameweek ? `GW${currentGameweek.gw_number}` : "GW—";
+    const metricGwStatus = currentGameweek
+        ? String(currentGameweek.status || "UNKNOWN").toUpperCase()
+        : "—";
+    const metricByeName = matchesLoadedFromDatabase
+        ? (currentGameweekBye ? (getPlayerById(currentGameweekBye.player_id)?.name || "NONE") : "NONE")
+        : "—";
 
     const dataStats = {
-        safe: safeCount,
-        normal: normalCount,
-        danger: dangerCount,
-        eliminated: eliminatedCount,
-        active: activePlayers,
-        infected: infectedCount,
-        total: roster.length
+        inplay: inPlayCount === null ? "—" : inPlayCount,
+        currentgw: metricGwLabel,
+        currentgwstatus: metricGwStatus,
+        fixtures: matchesLoadedFromDatabase ? `${fixturesCompletedCount}/${fixturesTotalCount}` : "—/—",
+        topscore: topScoreValue === null ? "—" : topScoreValue,
+        topscorelabel: gwPointsGameweek ? `GW${gwPointsGameweek.gw_number} TOP SCORE` : "LATEST COMPLETED GW",
+        bye: metricByeName
     };
 
     Object.entries(dataStats).forEach(([key, value]) => {
         document.querySelectorAll(`[data-stat="${key}"]`).forEach(element => {
-            element.textContent = loaded ? value : "—";
-        });
-    });
-
-    const sectorHearts = document.getElementById("sectorHearts");
-    if (sectorHearts) sectorHearts.textContent = loaded ? heartsTotal : "—";
-
-    const percentages = {
-        safe: safeCount,
-        normal: normalCount,
-        danger: dangerCount
-    };
-
-    Object.entries(percentages).forEach(([key, value]) => {
-        const percentage = roster.length === 0
-            ? null
-            : Math.round((value / roster.length) * 100);
-
-        document.querySelectorAll(`[data-stat-pct="${key}"]`).forEach(element => {
-            element.textContent = loaded && percentage !== null
-                ? `(${percentage}%)`
-                : "(—%)";
+            element.textContent = value;
         });
     });
 
@@ -973,10 +904,21 @@ function syncJourneyLedger() {
         ? getSortedRoster(roster.filter(player => player.is_active === true))[0]
         : null;
     setDashboardText("homeFeaturedName", featuredSurvivor ? featuredSurvivor.name : "Survivor data unavailable");
+    // P25: bind featured-survivor survival state only when that player is in
+    // the live Forest cohort; otherwise keep the honest placeholder.
+    const featuredForest = featuredSurvivor ? getForestEntry(featuredSurvivor.id) : null;
     setDashboardText("homeFeaturedState", featuredSurvivor
-        ? (isInfectedPlayer(featuredSurvivor) ? "INFECTED // " : "") + getDisplayState(featuredSurvivor)
+        ? (featuredForest ? `SURVIVAL STATUS — ${featuredForest.survival_status} · ${featuredForest.infection_status}` : "SURVIVAL STATUS — NOT PUBLISHED YET")
         : "REGISTRY PENDING");
-    setDashboardText("homeFeaturedHearts", featuredSurvivor ? `${getPlayerHearts(featuredSurvivor)}/3` : "—");
+    setDashboardText("homeFeaturedHearts", featuredSurvivor
+        ? (featuredForest ? String(featuredForest.hearts) : "NOT PUBLISHED")
+        : "—");
+    setDashboardText("homeFeaturedMedkits", featuredSurvivor
+        ? (featuredForest ? String(featuredForest.medkits) : "NOT PUBLISHED")
+        : "—");
+    setDashboardText("homeFeaturedAntidotes", featuredSurvivor
+        ? (featuredForest ? String(featuredForest.antidotes) : "NOT PUBLISHED")
+        : "—");
     setDashboardText("homeFeaturedPoints", featuredSurvivor && getGameweekPoints(featuredSurvivor) !== null
         ? getGameweekPoints(featuredSurvivor) : "—");
     setDashboardText("homeFeaturedPointsLabel", gwPointsGameweek ? `GW${gwPointsGameweek.gw_number} PTS` : "LATEST PTS");
@@ -984,7 +926,16 @@ function syncJourneyLedger() {
         ? "Highest-ranked active survivor by the official standings order."
         : "The featured survivor is selected from verified active player records.");
 
-    syncFilterLabels();
+    // P25: live Chapter III survival tiles (dashboard + standings) bind only
+    // from the validated public Forest cohort; placeholders stay otherwise.
+    if (forestPublicLoaded && forestPublicMeta) {
+        const criticalCount = Number(forestPublicMeta.critical_count) || 0;
+        const survivalText = criticalCount > 0 ? `${criticalCount} CRITICAL` : "ALL STABLE";
+        document.querySelectorAll(".metric-status-value, .lb-stat-status-value").forEach(element => {
+            element.textContent = survivalText;
+        });
+    }
+
     publishDebugState();
 }
 
@@ -1134,9 +1085,6 @@ function renderMatchCard(match, number = 0, type = "other") {
     }
 
     function playerMarkup(player, points) {
-        const hearts = getDisplayHearts(player);
-        const displayState = getDisplayState(player);
-        const stateClass = getStateClass(player);
         const formattedPoints = formatMatchPoints(points);
         const result = isCompleted && winnerId
             ? (String(player.id) === winnerId ? "winner" : "loser")
@@ -1147,17 +1095,15 @@ function renderMatchCard(match, number = 0, type = "other") {
             ? `<span class="match-result-tag ${result}">${result === "winner" ? "WINNER" : "LOSER"}</span>`
             : "";
 
+        // P15 (Chapter III): no legacy registry state/hearts/infection is
+        // shown on Forest fixture cards. Live survival status is not
+        // published publicly, so cards carry only name, points and result.
         return `
-            <div class="match-player state-${stateClass} ${resultClass} ${drawClass}" data-player-id="${escapeHTML(player.id)}">
+            <div class="match-player ${resultClass} ${drawClass}" data-player-id="${escapeHTML(player.id)}">
                 <span class="match-avatar" aria-hidden="true">${escapeHTML(getInitials(player.name))}</span>
                 <button type="button" class="match-name match-name-trigger" title="View FPL lineup for ${escapeHTML(player.name)}" aria-haspopup="dialog" data-lineup-player="${escapeHTML(player.id)}">${escapeHTML(player.name)}</button>
-                <span class="status ${stateClass}">${escapeHTML(displayState)}</span>
-                ${isInfectedPlayer(player) ? '<span class="match-infected" role="img" aria-label="Infected">🦠 INFECTED</span>' : ""}
                 ${resultTag}
                 <div class="match-vitals">
-                    <span class="match-hearts" role="img" aria-label="${hearts} of 3 hearts remaining">
-                        ${renderHeartMarks(hearts)}
-                    </span>
                     <span class="match-points ${formattedPoints.pending ? "is-pending" : ""}">
                         <strong>${escapeHTML(formattedPoints.value)}</strong>
                         <small>${escapeHTML(getCurrentGwLabel())} PTS</small>
@@ -1210,10 +1156,7 @@ function renderByeCard(bye) {
         `;
     }
 
-    const hearts = getDisplayHearts(player);
-    const displayState = getDisplayState(player);
-    const stateClass = getStateClass(player);
-
+    // P15 (Chapter III): bye card shows no legacy state/hearts/infection.
     return `
         <article class="match-bye-card" data-bye-player-id="${escapeHTML(player.id)}">
             <div class="match-bye-head">
@@ -1224,16 +1167,6 @@ function renderByeCard(bye) {
                 <span class="match-avatar" aria-hidden="true">${escapeHTML(getInitials(player.name))}</span>
                 <div class="match-bye-id">
                     <h3 class="match-bye-name">${escapeHTML(player.name)}</h3>
-                    <div class="match-bye-tags">
-                        <span class="status ${stateClass}">${escapeHTML(displayState)}</span>
-                        ${isInfectedPlayer(player) ? '<span class="match-infected" role="img" aria-label="Infected">🦠 INFECTED</span>' : ""}
-                    </div>
-                    <div class="match-vitals">
-                        <span class="match-hearts" role="img" aria-label="${hearts} of 3 hearts remaining">
-                            ${renderHeartMarks(hearts)}
-                        </span>
-                        <span class="heart-count">${hearts}/3</span>
-                    </div>
                 </div>
             </div>
             <p class="match-bye-note">No fixture this gameweek — the survivor advances without a match.</p>
@@ -2310,6 +2243,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (currentGameweek) {
         await loadCurrentGameweekMatches();
+    }
+
+    // P25: load the live public Forest cohort before the sync/render pass so
+    // dashboard, SURVIVAL and the CF layer bind the same validated data.
+    window.__forestPublicReady = loadForestPublic();
+    await window.__forestPublicReady;
+    if (window.__cfRefresh) {
+        try { window.__cfRefresh(); } catch (error) { console.error("CF refresh after Forest load failed:", error); }
     }
 
     syncPageLabels();

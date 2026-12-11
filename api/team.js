@@ -1,5 +1,7 @@
 "use strict";
 
+require("./_lib/env").requireAppEnv(process.env, { requireSupabase: false });
+
 // THE LAST OF FPL — Participant Team View, Phase 2 (API only)
 // Read-only proxy for one participant's FPL squad. GW selection is dynamic.
 // No Supabase client, no credentials, no writes of any kind.

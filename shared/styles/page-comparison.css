@@ -1,0 +1,8 @@
+/* ===================================================================== */
+/* THE LAST OF FPL — Player Comparison Page Styles                       */
+/* Scoped to body[data-page="comparison"] — STUB (NEW PAGE)              */
+/* ===================================================================== */
+
+body[data-page="comparison"] .container { width: 100%; max-width: var(--container); margin-inline: auto; }
+
+/* TODO: Implement comparison styles */

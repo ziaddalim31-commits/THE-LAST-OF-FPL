@@ -1,5 +1,7 @@
 "use strict";
 
+require("./_lib/env").requireAppEnv(process.env, { requireSupabase: false });
+
 // THE LAST OF FPL — Live Match Centre, Phase 1A
 // Read-only proxy for Fantasy Premier League. Any valid gameweek 1–38.
 // No Supabase client, no credentials, no writes of any kind.

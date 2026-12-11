@@ -1,0 +1,8 @@
+/* ===================================================================== */
+/* THE LAST OF FPL — Match Center Page Styles                            */
+/* Scoped to body[data-page="match-center"] — STUB                       */
+/* ===================================================================== */
+
+body[data-page="match-center"] .match-center-shell { width: 100%; max-width: var(--container); margin-inline: auto; }
+
+/* TODO: Implement match center styles */

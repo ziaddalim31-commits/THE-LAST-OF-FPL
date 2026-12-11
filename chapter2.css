@@ -2044,34 +2044,6 @@ body.chapter-two #page-leaderboard .filter-group {
     margin-bottom: 6px;
 }
 
-body.chapter-two #page-leaderboard .f-btn {
-    position: relative;
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid var(--c2-hairline);
-    border-radius: 1px;
-    background: linear-gradient(180deg, rgba(10, 13, 14, 0.7), rgba(6, 8, 9, 0.8));
-    color: var(--c2-fog-dim);
-    font-family: var(--c2-mono);
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.25s var(--c2-ease);
-}
-
-body.chapter-two #page-leaderboard .f-btn:not(.active):hover {
-    border-color: var(--c2-hairline-strong);
-    background: rgba(160, 174, 179, 0.08);
-    color: var(--c2-fog);
-    transform: translateY(-1px);
-}
-
-body.chapter-two #page-leaderboard .f-btn.active {
-    box-shadow: inset 0 -2px 0 0 currentColor, 0 0 16px rgba(0, 0, 0, 0.4);
-}
-
 body.chapter-two #page-leaderboard .standings-search {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -2270,14 +2242,6 @@ body.chapter-two #page-leaderboard .cell-points .unit {
     color: var(--c2-fog-faint);
 }
 
-body.chapter-two #page-leaderboard .cell-hearts .heart-count {
-    margin-left: 6px;
-    color: var(--c2-fog-faint);
-    font-family: var(--c2-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.1em;
-}
-
 /* 1.4 — Top of the field (podium rows in table) ------------------------- */
 
 body.chapter-two #page-leaderboard .survival-table tbody tr:nth-child(-n + 3) .cell-rank {
@@ -2316,47 +2280,6 @@ body.chapter-two #page-leaderboard .status {
 body.chapter-two #page-leaderboard .status::before {
     width: 4px;
     height: 4px;
-}
-
-body.chapter-two #page-leaderboard .threat-box {
-    padding-left: 9px;
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-leaderboard .threat-dot {
-    width: 4px;
-    height: 4px;
-}
-
-/* 1.6 — INFECTED prominence --------------------------------------------- */
-
-body.chapter-two #page-leaderboard .survival-table .c2-infected-tag {
-    margin-left: 10px;
-    padding: 3px 9px;
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    box-shadow: inset 0 0 14px rgba(var(--c2-moss-rgb), 0.18), 0 0 16px rgba(var(--c2-moss-rgb), 0.16);
-}
-
-body.chapter-two #page-leaderboard .survival-table tr.row-infected .cell-player strong {
-    color: var(--c2-moss-bright);
-}
-
-body.chapter-two #page-leaderboard .survivor-card .c2-infected-tag {
-    padding: 3px 8px;
-    font-family: var(--c2-mono);
-    font-size: 0.5rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    box-shadow: inset 0 0 14px rgba(var(--c2-moss-rgb), 0.18), 0 0 14px rgba(var(--c2-moss-rgb), 0.14);
 }
 
 /* 1.5 — Dossier (survivor cards) ---------------------------------------- */
@@ -2477,14 +2400,6 @@ body.chapter-two #page-leaderboard .survivor-rank {
     letter-spacing: 0.04em;
 }
 
-body.chapter-two #page-leaderboard .survivor-state {
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-}
-
 body.chapter-two #page-leaderboard .survivor-name {
     color: var(--bone);
     font-family: var(--font-display);
@@ -2501,32 +2416,6 @@ body.chapter-two #page-leaderboard .survivor-points {
     letter-spacing: 0.16em;
     color: var(--c2-fog-faint);
     text-transform: uppercase;
-}
-
-body.chapter-two #page-leaderboard .survivor-vitals {
-    border-top: 1px solid var(--c2-hairline);
-    padding-top: 10px;
-    margin-top: 4px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-body.chapter-two #page-leaderboard .survivor-heart-count {
-    font-family: var(--c2-mono);
-    font-size: 0.55rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--c2-fog-faint);
-}
-
-body.chapter-two #page-leaderboard .survivor-threat {
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    margin-left: auto;
 }
 
 /* 1.6 — Top three podium ------------------------------------------------ */
@@ -2667,32 +2556,6 @@ body.chapter-two #page-leaderboard .podium-card.podium-place-1 .podium-player-na
     color: var(--bone);
 }
 
-body.chapter-two #page-leaderboard .podium-player-tags {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-}
-
-body.chapter-two #page-leaderboard .podium-vitals {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 6px;
-}
-
-body.chapter-two #page-leaderboard .podium-hearts {
-    display: inline-flex;
-    gap: 4px;
-}
-
-body.chapter-two #page-leaderboard .podium-heart-count {
-    color: var(--c2-fog-dim);
-    font-family: var(--c2-mono);
-    font-size: 0.55rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
 body.chapter-two #page-leaderboard .podium-points {
     margin-top: 10px;
     text-align: center;
@@ -2780,11 +2643,6 @@ body.chapter-two #page-leaderboard .podium-points span {
 }
 
 @media (max-width: 720px) {
-    body.chapter-two #page-leaderboard .f-btn {
-        min-height: 44px;
-        flex: 1 1 auto;
-        min-width: 0;
-    }
 
     body.chapter-two #page-leaderboard #leaderboard-podium {
         flex-direction: column;
@@ -2897,26 +2755,6 @@ body.chapter-two #page-leaderboard .page-kicker::before {
 body.chapter-two #page-leaderboard .page-title-note::before {
     background: var(--lb-forest);
     box-shadow: 0 0 8px rgba(var(--lb-forest-rgb), 0.36);
-}
-
-body.chapter-two #page-leaderboard .f-btn {
-    border-color: var(--lb-line);
-    background: linear-gradient(180deg, rgba(17, 26, 18, 0.88), rgba(7, 12, 8, 0.94));
-    transition: color 0.2s var(--c2-ease), background 0.2s var(--c2-ease),
-        border-color 0.2s var(--c2-ease), box-shadow 0.2s var(--c2-ease),
-        transform 0.2s var(--c2-ease);
-}
-
-body.chapter-two #page-leaderboard .f-btn.active[data-filter="ALL"] {
-    border-color: var(--lb-forest);
-    background: linear-gradient(135deg, rgba(var(--lb-forest-rgb), 0.22), rgba(8, 14, 9, 0.96));
-    color: var(--lb-forest);
-}
-
-body.chapter-two #page-leaderboard .f-btn.active[data-filter="INFECTED"] {
-    border-color: var(--inf-moss-bright);
-    background: linear-gradient(135deg, rgba(var(--c2-moss-rgb), 0.2), rgba(8, 14, 9, 0.96));
-    color: var(--inf-moss-bright);
 }
 
 body.chapter-two #page-leaderboard .standings-search {
@@ -3064,9 +2902,6 @@ body.chapter-two #page-leaderboard .dossier-count {
 }
 
 @media (max-width: 430px) {
-    body.chapter-two #page-leaderboard .filter-group .f-btn:last-child {
-        grid-column: 1 / -1;
-    }
 
     body.chapter-two #page-leaderboard .standings-search {
         gap: 7px 10px;
@@ -3128,25 +2963,6 @@ body.chapter-two #page-matchups .sub-heading::before {
     background: var(--c2-moss);
 }
 
-/* 12.2 — Legend strip ---------------------------------------------------- */
-
-body.chapter-two #page-matchups .matchups-legend {
-    position: relative;
-    gap: 10px 22px;
-    margin: 0 0 clamp(22px, 2.6vw, 28px);
-    padding: 12px 16px;
-    border: 1px solid var(--c2-hairline);
-    border-left: 2px solid var(--c2-moss);
-    border-radius: 1px;
-    background: linear-gradient(90deg, rgba(var(--c2-moss-rgb), 0.05), rgba(8, 10, 11, 0.9) 38%);
-    box-shadow: none;
-}
-
-body.chapter-two #page-matchups .matchups-legend::after {
-    background: linear-gradient(90deg, rgba(var(--c2-moss-rgb), 0.5), transparent 60%);
-    opacity: 1;
-}
-
 body.chapter-two #page-matchups .legend-item {
     gap: 8px;
     color: var(--c2-fog-dim);
@@ -3159,12 +2975,6 @@ body.chapter-two #page-matchups .legend-item {
 body.chapter-two #page-matchups .legend-item + .legend-item {
     padding-left: 20px;
     border-left: 1px solid var(--c2-hairline);
-}
-
-body.chapter-two #page-matchups .legend-dot {
-    width: 6px;
-    height: 6px;
-    box-shadow: 0 0 5px currentColor;
 }
 
 body.chapter-two #page-matchups .legend-emoji {
@@ -3349,34 +3159,6 @@ body.chapter-two #page-matchups .match-name {
     letter-spacing: 0.01em;
 }
 
-body.chapter-two #page-matchups .match-player .status {
-    padding: 3px 8px;
-    border-radius: 1px;
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-}
-
-body.chapter-two #page-matchups .match-infected {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border: 1px solid rgba(var(--c2-moss-rgb), 0.5);
-    border-radius: 1px;
-    background: rgba(var(--c2-moss-rgb), 0.1);
-    color: var(--c2-moss-bright);
-    font-family: var(--c2-mono);
-    font-size: 0.5rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    line-height: 1.3;
-    text-transform: uppercase;
-    white-space: nowrap;
-    box-shadow: inset 0 0 10px rgba(var(--c2-moss-rgb), 0.08);
-}
-
 body.chapter-two #page-matchups .match-result-tag {
     border-radius: 1px;
     font-family: var(--c2-mono);
@@ -3391,21 +3173,6 @@ body.chapter-two #page-matchups .match-vitals {
     gap: 5px;
     padding-top: 9px;
     border-top: 1px solid var(--c2-hairline);
-}
-
-body.chapter-two #page-matchups .match-hearts {
-    gap: 4px;
-    font-size: 0.9rem;
-}
-
-body.chapter-two #page-matchups .match-hearts .heart.is-full {
-    color: var(--danger);
-    text-shadow: 0 0 6px rgba(224, 87, 75, 0.35);
-}
-
-body.chapter-two #page-matchups .match-hearts .heart.is-empty {
-    color: rgba(201, 208, 209, 0.16);
-    text-shadow: none;
 }
 
 body.chapter-two #page-matchups .match-points strong {
@@ -3499,11 +3266,6 @@ body.chapter-two #page-matchups .match-vs::after {
 }
 
 @media (max-width: 620px) {
-    body.chapter-two #page-matchups .matchups-legend {
-        gap: 8px 14px;
-        padding: 10px 12px;
-        margin-bottom: 22px;
-    }
 
     body.chapter-two #page-matchups .legend-item + .legend-item {
         padding-left: 0;
@@ -3549,28 +3311,11 @@ body.chapter-two #page-matchups .match-vs::after {
         min-height: 2.1em;
     }
 
-    body.chapter-two #page-matchups .match-player .status {
-        padding: 3px 6px;
-        font-size: 0.5rem;
-        letter-spacing: 0.1em;
-    }
-
-    body.chapter-two #page-matchups .match-infected {
-        padding: 2px 6px;
-        font-size: 0.44rem;
-        letter-spacing: 0.08em;
-    }
-
     body.chapter-two #page-matchups .match-vs {
         width: 32px;
         height: 32px;
         font-size: 0.54rem;
         letter-spacing: 0.1em;
-    }
-
-    body.chapter-two #page-matchups .match-hearts {
-        gap: 3px;
-        font-size: 0.86rem;
     }
 
     body.chapter-two #page-matchups .match-points strong {
@@ -3597,15 +3342,6 @@ body.chapter-two #page-matchups .match-vs::after {
     body.chapter-two #page-matchups .match-body {
         grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
         padding: 13px 9px 11px;
-    }
-
-    body.chapter-two #page-matchups .match-player .status {
-        font-size: 0.48rem;
-        letter-spacing: 0.08em;
-    }
-
-    body.chapter-two #page-matchups .match-infected {
-        font-size: 0.42rem;
     }
 }
 
@@ -3695,453 +3431,6 @@ body.chapter-two #page-rules .rule-card p {
     line-height: 1.75;
 }
 
-/* 13.3 — Codex shell ----------------------------------------------------- */
-
-body.chapter-two #page-rules .c2-codex {
-    position: relative;
-    margin-top: clamp(36px, 4.4vw, 56px);
-    padding-top: clamp(26px, 3vw, 38px);
-    border-top: 1px solid var(--c2-hairline-strong);
-}
-
-body.chapter-two #page-rules .c2-codex::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 0;
-    width: 96px;
-    height: 1px;
-    background: linear-gradient(90deg, var(--c2-warning-bright), transparent);
-}
-
-body.chapter-two #page-rules .c2-codex-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--c2-warning-bright);
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-kicker::before {
-    content: "";
-    width: 18px;
-    height: 1px;
-    background: var(--c2-warning);
-}
-
-body.chapter-two #page-rules .c2-codex-title {
-    margin: 14px 0 12px;
-    color: var(--bone);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 4.6vw, 4rem);
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 0.92;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-lead {
-    max-width: 68ch;
-    color: var(--c2-fog-dim);
-    font-size: 1rem;
-    line-height: 1.75;
-}
-
-/* 13.4 — Codex grid and entries ------------------------------------------ */
-
-body.chapter-two #page-rules .c2-codex-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 14px;
-    margin-top: clamp(24px, 3vw, 34px);
-}
-
-body.chapter-two #page-rules .c2-codex-entry {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    padding: 22px 24px 24px;
-    border: 1px solid var(--c2-hairline);
-    border-radius: 1px;
-    background: linear-gradient(180deg, rgba(16, 20, 22, 0.92), rgba(7, 9, 10, 0.94));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-body.chapter-two #page-rules .c2-codex-entry::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: -1px;
-    width: 34px;
-    height: 2px;
-    background: var(--c2-warning);
-    opacity: 0.6;
-}
-
-body.chapter-two #page-rules .c2-codex-entry.is-wide {
-    grid-column: 1 / -1;
-}
-
-body.chapter-two #page-rules .c2-codex-entry-head {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--c2-hairline);
-}
-
-body.chapter-two #page-rules .c2-codex-index {
-    flex: 0 0 auto;
-    color: var(--c2-warning-bright);
-    font-family: var(--c2-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.18em;
-}
-
-body.chapter-two #page-rules .c2-codex-entry-title {
-    margin: 0;
-    color: var(--bone);
-    font-family: var(--font-ui);
-    font-size: 0.9rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    line-height: 1.4;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-body p {
-    color: var(--c2-fog-dim);
-    font-size: 0.96rem;
-    line-height: 1.75;
-}
-
-body.chapter-two #page-rules .c2-codex-body p + p {
-    margin-top: 10px;
-}
-
-/* 13.5 — Rule lists ------------------------------------------------------ */
-
-body.chapter-two #page-rules .c2-codex-list {
-    display: grid;
-    gap: 9px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-body.chapter-two #page-rules .c2-codex-list li {
-    position: relative;
-    padding-left: 18px;
-    color: var(--c2-fog);
-    font-size: 0.95rem;
-    line-height: 1.6;
-}
-
-body.chapter-two #page-rules .c2-codex-list li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.62em;
-    width: 7px;
-    height: 1px;
-    background: var(--c2-moss);
-}
-
-/* 13.6 — Initial infected roster ----------------------------------------- */
-
-body.chapter-two #page-rules .c2-codex-cases {
-    display: grid;
-    gap: 0;
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--c2-hairline);
-}
-
-body.chapter-two #page-rules .c2-codex-cases li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--c2-hairline);
-}
-
-body.chapter-two #page-rules .c2-codex-case-name {
-    color: var(--c2-fog);
-    font-family: var(--font-ui);
-    font-size: 0.9rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-}
-
-body.chapter-two #page-rules .c2-codex-case-name::before {
-    content: "";
-    display: inline-block;
-    width: 4px;
-    height: 4px;
-    margin-right: 9px;
-    background: var(--c2-moss);
-    vertical-align: 0.18em;
-}
-
-body.chapter-two #page-rules .c2-codex-case-heart {
-    flex: 0 0 auto;
-    padding: 3px 9px;
-    border: 1px solid rgba(168, 50, 42, 0.4);
-    border-radius: 1px;
-    background: rgba(168, 50, 42, 0.08);
-    color: var(--c2-warning-bright);
-    font-family: var(--c2-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-/* 13.7 — Critical callouts ----------------------------------------------- */
-
-body.chapter-two #page-rules .c2-codex-alert {
-    margin-top: 16px;
-    padding: 12px 14px 12px 16px;
-    border: 1px solid rgba(168, 50, 42, 0.38);
-    border-left: 2px solid var(--c2-warning);
-    background: linear-gradient(90deg, rgba(168, 50, 42, 0.12), rgba(8, 10, 11, 0.6) 70%);
-}
-
-body.chapter-two #page-rules .c2-codex-alert-label {
-    display: block;
-    margin-bottom: 5px;
-    color: var(--c2-warning-bright);
-    font-family: var(--c2-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-alert p {
-    margin: 0;
-    color: var(--c2-fog);
-    font-family: var(--font-ui);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    line-height: 1.5;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-alert.is-critical {
-    border-color: rgba(168, 50, 42, 0.55);
-    background: linear-gradient(90deg, rgba(168, 50, 42, 0.2), rgba(8, 10, 11, 0.6) 72%);
-}
-
-/* 13.8 — Independent systems --------------------------------------------- */
-
-body.chapter-two #page-rules .c2-codex-systems {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 14px 0;
-}
-
-body.chapter-two #page-rules .c2-codex-system {
-    min-width: 0;
-    padding: 14px 16px;
-    border: 1px solid var(--c2-hairline);
-    background: rgba(9, 12, 13, 0.6);
-}
-
-body.chapter-two #page-rules .c2-codex-system-label {
-    display: block;
-    margin-bottom: 10px;
-    color: var(--c2-fog-faint);
-    font-family: var(--c2-mono);
-    font-size: 0.52rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-body.chapter-two #page-rules .c2-codex-chips li {
-    padding: 5px 10px;
-    border: 1px solid var(--c2-hairline-strong);
-    border-radius: 1px;
-    color: var(--c2-fog);
-    font-family: var(--c2-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-chips .is-safe {
-    border-color: rgba(106, 179, 216, 0.45);
-    background: rgba(106, 179, 216, 0.08);
-    color: var(--safe);
-}
-
-body.chapter-two #page-rules .c2-codex-chips .is-normal {
-    border-color: rgba(223, 176, 91, 0.45);
-    background: rgba(223, 176, 91, 0.08);
-    color: var(--normal);
-}
-
-body.chapter-two #page-rules .c2-codex-chips .is-danger {
-    border-color: rgba(224, 87, 75, 0.45);
-    background: rgba(224, 87, 75, 0.08);
-    color: var(--danger);
-}
-
-body.chapter-two #page-rules .c2-codex-chips .is-infected {
-    border-color: rgba(var(--c2-moss-rgb), 0.5);
-    background: rgba(var(--c2-moss-rgb), 0.1);
-    color: var(--c2-moss-bright);
-}
-
-body.chapter-two #page-rules .c2-codex-chips .is-clear {
-    color: var(--c2-fog-faint);
-}
-
-/* 13.9 — Transition table ------------------------------------------------ */
-
-body.chapter-two #page-rules .c2-codex-table-wrap {
-    margin: 12px 0 6px;
-    overflow-x: auto;
-    border: 1px solid var(--c2-hairline);
-}
-
-body.chapter-two #page-rules .c2-codex-table {
-    width: 100%;
-    min-width: 520px;
-    border-collapse: collapse;
-}
-
-body.chapter-two #page-rules .c2-codex-table th {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--c2-hairline-strong);
-    background: rgba(16, 20, 22, 0.9);
-    color: var(--c2-fog-faint);
-    font-family: var(--c2-mono);
-    font-size: 0.6rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-align: left;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-table td {
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--c2-hairline);
-    color: var(--c2-fog);
-    font-family: var(--c2-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-table tr:last-child td {
-    border-bottom: 0;
-}
-
-body.chapter-two #page-rules .c2-codex-table tr.is-critical td {
-    background: rgba(168, 50, 42, 0.07);
-    color: var(--c2-warning-bright);
-}
-
-body.chapter-two #page-rules .c2-codex-note {
-    margin-top: 10px;
-    color: var(--c2-fog-faint);
-    font-family: var(--c2-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
-    line-height: 1.6;
-    text-transform: uppercase;
-}
-
-/* 13.10 — Chapter duration stats ----------------------------------------- */
-
-body.chapter-two #page-rules .c2-codex-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin: 0 0 14px;
-    border: 1px solid var(--c2-hairline);
-    background: var(--c2-hairline);
-}
-
-body.chapter-two #page-rules .c2-codex-stats div {
-    min-width: 0;
-    padding: 14px 16px;
-    background: rgba(11, 14, 16, 0.94);
-}
-
-body.chapter-two #page-rules .c2-codex-stats dt {
-    color: var(--c2-fog-faint);
-    font-family: var(--c2-mono);
-    font-size: 0.56rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-}
-
-body.chapter-two #page-rules .c2-codex-stats dd {
-    margin: 6px 0 0;
-    color: var(--c2-fog);
-    font-family: var(--font-ui);
-    font-size: 0.86rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-}
-
-/* 13.11 — Golden rules --------------------------------------------------- */
-
-body.chapter-two #page-rules .c2-codex-golden-entry {
-    border-color: rgba(168, 50, 42, 0.3);
-}
-
-body.chapter-two #page-rules .c2-codex-golden {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 22px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: golden;
-}
-
-body.chapter-two #page-rules .c2-codex-golden li {
-    position: relative;
-    padding: 11px 0 11px 34px;
-    border-bottom: 1px solid var(--c2-hairline);
-    color: var(--c2-fog);
-    font-size: 0.93rem;
-    line-height: 1.55;
-    counter-increment: golden;
-}
-
-body.chapter-two #page-rules .c2-codex-golden li::before {
-    content: counter(golden, decimal-leading-zero);
-    position: absolute;
-    left: 0;
-    top: 12px;
-    color: var(--c2-warning-bright);
-    font-family: var(--c2-mono);
-    font-size: 0.64rem;
-    letter-spacing: 0.1em;
-}
-
 /* 13.12 — Closing plate -------------------------------------------------- */
 
 body.chapter-two #page-rules .c2-codex-outro {
@@ -4194,69 +3483,12 @@ body.chapter-two #page-rules .c2-codex-outro-sub {
 /* 13.13 — Responsive ----------------------------------------------------- */
 
 @media (max-width: 1024px) {
-    body.chapter-two #page-rules .c2-codex-grid {
-        grid-template-columns: 1fr;
-    }
-
-    body.chapter-two #page-rules .c2-codex-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    body.chapter-two #page-rules .c2-codex-golden {
-        grid-template-columns: 1fr;
-    }
 }
 
 @media (max-width: 720px) {
-    body.chapter-two #page-rules .c2-codex-entry {
-        padding: 18px 18px 20px;
-    }
-
-    body.chapter-two #page-rules .c2-codex-systems {
-        grid-template-columns: 1fr;
-    }
-
-    body.chapter-two #page-rules .c2-codex-title {
-        font-size: clamp(2rem, 9vw, 2.8rem);
-    }
-
-    body.chapter-two #page-rules .c2-codex-table {
-        min-width: 460px;
-    }
-
-    body.chapter-two #page-rules .c2-codex-entry-head {
-        flex-wrap: wrap;
-        gap: 6px 10px;
-    }
 }
 
 @media (max-width: 430px) {
-    body.chapter-two #page-rules .c2-codex-table {
-        min-width: 0;
-    }
-
-    body.chapter-two #page-rules .c2-codex-table th,
-    body.chapter-two #page-rules .c2-codex-table td {
-        padding: 9px 10px;
-    }
-
-    body.chapter-two #page-rules .c2-codex-table td {
-        font-size: 0.72rem;
-        letter-spacing: 0.04em;
-    }
-
-    body.chapter-two #page-rules .c2-codex-stats {
-        grid-template-columns: 1fr;
-    }
-
-    body.chapter-two #page-rules .c2-codex-entry-title {
-        font-size: 0.82rem;
-        letter-spacing: 0.1em;
-    }
-
-    body.chapter-two #page-rules .c2-codex-golden li {
-        padding-left: 28px;
-    }
 }
 
 /* 12.9 — Live Match Centre (Phase 1A, display only) --------------------- */
@@ -5612,22 +4844,6 @@ body.chapter-two #page-matchups .match-bye-name {
     line-height: 1.05;
 }
 
-body.chapter-two #page-matchups .match-bye-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
-
-body.chapter-two #page-matchups .match-bye-tags .status {
-    padding: 3px 8px;
-    border-radius: 1px;
-    font-family: var(--c2-mono);
-    font-size: 0.54rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-}
-
 body.chapter-two #page-matchups .match-bye-note {
     margin: 0;
     padding: 0 14px;
@@ -5694,52 +4910,6 @@ body.chapter-two #page-matchups .match-bye-note {
     border: 1px solid rgba(233, 228, 215, 0.08);
     background: rgba(5, 6, 4, 0.65);
     backdrop-filter: blur(8px);
-}
-
-#page-leaderboard .f-btn {
-    position: relative;
-    padding: 10px 16px;
-    border: 1px solid rgba(233, 228, 215, 0.1);
-    background: linear-gradient(180deg, rgba(20, 24, 18, 0.8), rgba(10, 12, 9, 0.9));
-    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
-    letter-spacing: 0.12em;
-}
-
-#page-leaderboard .f-btn.active {
-    border-color: var(--inf-moss-bright);
-    background: linear-gradient(135deg, rgba(var(--inf-moss-rgb), 0.28), rgba(10, 13, 9, 0.95));
-    color: #ffffff;
-    box-shadow: 0 0 22px rgba(var(--inf-moss-rgb), 0.24);
-}
-
-#page-leaderboard .filter-group .f-btn[data-filter="SAFE"].active {
-    border-color: var(--safe);
-    background: linear-gradient(135deg, rgba(106, 179, 216, 0.26), rgba(10, 14, 18, 0.95));
-    color: var(--safe);
-    box-shadow: 0 0 22px rgba(106, 179, 216, 0.22);
-}
-
-#page-leaderboard .filter-group .f-btn[data-filter="NORMAL"].active {
-    border-color: var(--normal);
-    background: linear-gradient(135deg, rgba(223, 176, 91, 0.26), rgba(18, 15, 10, 0.95));
-    color: var(--normal);
-    box-shadow: 0 0 22px rgba(223, 176, 91, 0.22);
-}
-
-#page-leaderboard .filter-group .f-btn[data-filter="DANGER"].active {
-    border-color: var(--danger);
-    background: linear-gradient(135deg, rgba(224, 87, 75, 0.28), rgba(20, 10, 9, 0.95));
-    color: var(--danger);
-    box-shadow: 0 0 22px rgba(224, 87, 75, 0.25);
-}
-
-#page-leaderboard .filter-group .f-btn[data-filter="INFECTED"].active {
-    border-color: var(--inf-moss-bright);
-    background:
-        repeating-linear-gradient(135deg, rgba(var(--inf-moss-rgb), 0.14) 0 6px, transparent 6px 12px),
-        linear-gradient(135deg, rgba(var(--inf-moss-rgb), 0.3), rgba(14, 18, 10, 0.96));
-    color: var(--inf-moss-bright);
-    box-shadow: 0 0 24px rgba(var(--inf-moss-rgb), 0.28);
 }
 
 /* --- Top 3 Esports Podium --- */
@@ -5997,19 +5167,6 @@ body.chapter-two #page-matchups .match-bye-note {
     position: relative;
 }
 
-#page-leaderboard .survival-table tbody tr.row-infected {
-    background: linear-gradient(90deg, rgba(var(--inf-moss-rgb), 0.09), transparent 65%);
-}
-
-#page-leaderboard .survival-table tbody tr.row-infected td:first-child {
-    box-shadow: inset 3px 0 0 var(--inf-moss-bright);
-}
-
-#page-leaderboard .c2-infected-tag {
-    margin-left: 8px;
-    vertical-align: middle;
-}
-
 /* --- Survivor Dossiers Grid --- */
 
 #page-leaderboard .survivor-dossier {
@@ -6025,16 +5182,6 @@ body.chapter-two #page-matchups .match-bye-note {
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
 }
 
-#page-leaderboard .survivor-card.c2-infected {
-    border-color: rgba(var(--inf-moss-rgb), 0.42);
-    border-top-color: var(--inf-moss-bright);
-    background:
-        radial-gradient(ellipse at 100% 0%, rgba(var(--inf-moss-rgb), 0.2), transparent 60%),
-        radial-gradient(ellipse at 0% 100%, rgba(var(--inf-rust-rgb), 0.22), transparent 60%),
-        repeating-linear-gradient(135deg, transparent 0 18px, rgba(var(--inf-moss-rgb), 0.03) 18px 19px),
-        linear-gradient(180deg, rgba(16, 21, 14, 0.96), rgba(7, 9, 6, 0.98));
-}
-
 /* -------------------------------------------------------------------------
    2. MATCHUPS — COMBAT ARENA & ESPORTS VS SHOWDOWN OVERHAUL
    ------------------------------------------------------------------------- */
@@ -6045,15 +5192,6 @@ body.chapter-two #page-matchups .match-bye-note {
 
 #page-matchups .section-heading {
     margin-bottom: 14px;
-}
-
-#page-matchups .matchups-legend {
-    padding: 13px 18px;
-    margin: 0 0 28px;
-    border: 1px solid rgba(var(--inf-moss-rgb), 0.26);
-    border-left: 3px solid var(--inf-moss-bright);
-    background: linear-gradient(90deg, rgba(14, 18, 12, 0.94), rgba(7, 9, 6, 0.9));
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
 
 .legend-emoji {
@@ -6239,20 +5377,6 @@ body.chapter-two #page-matchups .match-bye-note {
     text-underline-offset: 4px;
 }
 
-.match-infected {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 7px;
-    border: 1px solid rgba(var(--inf-moss-rgb), 0.45);
-    background: rgba(var(--inf-moss-rgb), 0.14);
-    color: var(--inf-moss-bright);
-    font-family: var(--font-ui);
-    font-size: 0.52rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-}
-
 .match-live-score {
     display: inline-flex;
     align-items: baseline;
@@ -6371,13 +5495,6 @@ body.chapter-two #page-matchups .match-bye-note {
     letter-spacing: 0.03em;
     line-height: 1;
     text-transform: uppercase;
-}
-
-.match-bye-tags {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
 }
 
 .match-bye-card .match-vitals {
@@ -6882,34 +5999,6 @@ body.chapter-two #page-leaderboard .podium-place-1 .podium-player-name {
     font-size: clamp(1.5rem, 2.15vw, 2.1rem);
 }
 
-body.chapter-two #page-leaderboard .podium-player-tags {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 7px;
-}
-
-body.chapter-two #page-leaderboard .podium-vitals {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: auto;
-    padding: 12px 0 0;
-    border-top: 1px solid rgba(177, 191, 162, 0.12);
-}
-
-body.chapter-two #page-leaderboard .podium-hearts {
-    letter-spacing: 0.12em;
-}
-
-body.chapter-two #page-leaderboard .podium-heart-count {
-    color: rgba(232, 235, 223, 0.64);
-    font-size: 0.7rem;
-    font-variant-numeric: tabular-nums;
-}
-
 body.chapter-two #page-leaderboard .podium-points {
     display: flex;
     align-items: baseline;
@@ -7015,45 +6104,10 @@ body.chapter-two #page-leaderboard .lb-filter-panel .filter-group {
     display: flex;
     flex-wrap: wrap;
     gap: 7px;
-}
-
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn {
-    min-height: 38px;
-    flex: 1 1 98px;
-    padding: 8px 11px;
-    border: 1px solid var(--lb-line);
-    border-radius: 3px;
-    background: linear-gradient(180deg, rgba(19, 28, 20, 0.8), rgba(8, 13, 9, 0.95));
-    color: rgba(226, 231, 216, 0.67);
-    font-size: 0.6rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn.active {
-    border-color: var(--lb-amber);
-    background: linear-gradient(135deg, rgba(201, 161, 91, 0.17), rgba(12, 17, 12, 0.96));
-    color: var(--lb-amber-bright);
-    box-shadow: inset 0 0 16px rgba(201, 161, 91, 0.06);
-}
-
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn.active[data-filter="SAFE"] { border-color: var(--safe); color: var(--safe); }
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn.active[data-filter="NORMAL"] { border-color: var(--normal); color: var(--normal); }
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn.active[data-filter="DANGER"] { border-color: var(--danger); color: var(--danger); }
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn.active[data-filter="INFECTED"] { border-color: var(--inf-moss-bright); color: var(--inf-moss-bright); }
-
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn:focus-visible,
-body.chapter-two #page-leaderboard .search-clear:focus-visible,
+}body.chapter-two #page-leaderboard .search-clear:focus-visible,
 body.chapter-two #page-leaderboard .search-input:focus-visible {
     outline: 2px solid var(--lb-amber-bright);
     outline-offset: 3px;
-}
-
-body.chapter-two #page-leaderboard .lb-filter-panel .f-btn:hover {
-    transform: translateY(-1px);
-    border-color: rgba(201, 161, 91, 0.65);
-    color: #f3ead4;
 }
 
 body.chapter-two #page-leaderboard .standings-search {
@@ -7244,11 +6298,6 @@ body.chapter-two #page-leaderboard .survivor-card {
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-body.chapter-two #page-leaderboard .survivor-card.normal { border-top-color: var(--normal); }
-body.chapter-two #page-leaderboard .survivor-card.danger { border-top-color: var(--danger); }
-body.chapter-two #page-leaderboard .survivor-card.eliminated { border-top-color: var(--elim); }
-body.chapter-two #page-leaderboard .survivor-card.c2-infected { border-top-color: var(--inf-moss-bright); }
-
 body.chapter-two #page-leaderboard .survivor-card:hover {
     transform: translateY(-2px);
     border-color: rgba(201, 161, 91, 0.35);
@@ -7283,15 +6332,6 @@ body.chapter-two #page-leaderboard .survivor-card .survivor-avatar {
     color: var(--lb-amber-bright);
 }
 
-body.chapter-two #page-leaderboard .survivor-card .survivor-vitals {
-    border-top-color: rgba(170, 192, 151, 0.13);
-}
-
-body.chapter-two #page-leaderboard .survivor-card.c2-infected .survivor-name,
-body.chapter-two #page-leaderboard .survivor-card.c2-infected .survivor-rank {
-    color: var(--inf-moss-bright);
-}
-
 @keyframes lb-card-arrive {
     from { opacity: 0; transform: translateY(9px); }
     to { opacity: 1; transform: translateY(0); }
@@ -7304,10 +6344,6 @@ body.chapter-two #page-leaderboard .survivor-card.c2-infected .survivor-rank {
 
     body.chapter-two #page-leaderboard .lb-control-deck {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    body.chapter-two #page-leaderboard .lb-filter-panel .f-btn {
-        flex-basis: 110px;
     }
 }
 
@@ -7407,11 +6443,6 @@ body.chapter-two #page-leaderboard .survivor-card.c2-infected .survivor-rank {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    body.chapter-two #page-leaderboard .lb-filter-panel .f-btn {
-        min-width: 0;
-        flex-basis: auto;
-    }
-
     body.chapter-two #page-leaderboard .glass-table-wrapper,
     body.chapter-two #page-leaderboard .lb-table-heading,
     body.chapter-two #page-leaderboard .standings-note {
@@ -7484,12 +6515,6 @@ body.chapter-two #page-leaderboard .survivor-card.c2-infected .survivor-rank {
     body.chapter-two #page-leaderboard .lb-visible-count {
         align-self: stretch;
         margin: 0;
-    }
-
-    body.chapter-two #page-leaderboard .lb-filter-panel .f-btn {
-        min-height: 42px;
-        padding: 7px 5px;
-        font-size: 0.53rem;
     }
 
     body.chapter-two #page-leaderboard .survivor-dossier .survivor-grid {
@@ -7692,16 +6717,6 @@ body.chapter-two #page-matchups .match-center-stat .phase-unavailable {
     color: var(--c2-fog-faint);
 }
 
-body.chapter-two #page-matchups .matchups-legend {
-    margin: 16px 0 26px;
-    border-left-color: var(--c2-warning-bright);
-    background: linear-gradient(90deg, rgba(168, 50, 42, 0.075), rgba(8, 10, 11, 0.9) 42%);
-}
-
-body.chapter-two #page-matchups .matchups-legend::after {
-    background: linear-gradient(90deg, rgba(200, 81, 66, 0.52), transparent 60%);
-}
-
 body.chapter-two #page-matchups .groups-layout {
     gap: 30px;
 }
@@ -7850,26 +6865,6 @@ body.chapter-two #page-matchups .match-player {
     text-align: center;
 }
 
-body.chapter-two #page-matchups .match-player.state-safe {
-    --p-state: #83b9b2;
-    --p-rgb: 131, 185, 178;
-}
-
-body.chapter-two #page-matchups .match-player.state-normal {
-    --p-state: #d0aa70;
-    --p-rgb: 208, 170, 112;
-}
-
-body.chapter-two #page-matchups .match-player.state-danger {
-    --p-state: #d9856f;
-    --p-rgb: 217, 133, 111;
-}
-
-body.chapter-two #page-matchups .match-player.state-eliminated {
-    --p-state: #9299a1;
-    --p-rgb: 146, 153, 161;
-}
-
 body.chapter-two #page-matchups .match-avatar {
     width: 42px;
     height: 42px;
@@ -7896,24 +6891,6 @@ body.chapter-two #page-matchups .match-name-trigger {
 body.chapter-two #page-matchups .match-name-trigger:hover {
     color: #dfbd84;
     text-shadow: 0 0 14px rgba(208, 170, 112, 0.28);
-}
-
-body.chapter-two #page-matchups .match-player .status {
-    padding: 3px 8px;
-    border-radius: 1px;
-    font-family: var(--c2-mono);
-    font-size: 0.5rem;
-    letter-spacing: 0.12em;
-}
-
-body.chapter-two #page-matchups .match-player .match-infected {
-    max-width: 100%;
-    padding: 3px 6px;
-    border-color: rgba(var(--c2-moss-rgb), 0.38);
-    background: rgba(var(--c2-moss-rgb), 0.08);
-    color: var(--c2-moss-bright);
-    font-size: 0.44rem;
-    white-space: normal;
 }
 
 body.chapter-two #page-matchups .match-result-tag {
@@ -7951,11 +6928,6 @@ body.chapter-two #page-matchups .match-vitals {
     margin-top: auto;
     padding-top: 9px;
     border-top: 1px solid rgba(201, 208, 209, 0.12);
-}
-
-body.chapter-two #page-matchups .match-hearts {
-    gap: 2px;
-    font-size: 0.84rem;
 }
 
 body.chapter-two #page-matchups .match-points {
@@ -8116,11 +7088,6 @@ body.chapter-two #page-matchups .match-bye-note {
         font-size: 1.05rem;
     }
 
-    body.chapter-two #page-matchups .matchups-legend {
-        gap: 9px 14px;
-        padding: 10px 12px;
-    }
-
     body.chapter-two #page-matchups .match-status-grid {
         gap: 11px;
     }
@@ -8148,17 +7115,8 @@ body.chapter-two #page-matchups .match-bye-note {
         letter-spacing: 0;
     }
 
-    body.chapter-two #page-matchups .match-player .status {
-        padding-inline: 6px;
-        font-size: 0.45rem;
-    }
-
     body.chapter-two #page-matchups .match-vitals {
         gap: 4px;
-    }
-
-    body.chapter-two #page-matchups .match-hearts {
-        font-size: 0.75rem;
     }
 
     body.chapter-two #page-matchups .match-points strong {
@@ -8205,10 +7163,6 @@ body.chapter-two #page-matchups .match-bye-note {
 
     body.chapter-two #page-matchups .match-name-trigger {
         font-size: 0.94rem;
-    }
-
-    body.chapter-two #page-matchups .match-hearts {
-        font-size: 0.68rem;
     }
 
     body.chapter-two #page-matchups .match-points strong {
@@ -8339,32 +7293,6 @@ body.chapter-two #page-leaderboard .survival-table tbody tr {
     --lb-row-rgb: var(--lb-normal-rgb);
 }
 
-body.chapter-two #page-leaderboard .survival-table tbody tr.row-safe {
-    --lb-row-color: var(--lb-safe);
-    --lb-row-rgb: var(--lb-safe-rgb);
-}
-
-body.chapter-two #page-leaderboard .survival-table tbody tr.row-normal {
-    --lb-row-color: var(--lb-normal);
-    --lb-row-rgb: var(--lb-normal-rgb);
-}
-
-body.chapter-two #page-leaderboard .survival-table tbody tr.row-danger {
-    --lb-row-color: var(--lb-danger);
-    --lb-row-rgb: var(--lb-danger-rgb);
-}
-
-body.chapter-two #page-leaderboard .survival-table tbody tr.row-eliminated {
-    --lb-row-color: var(--lb-eliminated);
-    --lb-row-rgb: var(--lb-eliminated-rgb);
-}
-
-body.chapter-two #page-leaderboard .survival-table tbody tr.row-infected {
-    --lb-row-color: var(--lb-infected);
-    --lb-row-rgb: var(--lb-infected-rgb);
-    background: linear-gradient(90deg, rgba(var(--lb-infected-rgb), 0.075), transparent 72%);
-}
-
 body.chapter-two #page-leaderboard .survival-table tbody tr td,
 body.chapter-two #page-leaderboard .survival-table tbody tr:nth-child(even) td {
     border-bottom-color: rgba(225, 219, 205, 0.075);
@@ -8387,53 +7315,8 @@ body.chapter-two #page-leaderboard .survival-table .cell-player strong {
     color: #ece8df;
 }
 
-body.chapter-two #page-leaderboard .survival-table tbody tr.row-infected .cell-player strong {
-    color: #d5a5b0;
-}
-
 body.chapter-two #page-leaderboard .survival-table .cell-points strong {
     color: #e6c58e;
-}
-
-body.chapter-two #page-leaderboard .survival-table .cell-hearts .heart-count {
-    color: #d2aaa1;
-}
-
-body.chapter-two #page-leaderboard .status.safe,
-body.chapter-two #page-leaderboard .survivor-card.safe .survivor-state,
-body.chapter-two #page-leaderboard .survivor-threat.safe {
-    color: var(--lb-safe);
-}
-
-body.chapter-two #page-leaderboard .status.normal,
-body.chapter-two #page-leaderboard .survivor-card.normal .survivor-state,
-body.chapter-two #page-leaderboard .survivor-threat.normal {
-    color: var(--lb-normal);
-}
-
-body.chapter-two #page-leaderboard .status.danger,
-body.chapter-two #page-leaderboard .survivor-card.danger .survivor-state,
-body.chapter-two #page-leaderboard .survivor-threat.danger {
-    color: var(--lb-danger);
-}
-
-body.chapter-two #page-leaderboard .status.infected,
-body.chapter-two #page-leaderboard .survivor-threat.infected {
-    color: var(--lb-infected);
-}
-
-body.chapter-two #page-leaderboard .status.eliminated,
-body.chapter-two #page-leaderboard .survivor-card.eliminated .survivor-state,
-body.chapter-two #page-leaderboard .survivor-threat.eliminated {
-    color: var(--lb-eliminated);
-}
-
-body.chapter-two #page-leaderboard .survival-table .c2-infected-tag,
-body.chapter-two #page-leaderboard .survivor-card .c2-infected-tag {
-    border-color: rgba(var(--lb-infected-rgb), 0.4);
-    background: rgba(var(--lb-infected-rgb), 0.12);
-    color: #d5a5b0;
-    box-shadow: inset 0 0 12px rgba(var(--lb-infected-rgb), 0.08);
 }
 
 body.chapter-two #page-leaderboard .survivor-card {
@@ -8444,36 +7327,6 @@ body.chapter-two #page-leaderboard .survivor-card {
     background:
         linear-gradient(120deg, rgba(var(--lb-card-rgb), 0.055), transparent 58%),
         linear-gradient(180deg, rgba(19, 19, 22, 0.97), rgba(10, 10, 13, 0.98));
-}
-
-body.chapter-two #page-leaderboard .survivor-card.safe:not(.c2-infected) {
-    --lb-card-color: var(--lb-safe);
-    --lb-card-rgb: var(--lb-safe-rgb);
-}
-
-body.chapter-two #page-leaderboard .survivor-card.normal {
-    --lb-card-color: var(--lb-normal);
-    --lb-card-rgb: var(--lb-normal-rgb);
-}
-
-body.chapter-two #page-leaderboard .survivor-card.danger {
-    --lb-card-color: var(--lb-danger);
-    --lb-card-rgb: var(--lb-danger-rgb);
-}
-
-body.chapter-two #page-leaderboard .survivor-card.eliminated {
-    --lb-card-color: var(--lb-eliminated);
-    --lb-card-rgb: var(--lb-eliminated-rgb);
-}
-
-body.chapter-two #page-leaderboard .survivor-card.c2-infected {
-    --lb-card-color: var(--lb-infected);
-    --lb-card-rgb: var(--lb-infected-rgb);
-    border-color: rgba(var(--lb-infected-rgb), 0.3);
-    border-top-color: var(--lb-infected);
-    background:
-        linear-gradient(120deg, rgba(var(--lb-infected-rgb), 0.1), transparent 62%),
-        linear-gradient(180deg, rgba(24, 18, 22, 0.98), rgba(11, 10, 13, 0.99));
 }
 
 body.chapter-two #page-leaderboard .survivor-card::after {
@@ -8490,10 +7343,6 @@ body.chapter-two #page-leaderboard .survivor-card .survivor-name {
 
 body.chapter-two #page-leaderboard .survivor-card .survivor-points strong {
     color: #e6c58e;
-}
-
-body.chapter-two #page-leaderboard .survivor-card .survivor-vitals {
-    border-top-color: rgba(225, 219, 205, 0.12);
 }
 
 @media (max-width: 760px) {
@@ -8558,36 +7407,6 @@ body.chapter-two #page-leaderboard .survivor-card .survivor-vitals {
         font-size: 0.88rem;
     }
 
-    body.chapter-two #page-leaderboard .survivor-card .survivor-state,
-    body.chapter-two #page-leaderboard .survivor-card .c2-infected-tag {
-        padding: 4px 7px;
-        border: 1px solid rgba(var(--lb-card-rgb), 0.3);
-        background: rgba(var(--lb-card-rgb), 0.08);
-        font-size: 0.49rem;
-        letter-spacing: 0.11em;
-        line-height: 1.2;
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card.safe .survivor-state {
-        border-color: rgba(var(--lb-safe-rgb), 0.3);
-        background: rgba(var(--lb-safe-rgb), 0.08);
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card.normal .survivor-state {
-        border-color: rgba(var(--lb-normal-rgb), 0.3);
-        background: rgba(var(--lb-normal-rgb), 0.08);
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card.danger .survivor-state {
-        border-color: rgba(var(--lb-danger-rgb), 0.3);
-        background: rgba(var(--lb-danger-rgb), 0.08);
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card.eliminated .survivor-state {
-        border-color: rgba(var(--lb-eliminated-rgb), 0.3);
-        background: rgba(var(--lb-eliminated-rgb), 0.08);
-    }
-
     body.chapter-two #page-leaderboard .survivor-card .survivor-identity {
         grid-column: 1;
         min-width: 0;
@@ -8618,34 +7437,6 @@ body.chapter-two #page-leaderboard .survivor-card .survivor-vitals {
 
     body.chapter-two #page-leaderboard .survivor-card .survivor-points strong {
         font-size: 0.82rem;
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card .survivor-vitals {
-        grid-column: 2;
-        justify-self: end;
-        gap: 5px;
-        margin: 0;
-        padding: 0;
-        border: 0;
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card .survivor-hearts {
-        display: flex;
-        flex-wrap: nowrap;
-        white-space: nowrap;
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card .survivor-heart-count {
-        font-size: 0.48rem;
-    }
-
-    body.chapter-two #page-leaderboard .survivor-card .survivor-threat {
-        grid-column: 1 / -1;
-        margin: 0;
-        padding-top: 7px;
-        border-top: 1px solid rgba(225, 219, 205, 0.1);
-        font-size: 0.47rem;
-        letter-spacing: 0.12em;
     }
 }
 

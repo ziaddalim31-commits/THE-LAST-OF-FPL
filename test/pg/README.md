@@ -1,0 +1,99 @@
+-- test/pg/README.md — LOCAL PostgreSQL V4.1.1 test scripts
+-- =============================================================================
+-- SAFETY
+--   These scripts are intended only for the isolated local fpl_test database.
+--   Do not point them at Supabase or production. They were not run during V4.1.1
+--   implementation. The setup script drops/recreates its named local tables.
+--
+-- PREREQUISITES
+--   - PostgreSQL 17 at 127.0.0.1:5433, database fpl_test, user postgres.
+--   - The local user can create the anon/authenticated/service_role roles and
+--     install pgcrypto in the extensions schema.
+--   - Use the PowerShell T14 runner to prompt for the local password and supply
+--     a private, temporary pgpass file. No project .env file is read.
+--
+-- ORDER
+--   1) psql -h 127.0.0.1 -p 5433 -U postgres -d fpl_test -f test/pg/00_setup.sql
+--   2) psql -h 127.0.0.1 -p 5433 -U postgres -d fpl_test -f test/pg/01_apply_v4_1_1.sql
+--   3) Run T2-T13 and T15-T17 individually. Re-run 00_setup.sql before each
+--      independent SQL test. T14 is the Node/PostgreSQL integration test below.
+--   4) T1 is a two-session test: start T1_concurrency.sql, then during its
+--      eight-second sleep run T1_concurrency_b.sql in another psql session.
+--   5) Run the tournament transition truth-table test with
+--      node --test test/tournament-transition-parity.test.js (no database).
+--
+-- ASSERTED OUTCOMES
+--   T1: first transaction APPLIED; blocked concurrent call ALREADY_APPLIED;
+--       exactly four history rows and one heart transition.
+--   T2: missing fixtures raises FIXTURES_REQUIRED and rolls back all writes.
+--   T3: APPLIED then ALREADY_APPLIED, with no duplicate history or heart change.
+--   T4: one second early IN_HOLD; exactly 24 hours APPLIED.
+--   T5: NOT_FINAL does not stamp; stale data after hold returns DATA_NOT_READY.
+--   T6: GW14 APPLIED and no GW15 created.
+--   T7: service_role lacks execute on both legacy RPCs; no writes.
+--   T8: exact pre-existing fixtures are validated without duplicate inserts.
+--   T9: invalid token returns PREVIEW_TOKEN_INVALID with no writes.
+--   T10: duplicate participation, an unnecessary BYE, and same-chapter rematch are rejected.
+--   T11: existing fixture with inactive player rolls back confirmation.
+--   T12: token changes when mapping, snapshot metadata, fixtures, or bye change.
+--   T13: inconsistent snapshot metadata is rejected before any writes.
+--   T14: JavaScript API preview payload is tokenized by PostgreSQL and accepted
+--        unchanged by apply_gameweek. It runs through run-t14.ps1 against only
+--        fixed local fpl_test at 127.0.0.1:5433.
+--   T15: first stable snapshot stamps finalized_at; stale and successful retries
+--        preserve it; T4 separately verifies the exact 24-hour boundary.
+--   T16: duplicate participation in current-round persisted fixtures is rejected
+--        before result writes.
+--   T17: a completed gameweek reports replay success only for its applied token.
+--
+-- T14 API/SQL integration (requires the local setup and corrected harness above):
+--   PowerShell: .\test\pg\run-t14.ps1
+--   The helper requests the local password without echo, creates a private
+--   pgpass file under the OS temp directory, verifies fpl_test|127.0.0.1|5433,
+--   runs T14, then removes the temporary directory in a finally block.
+--   Directly enabling RUN_LOCAL_PG_INTEGRATION is insufficient: T14 also
+--   requires the private helper's FPL_TEST_PGPASSFILE path.
+--
+-- V4.1.4 REMEDIATION TESTS (T22-T31)
+--   These tests are DRAFTS and were NOT executed during implementation.
+--   They require a disposable local fpl_test and the v4.1.4 snapshot/migration.
+--   The matrix runner applies the local setup, v4.1.1, v4.1.4 snapshot, and
+--   v4.1.4 migration before running T22-T31. It verifies the server MAJOR
+--   version (floor(server_version_num/10000), so 17.12 = 170012 is accepted)
+--   and refuses any non-local target.
+--
+--   SUPPORT POLICY: the FULL local matrix (v4.1.1 harness + T18 + T22-T31) is
+--   supported on PostgreSQL 16-17 ONLY. PG11-15 pass the version gate but are
+--   NOT runnable end-to-end: the v4.1.1 baseline and T18 require PG16+ (SET/INHERIT
+--   role options, pg_has_role 'USAGE'/'SET'). The -PgVersion 11..15 invocations
+--   below are placeholders that will fail in the v4.1.1/T18 phase until that
+--   harness is made version-compatible.
+--
+--   PowerShell (PG16-17 supported; run against the matching local server):
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 17
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 16
+--   (PG11-15 placeholders, NOT supported by the current full harness:)
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 15
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 14
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 13
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 12
+--     .\test\pg\run-t22-t29.ps1 -PgVersion 11
+--   Add -RunRollback to execute the v4.1.4 rollback after T22-T31.
+--
+--   T22: required RPC ACL is service_role-only; assert_gameweek_hold_passed is
+--        service_role-only; legacy RPCs denied.
+--   T23: SECURITY DEFINER inventory across ALL non-system schemas is exact-
+--        signature allowlisted (5 known, by OID) and fail-closed; no client owners.
+--   T24: PG11-15 MEMBER vs PG16-17 USAGE/SET membership matrix.
+--   T25: safe RLS policy-role identity (PUBLIC OID 0 and named roles).
+--   T26: v4.1.4 object + default ACL snapshot metadata and row capture.
+--   T27: v4.1.4 rollback strict prerequisites are satisfied.
+--   T28: GRANTED BY compatibility rule (PG11-13 none; PG14+ CURRENT_USER only).
+--   T29: PostgreSQL 11-17 catalog compatibility surface.
+--   T30: snapshot NULL vs explicit-empty ACL + ownership + round-trip per kind.
+--   T31: LOGIC-MIRROR of the major-version gate (17.12 = 170012); the
+--        authoritative check is Assert-VersionGateStatic in the runner.
+--
+-- The V4.1.1 SQL and these tests remain drafts until independently reviewed and
+-- separately approved for execution against a disposable local database.
+-- =============================================================================

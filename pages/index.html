@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="chapter-two">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#060708">
+  <meta name="color-scheme" content="dark">
+  <title>THE LAST OF FPL — Official Survival Portal</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Teko:wght@600;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Vercel Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+
+  <!-- INJECT:STYLES -->
+</head>
+<body class="apocalypse-theme chapter-two" data-page="index">
+  <div class="scanline-overlay" aria-hidden="true"></div>
+  <div class="particle-ambient" aria-hidden="true"></div>
+
+  <!-- INJECT:navbar -->
+  <!-- INJECT:sidebar -->
+  <!-- INJECT:dataStatus -->
+  <!-- INJECT:dialogs -->
+
+  <main class="page-main" id="pageMain">
+    <div class="page-content" id="page-home">
+      <!-- Dashboard Hero -->
+      <section class="dash-hero" aria-labelledby="dashboardTitle">
+        <div class="dash-shell">
+          <div class="dash-topline">
+            <span class="dash-eyebrow"><i aria-hidden="true"></i> EMPERORES KINGDOM FANTASY <b>//</b> OFFICIAL TOURNAMENT</span>
+            <span class="dash-registry" id="homeRegistryStatus">REGISTRY // CONNECTING</span>
+          </div>
+          <div class="dash-hero-grid">
+            <div class="dash-hero-copy">
+              <p class="dash-chapter">CHAPTER II <span>/</span> THE INFECTION</p>
+              <h1 id="dashboardTitle">THE LAST OF<br><em>FPL</em></h1>
+              <p class="dash-hero-slogan">SURVIVAL IS NOT GUARANTEED.</p>
+              <p class="dash-intro">The quarantine has fallen. Every fixture can change a survivor's fate. Follow the standings, track the infected, and see who makes it through the next gameweek.</p>
+              <div class="dash-actions">
+                <button class="dash-btn dash-btn-primary" type="button" data-href="/leaderboard">VIEW SURVIVORS <span aria-hidden="true">↗</span></button>
+                <button class="dash-btn dash-btn-ghost" type="button" data-href="/match-center">MATCH CENTER <span aria-hidden="true">→</span></button>
+                <button class="dash-btn dash-btn-ghost" type="button" data-href="/chapters">EXPLORE CHAPTERS <span aria-hidden="true">→</span></button>
+              </div>
+              <div class="dash-hero-foot"><span class="dash-pulse" aria-hidden="true"></span> FIELD REPORT // CHAPTER II ACTIVE <b>GW09—GW14</b></div>
+            </div>
+            <aside class="dash-hero-art" aria-label="Official EMPERORES KINGDOM FANTASY group artwork">
+              <div class="dash-art-frame">
+                <img src="assets/illustrations/official-tournament-logo.jpg" alt="Official THE LAST OF FPL group artwork" width="640" height="640">
+              </div>
+              <span class="dash-art-index">EKF / FIELD DIVISION / 02</span>
+            </aside>
+          </div>
+          <div class="dash-bottom-line"><span>NO ONE SURVIVES ALONE</span><span>THE LAST OF FPL <b aria-hidden="true">●</b> OFFICIAL TOURNAMENT PORTAL</span></div>
+        </div>
+      </section>
+
+      <!-- Tournament Status -->
+      <section class="dash-section dash-shell" aria-label="Tournament status">
+        <div class="dash-section-heading">
+          <div><span class="dash-kicker">01 // SURVIVOR REGISTRY</span><h2>THE STATE OF <em>THE FIELD</em></h2></div>
+          <p>Verified tournament records<br>Updated from the registry</p>
+        </div>
+        <div class="dash-metrics stagger-in">
+          <article class="dash-metric dash-metric-featured"><span class="dash-metric-label">ACTIVE SURVIVORS</span><strong data-stat="active">—</strong><small>STILL IN THE FIGHT</small></article>
+          <article class="dash-metric metric-safe"><span class="dash-metric-label">SAFE</span><strong data-stat="safe">—</strong><small data-stat-pct="safe">(—%)</small></article>
+          <article class="dash-metric metric-normal"><span class="dash-metric-label">NORMAL</span><strong data-stat="normal">—</strong><small data-stat-pct="normal">(—%)</small></article>
+          <article class="dash-metric metric-danger"><span class="dash-metric-label">DANGER</span><strong data-stat="danger">—</strong><small data-stat-pct="danger">(—%)</small></article>
+          <article class="dash-metric metric-infected"><span class="dash-metric-label">INFECTED</span><strong data-stat="infected">—</strong><small>CONFIRMED CASES</small></article>
+          <article class="dash-metric metric-eliminated"><span class="dash-metric-label">ELIMINATED</span><strong data-stat="eliminated">—</strong><small>NO LONGER ACTIVE</small></article>
+        </div>
+        <div class="dash-heart-strip"><span class="dash-heart-icon" aria-hidden="true">♥</span><span>TOTAL REMAINING HEARTS</span><strong id="sectorHearts">—</strong><small>ACROSS THE SURVIVOR REGISTRY</small></div>
+      </section>
+
+      <!-- Current Gameweek Operations -->
+      <section class="dash-operations dash-shell" aria-label="Current gameweek operations">
+        <div class="dash-section-heading">
+          <div><span class="dash-kicker">02 // FIELD OPERATIONS</span><h2>CURRENT <em>GAMEWEEK</em></h2></div>
+          <button class="dash-text-link" type="button" data-href="/match-center">OPEN MATCH CENTER ↗</button>
+        </div>
+        <div class="dash-ops-grid">
+          <article class="dash-ops-main">
+            <div class="dash-ops-top"><span>ACTIVE FIXTURE CYCLE</span><span class="dash-status-chip" id="homeGwStatus">CHECKING</span></div>
+            <strong class="dash-gw-number" id="homeGwNumber">GW—</strong>
+            <p id="homeGwChapter">Awaiting verified gameweek data from the registry.</p>
+            <div class="dash-fixture-counts">
+              <div><strong id="homeFixtureTotal">—</strong><span>TOTAL FIXTURES</span></div>
+              <div><strong id="homeFixtureCompleted">—</strong><span>COMPLETED</span></div>
+              <div><strong id="homeFixturePending">—</strong><span>PENDING</span></div>
+            </div>
+          </article>
+          <article class="dash-bye-card">
+            <span class="dash-kicker">RESTING THIS ROUND</span>
+            <div class="dash-bye-symbol" aria-hidden="true">Ⅱ</div>
+            <strong id="homeByeName">BYE NOT CONFIRMED</strong>
+            <p id="homeByeNote">The official bye record will appear here when available.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Featured Survivor -->
+      <section class="dash-featured dash-shell" aria-label="Featured survivor">
+        <div class="dash-section-heading">
+          <div><span class="dash-kicker">03 // FIELD INTELLIGENCE</span><h2>SURVIVOR <em>IN FOCUS</em></h2></div>
+          <button class="dash-text-link" type="button" data-href="/leaderboard">FULL STANDINGS ↗</button>
+        </div>
+        <article class="dash-survivor-card">
+          <div class="dash-survivor-mark" aria-hidden="true">SURVIVOR<br><b>FILE 001</b></div>
+          <div class="dash-survivor-copy">
+            <span id="homeFeaturedState" class="dash-survivor-state">REGISTRY PENDING</span>
+            <h3 id="homeFeaturedName">Awaiting survivor data</h3>
+            <p id="homeFeaturedMeta">The featured survivor is selected from the verified standings.</p>
+          </div>
+          <div class="dash-survivor-stats">
+            <div><strong id="homeFeaturedHearts">—</strong><span>HEARTS</span></div>
+            <div><strong id="homeFeaturedPoints">—</strong><span id="homeFeaturedPointsLabel">LATEST PTS</span></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Explore Tournament -->
+      <section class="dash-access dash-shell" aria-label="Explore tournament">
+        <div class="dash-section-heading">
+          <div><span class="dash-kicker">04 // EXPLORE THE NETWORK</span><h2>CHOOSE YOUR <em>PATH</em></h2></div>
+        </div>
+        <div class="dash-access-grid stagger-in">
+          <button type="button" data-href="/chapters"><span>01</span><strong>CHAPTERS</strong><small>THE SURVIVAL JOURNEY</small><b aria-hidden="true">↗</b></button>
+          <button type="button" data-href="/infected"><span>02</span><strong>INFECTED</strong><small>CONFIRMED CASE FILES</small><b aria-hidden="true">↗</b></button>
+          <button type="button" data-href="/community"><span>03</span><strong>COMMUNITY</strong><small>THE SURVIVOR NETWORK</small><b aria-hidden="true">↗</b></button>
+          <button type="button" data-href="/rules"><span>04</span><strong>RULES & LORE</strong><small>KNOW THE RULES</small><b aria-hidden="true">↗</b></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- INJECT:footer -->
+
+  <!-- INJECT:RUNTIME -->
+</body>
+</html>

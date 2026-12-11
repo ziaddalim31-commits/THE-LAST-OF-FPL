@@ -1,0 +1,39 @@
+﻿       table_name        |   column_name   |        data_type         | is_nullable 
+-------------------------+-----------------+--------------------------+-------------
+ gameweek_byes           | id              | bigint                   | NO
+ gameweek_byes           | gameweek_id     | bigint                   | NO
+ gameweek_byes           | player_id       | bigint                   | NO
+ gameweeks               | id              | bigint                   | NO
+ gameweeks               | gw_number       | integer                  | NO
+ gameweeks               | chapter         | text                     | YES
+ gameweeks               | status          | text                     | YES
+ matches                 | id              | bigint                   | NO
+ matches                 | gameweek_id     | bigint                   | NO
+ matches                 | player_a_id     | bigint                   | NO
+ matches                 | player_b_id     | bigint                   | NO
+ matches                 | points_a        | integer                  | YES
+ matches                 | points_b        | integer                  | YES
+ matches                 | winner_id       | bigint                   | YES
+ matches                 | status          | text                     | YES
+ matches                 | winner_method   | text                     | YES
+ matches                 | tiebreak        | jsonb                    | YES
+ player_gameweek_history | id              | bigint                   | NO
+ player_gameweek_history | gameweek_id     | bigint                   | NO
+ player_gameweek_history | player_id       | bigint                   | NO
+ player_gameweek_history | status_before   | text                     | NO
+ player_gameweek_history | status_after    | text                     | NO
+ player_gameweek_history | hearts_before   | integer                  | NO
+ player_gameweek_history | hearts_after    | integer                  | NO
+ player_gameweek_history | infected_before | boolean                  | NO
+ player_gameweek_history | infected_after  | boolean                  | NO
+ player_gameweek_history | active_before   | boolean                  | NO
+ player_gameweek_history | active_after    | boolean                  | NO
+ player_gameweek_history | created_at      | timestamp with time zone | NO
+ players                 | id              | bigint                   | NO
+ players                 | name            | text                     | YES
+ players                 | status          | text                     | YES
+ players                 | hearts          | integer                  | YES
+ players                 | is_infected     | boolean                  | YES
+ players                 | is_active       | boolean                  | YES
+(35 rows)
+

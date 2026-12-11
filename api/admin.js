@@ -1,8 +1,10 @@
 "use strict";
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const APP_ENV = require("./_lib/env").requireAppEnv();
+
+const SUPABASE_URL = APP_ENV.url;
+const SUPABASE_ANON_KEY = APP_ENV.publishableKey;
+const SUPABASE_SERVICE_ROLE_KEY = APP_ENV.serviceRoleKey;
 
 function send(res, status, data) {
   return res.status(status).json(data);

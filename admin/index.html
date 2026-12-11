@@ -5,9 +5,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#080d0a">
+  <meta name="theme-color" content="#060a07">
   <title>ADMIN CONTROL CENTER — THE LAST OF FPL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Teko:wght@600;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/forest.css">
 </head>
 <body>
   
@@ -40,12 +44,31 @@
                placeholder="Enter password" required>
 
         <button id="login-button" type="submit">AUTHENTICATE</button>
+        <button id="forgot-password-button" type="button" class="link-button">FORGOT PASSWORD?</button>
       </form>
 
       <div class="security-note">
         <span class="status-dot"></span>
         SECURE CONNECTION — SUPABASE AUTH
       </div>
+    </section>
+
+    <section class="login-panel" id="recovery-panel" hidden>
+      <div class="eyebrow">ACCOUNT RECOVERY / SECURE RESET</div>
+      <h2>RESET PASSWORD</h2>
+      <p class="intro">Choose a new password for your administrator account.</p>
+
+      <form id="recovery-form">
+        <label for="new-password">NEW PASSWORD</label>
+        <input id="new-password" type="password" autocomplete="new-password"
+               placeholder="Enter new password" required>
+
+        <label for="confirm-password">CONFIRM PASSWORD</label>
+        <input id="confirm-password" type="password" autocomplete="new-password"
+               placeholder="Re-enter new password" required>
+
+        <button id="recovery-button" type="submit">UPDATE PASSWORD</button>
+      </form>
     </section>
 
     <section class="dashboard" id="dashboard" hidden>
@@ -95,6 +118,232 @@
         <button id="load-history-button" type="button">LOAD ROUND HISTORY</button>
         <div id="round-history-content" aria-live="polite"></div>
       </section>
+
+      <section class="admin-data workflow-section" aria-labelledby="forest-title">
+        <h2 id="forest-title">CHAPTER III — THE FOREST</h2>
+        <p id="forest-admin-status-note">Survival Ranking (GW15–GW22), TOP 7 vs BOTTOM 7 H2H fixture generation, FPL tie-break entry (14 players), and rank 7/8 administrative tie resolution. Checking Forest admin activation status…</p>
+
+        <div class="forest-controls">
+          <label for="forest-gameweek-select"><strong>Gameweek (GW15–GW22):</strong></label>
+          <select id="forest-gameweek-select">
+            <option value="15">GW 15</option>
+            <option value="16">GW 16</option>
+            <option value="17">GW 17</option>
+            <option value="18">GW 18</option>
+            <option value="19">GW 19</option>
+            <option value="20">GW 20</option>
+            <option value="21">GW 21</option>
+            <option value="22">GW 22</option>
+          </select>
+          <button id="forest-preview-button" type="button">PREVIEW SURVIVAL RANKING</button>
+        </div>
+
+        <div id="forest-status-message" aria-live="polite"></div>
+        <div id="forest-ranking-preview" aria-live="polite"></div>
+
+        <div class="forest-subpanel">
+          <h3>INITIALIZE CHAPTER III (14-PLAYER COHORT)</h3>
+          <p>Register the 14 Forest participants. Exactly 9 INFECTED and 5 CLEAN. This is a critical, one-time operation.</p>
+          <div id="forest-state-summary"></div>
+          <div id="forest-init-form">
+          <div id="forest-init-inputs"></div>
+          <label>
+            <input id="forest-init-confirm-checkbox" type="checkbox">
+            I confirm the 14-player roster, 9 INFECTED / 5 CLEAN composition, and GW14 FPL points are verified.
+          </label>
+          <button id="forest-init-button" type="button">INITIALIZE CHAPTER III</button>
+          </div>
+        </div>
+
+        <div class="forest-subpanel">
+          <h3>STEP 1 — COMPLETE GAMEWEEK</h3>
+          <p>Mark the selected Chapter III gameweek COMPLETED. This is a status transition only: it validates the 7 PENDING fixtures cover the 14-player cohort, and never records H2H results, hearts, Survival Points, infection, or resources. Required before Confirm H2H, challenge processing, and treatment. Safe to repeat (idempotent).</p>
+          <label>
+            <input id="forest-complete-gw-checkbox" type="checkbox">
+            I confirm this gameweek's FPL scores are final and the gameweek should be marked COMPLETED.
+          </label>
+          <button id="forest-complete-gw-button" type="button">COMPLETE GAMEWEEK</button>
+          <div id="forest-complete-gw-status" aria-live="polite"></div>
+        </div>
+
+        <div class="forest-subpanel">
+          <h3>CONFIRM H2H RESULTS</h3>
+          <p>Load the 7 Forest fixtures for the selected gameweek, enter both players' FPL scores, and confirm. All matches must be PENDING.</p>
+          <button id="forest-load-fixtures-button" type="button">LOAD FIXTURES</button>
+          <div id="forest-fixtures-status" aria-live="polite"></div>
+          <div id="forest-fixtures-table" aria-live="polite"></div>
+          <label>
+            <input id="forest-confirm-h2h-checkbox" type="checkbox">
+            I confirm all 7 match scores are verified and ready to submit.
+          </label>
+          <button id="forest-confirm-h2h-button" type="button">CONFIRM H2H RESULTS</button>
+        </div>
+
+<div class="forest-subpanel">
+          <h3>FPL TIE-BREAK STATS (14 PLAYERS)</h3>
+          <p>Record Vice-Captain Points and Bench Points for all 14 Forest players.</p>
+          <div id="forest-tiebreak-inputs"></div>
+          <button id="forest-save-tiebreak-button" type="button">SAVE 14-PLAYER TIE-BREAK STATS</button>
+        </div>
+
+        <div class="forest-subpanel">
+          <h3>CHALLENGE RESULTS</h3>
+          <p>Load and process Forest challenge results for the selected gameweek. A gameweek may have more than one challenge; each is processed independently. Each entry must be marked achieved or failed. At most one competitive winner per challenge.</p>
+          <button id="forest-load-challenge-button" type="button">LOAD CHALLENGES</button>
+          <div id="forest-challenge-status" aria-live="polite"></div>
+          <div id="forest-challenge-table" aria-live="polite"></div>
+        </div>
+
+<div class="forest-subpanel">
+          <h3>RESOURCE MANAGEMENT</h3>
+          <p>Display player resource inventory and administer resources. Requires treatment window to be OPEN.</p>
+          <button id="forest-load-resources-button" type="button">LOAD RESOURCE STATE</button>
+          <div id="forest-resources-status" aria-live="polite"></div>
+          <div id="forest-resources-table" aria-live="polite"></div>
+
+          <h4>ADMINISTER RESOURCE</h4>
+          <div class="forest-resource-form">
+            <label>Player:
+              <select id="forest-resource-player"></select>
+            </label>
+            <label>Resource Type:
+              <select id="forest-resource-type">
+                <option value="MEDKIT">MEDKIT</option>
+                <option value="ANTIDOTE">ANTIDOTE</option>
+              </select>
+            </label>
+            <label>Use Case:
+              <select id="forest-resource-usecase">
+                <option value="HEART_RECOVERY">HEART_RECOVERY</option>
+                <option value="CURE_INFECTION">CURE_INFECTION</option>
+                <option value="EXIT_CRITICAL">EXIT_CRITICAL</option>
+                <option value="CURE_MUTATED">CURE_MUTATED</option>
+              </select>
+            </label>
+            <label>Quantity:
+              <input id="forest-resource-quantity" type="number" min="1" value="1">
+            </label>
+            <label>
+              <input id="forest-resource-confirm-checkbox" type="checkbox">
+              I confirm this resource operation.
+            </label>
+            <button id="forest-administer-resource-button" type="button">ADMINISTER RESOURCE</button>
+          </div>
+
+          <h4>RECORD RESOURCE CORRECTION</h4>
+          <div class="forest-resource-form">
+            <label>Player:
+              <select id="forest-correction-player"></select>
+            </label>
+            <label>Resource Type:
+              <select id="forest-correction-type">
+                <option value="MEDKIT">MEDKIT</option>
+                <option value="ANTIDOTE">ANTIDOTE</option>
+              </select>
+            </label>
+            <label>Inventory Bucket:
+              <select id="forest-correction-bucket">
+                <option value="ACTUAL">ACTUAL</option>
+                <option value="PENDING">PENDING</option>
+              </select>
+            </label>
+            <label>Direction:
+              <select id="forest-correction-direction">
+                <option value="INCREASE">INCREASE</option>
+                <option value="DECREASE">DECREASE</option>
+              </select>
+            </label>
+            <label>Quantity:
+              <input id="forest-correction-quantity" type="number" min="1" value="1">
+            </label>
+            <label>Reason:
+              <input id="forest-correction-reason" type="text" placeholder="Mandatory justification" required>
+            </label>
+            <label>
+              <input id="forest-correction-confirm-checkbox" type="checkbox">
+              I confirm this correction is justified and necessary.
+            </label>
+            <button id="forest-record-correction-button" type="button">RECORD CORRECTION</button>
+          </div>
+
+          <div id="forest-resource-status" aria-live="polite"></div>
+        </div>
+
+<div class="forest-subpanel">
+          <h3>RESOURCE TRANSACTION HISTORY</h3>
+          <p>Read-only view of resource transactions for the selected gameweek.</p>
+          <div class="forest-history-filters">
+            <label>Resource Type:
+              <select id="forest-history-resource-type">
+                <option value="">ALL</option>
+                <option value="MEDKIT">MEDKIT</option>
+                <option value="ANTIDOTE">ANTIDOTE</option>
+              </select>
+            </label>
+            <label>Transaction Type:
+              <select id="forest-history-tx-type">
+                <option value="">ALL</option>
+                <option value="EARNED">EARNED</option>
+                <option value="USED">USED</option>
+                <option value="PENDING_EARNED">PENDING_EARNED</option>
+                <option value="PENDING_PROMOTED">PENDING_PROMOTED</option>
+                <option value="CORRECTION">CORRECTION</option>
+              </select>
+            </label>
+            <label>Player:
+              <select id="forest-history-player">
+                <option value="">ALL</option>
+              </select>
+            </label>
+          </div>
+          <button id="forest-load-history-button" type="button">LOAD HISTORY</button>
+          <div id="forest-history-status" aria-live="polite"></div>
+          <div id="forest-history-table" aria-live="polite"></div>
+          <div id="forest-history-pagination" aria-live="polite"></div>
+        </div>
+
+          <div class="forest-tie-form">
+            <label for="forest-top-player-id">TOP 7 Player ID:</label>
+            <input id="forest-top-player-id" type="number" min="1" placeholder="e.g. 12">
+            <label for="forest-bottom-player-id">BOTTOM 7 Player ID:</label>
+            <input id="forest-bottom-player-id" type="number" min="1" placeholder="e.g. 19">
+            <label for="forest-tie-reason">Decision Reason:</label>
+            <input id="forest-tie-reason" type="text" placeholder="Documented admin decision reason">
+            <button id="forest-resolve-tie-button" type="button">RECORD ADMIN TIE DECISION</button>
+          </div>
+        </div>
+
+<div class="forest-subpanel">
+          <h3>CLOSE TREATMENT WINDOW</h3>
+          <p>Close the treatment window for the selected gameweek. Requires H2H confirmed and all challenge results processed. This is irreversible.</p>
+          <label>
+            <input id="forest-close-treatment-confirm-checkbox" type="checkbox">
+            I confirm I want to close the treatment window.
+          </label>
+          <button id="forest-close-treatment-button" type="button">CLOSE TREATMENT WINDOW</button>
+          <div id="forest-close-treatment-status" aria-live="polite"></div>
+        </div>
+
+        <div class="forest-subpanel">
+          <h3>FINALIZE GAMEWEEK SNAPSHOT</h3>
+          <p>Create the immutable end-of-gameweek snapshot for all 14 players. Requires treatment window closed. This is irreversible.</p>
+          <label>
+            <input id="forest-finalize-snapshot-confirm-checkbox" type="checkbox">
+            I confirm I want to finalize the gameweek snapshot.
+          </label>
+          <button id="forest-finalize-snapshot-button" type="button">FINALIZE SNAPSHOT</button>
+          <div id="forest-finalize-snapshot-status" aria-live="polite"></div>
+        </div>
+
+        <div class="forest-subpanel">
+          <h3>GENERATE 7 H2H FIXTURES</h3>
+          <label>
+            <input id="forest-confirm-checkbox" type="checkbox">
+            I confirm the Survival Ranking, TOP 7 / BOTTOM 7 split, and tie-breaks are verified for this gameweek.
+          </label>
+          <button id="forest-generate-fixtures-button" type="button">GENERATE 7 H2H FIXTURES</button>
+        </div>
+      </section>
     </section>
 
     <footer>
@@ -103,6 +352,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>
