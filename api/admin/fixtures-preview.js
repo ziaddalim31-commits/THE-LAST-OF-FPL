@@ -1,6 +1,7 @@
 ﻿"use strict";
 
 const APP_ENV = require("../_lib/env").requireAppEnv();
+const { serviceRoleHeaders } = require("../_lib/supabase-headers");
 
 const { generateFixtures, filterPreviousMatchesToChapter } = require("../_lib/fixture-generator");
 const { selectNextFixtureGameweek } = require("../_lib/next-gameweek");
@@ -19,10 +20,7 @@ function send(res, status, data) {
 
 async function db(path) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        headers: {
-            apikey: SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`
-        }
+        headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY)
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) throw new Error("DATABASE_READ_FAILED");

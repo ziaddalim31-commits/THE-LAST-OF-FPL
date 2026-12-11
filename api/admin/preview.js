@@ -1,6 +1,7 @@
 "use strict";
 
 const APP_ENV = require("../_lib/env").requireAppEnv();
+const { serviceRoleHeaders } = require("../_lib/supabase-headers");
 
 const liveHandler = require("../live");
 
@@ -14,7 +15,7 @@ function send(res, status, data) { return res.status(status).json(data); }
 
 async function db(path) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
+        headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY)
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) throw new Error("DATABASE_READ_FAILED");
@@ -37,11 +38,7 @@ async function requireAdmin(token) {
 async function createToken(payload) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/create_gameweek_preview_token`, {
         method: "POST",
-        headers: {
-            apikey: SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-            "Content-Type": "application/json"
-        },
+        headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY, { "Content-Type": "application/json" }),
         body: JSON.stringify({ p_payload: payload })
     });
     const data = await response.json().catch(() => null);

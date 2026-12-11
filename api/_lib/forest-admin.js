@@ -1,6 +1,7 @@
 "use strict";
 
 const APP_ENV = require("./env").requireAppEnv();
+const { serviceRoleHeaders } = require("./supabase-headers");
 
 const SUPABASE_URL = APP_ENV.url;
 const SUPABASE_ANON_KEY = APP_ENV.publishableKey;
@@ -134,11 +135,7 @@ async function resolveForestGameweek(rawGwNumber, fetchImpl = fetch) {
     response = await fetchImpl(
       `${SUPABASE_URL}/rest/v1/gameweeks?select=id,gw_number,chapter,status&gw_number=eq.${encodeURIComponent(gwNumber)}`,
       {
-        headers: {
-          apikey: SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-          "Content-Type": "application/json"
-        }
+        headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY, { "Content-Type": "application/json" })
       }
     );
   } catch (error) {
@@ -195,11 +192,7 @@ async function resolveForestGameweek(rawGwNumber, fetchImpl = fetch) {
 async function callForestRpc(rpcName, payload) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpcName}`, {
     method: "POST",
-    headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json"
-    },
+    headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY, { "Content-Type": "application/json" }),
     body: JSON.stringify(payload)
   });
 

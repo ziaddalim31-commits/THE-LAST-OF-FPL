@@ -1,6 +1,7 @@
 "use strict";
 
 const { requireAppEnv } = require("../env");
+const { serviceRoleHeaders } = require("../supabase-headers");
 
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
@@ -14,11 +15,7 @@ const {
 
 async function supabaseRequest(path) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-      "Content-Type": "application/json"
-    }
+    headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY, { "Content-Type": "application/json" })
   });
   const result = await response.json().catch(() => null);
   if (!response.ok) {

@@ -12,6 +12,7 @@
 // (id + current status) so concurrent repeats cannot double-apply.
 
 const { requireAppEnv } = require("../env");
+const { serviceRoleHeaders } = require("../supabase-headers");
 
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
@@ -29,12 +30,10 @@ const ELIGIBLE_STATUSES = ["PENDING", "IN_PROGRESS"];
 async function serviceRequest(path, options = {}) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method: options.method || "GET",
-    headers: {
-      apikey: SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+    headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY, {
       "Content-Type": "application/json",
       ...(options.headers || {})
-    },
+    }),
     body: options.body ? JSON.stringify(options.body) : undefined
   });
   const data = await response.json().catch(() => null);

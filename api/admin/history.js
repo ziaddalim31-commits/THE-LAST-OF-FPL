@@ -1,5 +1,6 @@
 ﻿"use strict";
 const APP_ENV = require("../_lib/env").requireAppEnv();
+const { serviceRoleHeaders } = require("../_lib/supabase-headers");
 const { auditChapterMatchHistory, auditRoundSnapshotCoverage } = require("../_lib/chapter-history");
 const SUPABASE_URL = APP_ENV.url;
 const SUPABASE_ANON_KEY = APP_ENV.publishableKey;
@@ -7,7 +8,7 @@ const SUPABASE_SERVICE_ROLE_KEY = APP_ENV.serviceRoleKey;
 function send(res, status, data) { return res.status(status).json(data); }
 async function db(path, resource) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` }
+        headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY)
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) {
