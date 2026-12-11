@@ -743,7 +743,7 @@
         </div>
     </main>
 
-    <!-- PAGE 5: CURRENT GAMEWEEK MATCHUPS -->
+    <!-- PAGE 5: MATCH CENTER & MATCH HISTORY (CHAPTER III — THE FOREST) -->
     <main id="page-matchups" class="tab-page">
         <div class="container match-center-shell">
             <section class="match-center-hero" aria-labelledby="matchupsTitle">
@@ -754,7 +754,7 @@
                     </div>
                     <span class="page-kicker" id="matchupsKicker">Current Round // Current Gameweek</span>
                     <h2 class="section-heading text-left" id="matchupsTitle">MATCH CENTER</h2>
-                    <p class="sub-heading" id="matchupSummary">Loading current fixtures&hellip;</p>
+                    <p class="sub-heading" id="matchupSummary">Loading fixtures&hellip;</p>
                     <p class="match-arena-note">SURVIVAL STATUS — NOT PUBLISHED YET</p>
                 </div>
                 <dl class="match-center-stats" aria-label="Current gameweek summary">
@@ -777,7 +777,25 @@
                 </dl>
             </section>
 
-            <div class="groups-layout">
+            <section class="match-center-controls" aria-label="Gameweek selection">
+                <div class="match-center-gw-selector">
+                    <label for="matchCenterGwSelect" class="visually-hidden">Select Gameweek</label>
+                    <select id="matchCenterGwSelect" aria-label="Gameweek">
+                        <option value="current" selected>Current Gameweek</option>
+                        <option value="15">GW15</option>
+                        <option value="16">GW16</option>
+                        <option value="17">GW17</option>
+                        <option value="18">GW18</option>
+                        <option value="19">GW19</option>
+                        <option value="20">GW20</option>
+                        <option value="21">GW21</option>
+                        <option value="22">GW22</option>
+                    </select>
+                    <span class="gw-selector-note" id="gwSelectorNote" aria-live="polite"></span>
+                </div>
+            </section>
+
+            <div class="groups-layout" id="matchCenterMatches">
                 <div class="group-column">
                     <div class="grp-header grp-a">
                         <span class="grp-title">
@@ -802,6 +820,39 @@
                 </div>
             </div>
         </div>
+
+        <section class="match-history" aria-labelledby="matchHistoryTitle">
+            <div class="container">
+                <header class="match-history-header">
+                    <div class="match-history-brandline">
+                        <span>CHAPTER III // THE FOREST</span>
+                        <span>MATCH HISTORY</span>
+                    </div>
+                    <h2 class="section-heading text-left" id="matchHistoryTitle">MATCH HISTORY</h2>
+                    <p class="sub-heading">Completed fixtures from previous rounds</p>
+                </header>
+                <div class="match-history-controls">
+                    <label for="matchHistoryGwSelect" class="visually-hidden">Select Gameweek for History</label>
+                    <select id="matchHistoryGwSelect" aria-label="Gameweek History">
+                        <option value="all" selected>All Completed Rounds</option>
+                        <option value="15">GW15</option>
+                        <option value="16">GW16</option>
+                        <option value="17">GW17</option>
+                        <option value="18">GW18</option>
+                        <option value="19">GW19</option>
+                        <option value="20">GW20</option>
+                        <option value="21">GW21</option>
+                        <option value="22">GW22</option>
+                    </select>
+                </div>
+                <div class="match-history-grid" id="matchHistoryGrid" aria-label="Match history results">
+                    <div class="match-history-loading" role="status">
+                        <span class="loading-spinner" aria-hidden="true"></span>
+                        <span>Loading match history&hellip;</span>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- PAGE 6: RULES -->

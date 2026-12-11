@@ -4897,3 +4897,362 @@ body.chapter-two #page-community .fp-challenge-resultstate bdi {
 @media (max-width: 1024px) {
     body.chapter-two #page-community .fp-challenges-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* =========================================================================
+   23. MATCH CENTER EXTENDED — GW Selector & Match History (P5)
+   Scoped to #page-matchups. Cinematic / Esports aesthetic with dark forest
+   atmosphere. Gold = results/upcoming accent, fern = completed, ember = live.
+   ========================================================================= */
+
+/* --- Match Center Controls (GW Selector) --- */
+#page-matchups .match-center-controls {
+    padding: clamp(14px, 2vw, 20px) clamp(16px, 3vw, 24px);
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: linear-gradient(180deg, rgba(10, 18, 13, 0.92), rgba(6, 10, 7, 0.96));
+    margin-bottom: clamp(16px, 2.5vw, 28px);
+}
+
+#page-matchups .match-center-gw-selector {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2vw, 20px);
+    flex-wrap: wrap;
+}
+
+#page-matchups .match-center-gw-selector label {
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--forest-gold-bright);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+#page-matchups #matchCenterGwSelect {
+    min-width: 180px;
+    padding: 10px 14px;
+    border: 1px solid var(--forest-line-strong);
+    border-radius: var(--forest-radius);
+    background:
+        linear-gradient(180deg, rgba(6, 10, 7, 0.95), rgba(10, 18, 13, 0.88)),
+        var(--hero-art);
+    background-size: cover;
+    background-position: center;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    background-image:
+        linear-gradient(180deg, rgba(6, 10, 7, 0.95), rgba(10, 18, 13, 0.88)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a9d68f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 40px;
+    transition: border-color 0.25s var(--forest-ease), box-shadow 0.25s var(--forest-ease);
+}
+
+#page-matchups #matchCenterGwSelect:hover {
+    border-color: rgba(var(--forest-gold-rgb), 0.55);
+}
+
+#page-matchups #matchCenterGwSelect:focus-visible {
+    outline: 2px solid var(--forest-gold-bright);
+    outline-offset: 2px;
+}
+
+#page-matchups .gw-selector-note {
+    font-family: var(--forest-font-body);
+    font-size: 13px;
+    color: var(--forest-fog-dim);
+    font-style: italic;
+}
+
+/* --- Match History Section --- */
+#page-matchups .match-history {
+    margin-top: clamp(40px, 6vw, 72px);
+    padding-top: clamp(32px, 5vw, 56px);
+    border-top: 1px solid var(--forest-line);
+}
+
+#page-matchups .match-history-header {
+    margin-bottom: clamp(24px, 3.5vw, 40px);
+}
+
+#page-matchups .match-history-brandline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--forest-gold-bright);
+    text-transform: uppercase;
+}
+
+#page-matchups .match-history-brandline span:first-child::after {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--forest-gold), transparent);
+    margin-left: 12px;
+}
+
+#page-matchups .match-history-controls {
+    margin-top: clamp(16px, 2.5vw, 24px);
+}
+
+#page-matchups .match-history-controls label {
+    font-family: var(--forest-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--forest-fern-bright);
+    text-transform: uppercase;
+    margin-right: 12px;
+}
+
+#page-matchups #matchHistoryGwSelect {
+    min-width: 200px;
+    padding: 10px 14px;
+    border: 1px solid var(--forest-line);
+    border-radius: var(--forest-radius);
+    background:
+        linear-gradient(180deg, rgba(6, 10, 7, 0.95), rgba(10, 18, 13, 0.88)),
+        var(--hero-art);
+    background-size: cover;
+    background-position: center;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    background-image:
+        linear-gradient(180deg, rgba(6, 10, 7, 0.95), rgba(10, 18, 13, 0.88)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a9d68f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 40px;
+    transition: border-color 0.25s var(--forest-ease);
+}
+
+#page-matchups #matchHistoryGwSelect:hover {
+    border-color: rgba(var(--forest-fern-rgb), 0.55);
+}
+
+#page-matchups #matchHistoryGwSelect:focus-visible {
+    outline: 2px solid var(--forest-fern-bright);
+    outline-offset: 2px;
+}
+
+#page-matchups .match-history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+}
+
+#page-matchups .match-history-loading,
+#page-matchups .match-history-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(48px, 8vw, 80px);
+    border: 1px dashed var(--forest-line);
+    border-radius: var(--forest-radius-lg);
+    background: rgba(6, 10, 7, 0.6);
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-body);
+    font-size: 15px;
+    text-align: center;
+}
+
+#page-matchups .match-history-loading .loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--forest-line);
+    border-top-color: var(--forest-gold);
+    border-radius: 50%;
+    animation: forest-spin 1s linear infinite;
+    margin-bottom: 16px;
+}
+
+@keyframes forest-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* --- Match History Gameweek Section --- */
+#page-matchups .match-history-gw {
+    border: 1px solid var(--forest-line);
+    border-left: 3px solid var(--forest-fern);
+    border-radius: var(--forest-radius-lg);
+    background:
+        linear-gradient(180deg, rgba(10, 18, 13, 0.94), rgba(6, 10, 7, 0.97)),
+        var(--hero-art);
+    background-size: cover;
+    background-position: center;
+    box-shadow: var(--forest-shadow);
+    overflow: hidden;
+}
+
+#page-matchups .match-history-gw-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(14px, 2vw, 20px) clamp(18px, 3vw, 28px);
+    border-bottom: 1px solid var(--forest-line);
+    background: rgba(5, 9, 6, 0.7);
+}
+
+#page-matchups .match-history-gw-title {
+    font-family: var(--forest-font-display);
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--forest-fern-bright);
+    text-shadow: 0 0 16px rgba(var(--forest-fern-rgb), 0.3);
+}
+
+#page-matchups .match-history-gw-meta {
+    font-family: var(--forest-font-ui);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--forest-fog-dim);
+    background: rgba(6, 10, 7, 0.8);
+    padding: 6px 12px;
+    border: 1px solid var(--forest-line);
+    border-radius: 999px;
+}
+
+#page-matchups .match-history-gw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    padding: clamp(14px, 2vw, 20px);
+}
+
+/* --- Match History Match Cards (reusing match-card styles with history variant) --- */
+#page-matchups .match-history-gw-grid .match-card {
+    --card-rgb: var(--forest-fern-rgb);
+}
+
+#page-matchups .match-history-gw-grid .match-card:hover {
+    border-color: rgba(var(--forest-fern-rgb), 0.55);
+    box-shadow: 0 16px 36px rgba(2, 6, 3, 0.5);
+}
+
+#page-matchups .match-history-gw-grid .match-player {
+    --p-state: var(--forest-fern-bright);
+    --p-rgb: var(--forest-fern-rgb);
+}
+
+#page-matchups .match-history-gw-grid .match-player.is-winner {
+    border-color: rgba(var(--forest-gold-rgb), 0.65);
+    border-top: 3px solid var(--forest-gold);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.2), transparent 74%),
+        linear-gradient(180deg, rgba(34, 46, 24, 0.92), rgba(9, 14, 9, 0.95));
+}
+
+#page-matchups .match-history-gw-grid .match-player.is-draw {
+    border-top: 3px solid var(--forest-gold);
+}
+
+/* --- Match Center Match Cards (Forest variant) --- */
+#page-matchups .match-card--forest {
+    --card-rgb: var(--forest-gold-rgb);
+}
+
+#page-matchups .match-card--forest .match-player {
+    --p-state: var(--forest-gold-bright);
+    --p-rgb: var(--forest-gold-rgb);
+}
+
+#page-matchups .match-card--forest .match-player.is-winner {
+    border-color: rgba(var(--forest-gold-rgb), 0.65);
+    border-top: 3px solid var(--forest-gold);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(var(--forest-gold-rgb), 0.2), transparent 74%),
+        linear-gradient(180deg, rgba(34, 46, 24, 0.92), rgba(9, 14, 9, 0.95));
+}
+
+#page-matchups .match-card--forest .match-player.is-draw {
+    border-top: 3px solid var(--forest-gold);
+}
+
+#page-matchups .match-card--forest .match-result-tag.winner {
+    background: var(--forest-gold);
+    color: #171204;
+}
+
+#page-matchups .match-card--forest .match-result-tag.draw {
+    border-color: var(--forest-gold);
+    background: rgba(var(--forest-gold-rgb), 0.15);
+    color: var(--forest-gold-bright);
+}
+
+/* --- Responsive --- */
+@media (max-width: 1024px) {
+    #page-matchups .match-center-controls {
+        padding: 14px 16px;
+    }
+
+    #page-matchups .match-center-gw-selector {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #page-matchups .match-center-gw-selector label {
+        text-align: center;
+    }
+
+    #page-matchups #matchCenterGwSelect {
+        width: 100%;
+        text-align: center;
+    }
+
+    #page-matchups .gw-selector-note {
+        text-align: center;
+    }
+
+    #page-matchups .match-history-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    #page-matchups .match-history-controls label {
+        text-align: center;
+        margin-right: 0;
+    }
+
+    #page-matchups #matchHistoryGwSelect {
+        width: 100%;
+        text-align: center;
+    }
+
+    #page-matchups .match-history-grid,
+    #page-matchups .match-history-gw-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #page-matchups .match-card--forest,
+    #page-matchups .match-history-gw-grid .match-card {
+        transition: none;
+    }
+
+    #page-matchups .match-history-loading .loading-spinner {
+        animation: none;
+    }
+}

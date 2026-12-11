@@ -627,6 +627,367 @@ async function loadForestPublic() {
     return forestPublicLoaded;
 }
 
+// ---------------------------------------------------------
+// 8B. FOREST MATCHES — Public read-only match center & history
+// Loads all GW15-22 matches from /api/forest-matches
+// ---------------------------------------------------------
+
+let forestMatchesData = null;
+let forestMatchesLoaded = false;
+
+async function loadForestMatches() {
+    try {
+        const response = await fetch("/api/forest-matches", { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error(`FOREST_MATCHES_HTTP_${response.status}`);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.gameweeks)) throw new Error("FOREST_MATCHES_INVALID_RESPONSE");
+
+        forestMatchesData = data;
+        forestMatchesLoaded = true;
+    } catch (error) {
+        console.error("Public Forest matches unavailable:", error);
+        forestMatchesData = null;
+        forestMatchesLoaded = false;
+    }
+    return forestMatchesLoaded;
+}
+
+function getForestMatchData() {
+    return forestMatchesLoaded ? forestMatchesData : null;
+}
+
+function getCurrentGwNumber() {
+    return currentGameweek ? Number(currentGameweek.gw_number) : null;
+}
+
+function getSelectedMatchCenterGw() {
+    const select = document.getElementById("matchCenterGwSelect");
+    if (!select) return "current";
+    return select.value;
+}
+
+function getSelectedHistoryGw() {
+    const select = document.getElementById("matchHistoryGwSelect");
+    if (!select) return "all";
+    return select.value;
+}
+
+function findGameweekData(gwNumber) {
+    if (!forestMatchesData || !Array.isArray(forestMatchesData.gameweeks)) return null;
+    return forestMatchesData.gameweeks.find(gw => Number(gw.gw_number) === Number(gwNumber)) || null;
+}
+
+function renderMatchCenter() {
+    if (!forestMatchesLoaded || !forestMatchesData) {
+        renderMatchCenterUnavailable();
+        return;
+    }
+
+    const selectedGw = getSelectedMatchCenterGw();
+    const currentGwNum = getCurrentGwNumber();
+    const targetGwNum = selectedGw === "current" ? currentGwNum : Number(selectedGw);
+    const gwData = targetGwNum ? findGameweekData(targetGwNum) : null;
+
+    const kicker = document.getElementById("matchupsKicker");
+    const title = document.getElementById("matchupsTitle");
+    const summary = document.getElementById("matchupSummary");
+    const phaseElement = document.getElementById("matchupsHeroStatus");
+    const fixturesCount = document.getElementById("matchupsHeroFixtures");
+    const playersCount = document.getElementById("matchupsHeroPlayers");
+    const byeCount = document.getElementById("matchupsHeroBye");
+    const groupA = document.getElementById("groupA-list");
+    const groupB = document.getElementById("groupB-list");
+    const headingA = groupA?.parentElement?.querySelector(".grp-header");
+    const headingB = groupB?.parentElement?.querySelector(".grp-header");
+    const selectorNote = document.getElementById("gwSelectorNote");
+
+    if (!groupA || !groupB) {
+        console.warn("Matchup containers not found in index.html.");
+        return;
+    }
+
+    // Update GW selector note
+    if (selectorNote) {
+        if (selectedGw === "current" && currentGwNum) {
+            selectorNote.textContent = `Showing current gameweek (GW${currentGwNum})`;
+        } else if (targetGwNum) {
+            selectorNote.textContent = `Showing GW${targetGwNum} (historical)`;
+        } else {
+            selectorNote.textContent = "";
+        }
+    }
+
+    if (!gwData) {
+        // No data for this gameweek
+        const gwLabel = targetGwNum ? `GW${targetGwNum}` : "Current Gameweek";
+        if (kicker) kicker.textContent = `${gwLabel} // No Data`;
+        if (title) title.textContent = "MATCH CENTER";
+        if (summary) summary.textContent = `No fixture data available for ${gwLabel}.`;
+        if (phaseElement) {
+            phaseElement.textContent = "UNAVAILABLE";
+            phaseElement.classList.remove("phase-unavailable", "phase-upcoming", "phase-live", "phase-completed");
+            phaseElement.classList.add("phase-unavailable");
+        }
+        if (fixturesCount) fixturesCount.textContent = "\u2014";
+        if (playersCount) playersCount.textContent = "\u2014";
+        if (byeCount) byeCount.textContent = "\u2014";
+
+        if (headingA) {
+            headingA.innerHTML = `
+                <span class="grp-title">
+                    <span class="grp-chip safe">${escapeHTML(gwLabel)}</span>
+                    <span class="grp-vs">//</span>
+                    <span class="grp-chip danger">MATCHES</span>
+                </span>
+                <span class="grp-count">0 MATCHES</span>
+            `;
+        }
+        if (headingB) {
+            headingB.innerHTML = `
+                <span class="grp-title">
+                    <span class="grp-chip normal">BYE</span>
+                    <span class="grp-vs">//</span>
+                    <span class="grp-chip normal">NO MATCH</span>
+                </span>
+                <span class="grp-count">0 SURVIVORS</span>
+            `;
+        }
+        groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
+        groupB.innerHTML = `<div class="group-message">No bye data for ${escapeHTML(gwLabel)}.</div>`;
+        return;
+    }
+
+    const gwLabel = `GW${gwData.gw_number}`;
+    const gwStatus = gwData.status;
+    const matches = gwData.matches || [];
+    const totalMatches = matches.length;
+    const completedMatches = matches.filter(m => m.status === "COMPLETED").length;
+    const liveMatches = matches.filter(m => ["LIVE", "IN_PROGRESS", "IN PROGRESS"].includes(m.status));
+    const upcomingMatches = matches.filter(m => !["LIVE", "IN_PROGRESS", "IN PROGRESS", "COMPLETED"].includes(m.status));
+    const participantIds = new Set();
+    matches.forEach(match => {
+        if (match.player_a_id) participantIds.add(String(match.player_a_id));
+        if (match.player_b_id) participantIds.add(String(match.player_b_id));
+    });
+
+    const isComplete = gwData.is_complete;
+    const roundStatus = isComplete ? "COMPLETED" : (liveMatches.length > 0 ? "LIVE" : "UPCOMING");
+
+    // Update hero section
+    if (kicker) kicker.textContent = `${gwLabel} // ${roundStatus}`;
+    if (title) title.textContent = "MATCH CENTER";
+    if (summary) {
+        const fixtureText = `${totalMatches} ${totalMatches === 1 ? "fixture" : "fixtures"}`;
+        const playerText = `${participantIds.size} ${participantIds.size === 1 ? "player" : "players"}`;
+        const byeMatch = matches.find(m => m.player_a_name === null && m.player_b_name === null); // No bye in this structure
+        summary.textContent = `${gwLabel}: ${fixtureText} \u2022 ${playerText}`;
+    }
+    if (phaseElement) {
+        phaseElement.textContent = roundStatus;
+        phaseElement.classList.remove("phase-unavailable", "phase-upcoming", "phase-live", "phase-completed");
+        phaseElement.classList.add(`phase-${roundStatus.toLowerCase()}`);
+    }
+    if (fixturesCount) fixturesCount.textContent = String(totalMatches);
+    if (playersCount) playersCount.textContent = String(participantIds.size);
+    if (byeCount) byeCount.textContent = "\u2014"; // Byes not tracked in this endpoint
+
+    // Update headings
+    if (headingA) {
+        headingA.innerHTML = `
+            <span class="grp-title">
+                <span class="grp-chip safe">${escapeHTML(gwLabel)}</span>
+                <span class="grp-vs">//</span>
+                <span class="grp-chip danger">MATCHES</span>
+            </span>
+            <span class="grp-count" data-match-count>${totalMatches} ${totalMatches === 1 ? "MATCH" : "MATCHES"}</span>
+        `;
+        headingA.setAttribute("aria-label", `${gwLabel} matches \u2014 ${totalMatches} ${totalMatches === 1 ? "match" : "matches"}`);
+    }
+    if (headingB) {
+        headingB.innerHTML = `
+            <span class="grp-title">
+                <span class="grp-chip normal">BYE</span>
+                <span class="grp-vs">//</span>
+                <span class="grp-chip normal">NO MATCH</span>
+            </span>
+            <span class="grp-count">0 SURVIVORS</span>
+        `;
+    }
+
+    // Render matches
+    const matchNumbers = new Map(matches.map((match, index) => [String(match.match_id), index + 1]));
+
+    if (totalMatches === 0) {
+        groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
+    } else {
+        const matchSections = [
+            { key: "live", title: "LIVE MATCHES", matches: liveMatches },
+            { key: "upcoming", title: "UPCOMING MATCHES", matches: upcomingMatches },
+            { key: "completed", title: "COMPLETED MATCHES", matches: matches.filter(m => m.status === "COMPLETED") }
+        ].filter(section => section.matches.length > 0);
+
+        groupA.innerHTML = matchSections.map(section => `
+            <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
+                <header class="match-status-heading">
+                    <h3>${section.title}</h3>
+                    <span>${section.matches.length} ${section.matches.length === 1 ? "FIXTURE" : "FIXTURES"}</span>
+                </header>
+                <div class="match-status-grid">
+                    ${section.matches.map(match =>
+                        renderForestMatchCard(match, matchNumbers.get(String(match.match_id)))
+                    ).join("")}
+                </div>
+            </section>
+        `).join("");
+    }
+
+    groupB.innerHTML = `<div class="group-message">Bye information not available for Chapter III matches.</div>`;
+
+    groupA.removeAttribute("aria-busy");
+    groupB.removeAttribute("aria-busy");
+}
+
+function renderMatchCenterUnavailable() {
+    const groupA = document.getElementById("groupA-list");
+    const groupB = document.getElementById("groupB-list");
+    if (groupA) {
+        groupA.innerHTML = `<div class="group-message">Match data is unavailable. Please try again later.</div>`;
+        groupA.removeAttribute("aria-busy");
+    }
+    if (groupB) {
+        groupB.innerHTML = `<div class="group-message">Match data is unavailable. Please try again later.</div>`;
+        groupB.removeAttribute("aria-busy");
+    }
+}
+
+function renderForestMatchCard(match, number = 0) {
+    const matchNumber = number
+        ? `MATCH ${String(number).padStart(2, "0")}`
+        : `MATCH #${escapeHTML(match.match_id)}`;
+    const status = String(match.status || "PENDING").trim().toUpperCase();
+    const statusClass = status.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "pending";
+    const pointsA = match.points_a;
+    const pointsB = match.points_b;
+    const bothScored = pointsA !== null && pointsB !== null;
+    const isCompleted = status === "COMPLETED";
+    const isDraw = match.is_draw === true;
+    const winnerId = match.winner_id;
+
+    const playerAName = match.player_a_name || `Player ${match.player_a_id}`;
+    const playerBName = match.player_b_name || `Player ${match.player_b_id}`;
+
+    function formatPoints(points) {
+        if (points === null || points === undefined) return { value: "\u2014", pending: true };
+        return { value: String(points), pending: false };
+    }
+
+    function playerMarkup(name, playerId, points, isWinner, isDraw) {
+        const formattedPoints = formatPoints(points);
+        const result = isCompleted && !isDraw && isWinner ? "winner" : (isCompleted && isDraw ? "draw" : "");
+        const resultClass = result ? `is-${result}` : "";
+        const resultTag = isCompleted && !isDraw
+            ? (isWinner ? `<span class="match-result-tag winner">WINNER</span>` : `<span class="match-result-tag loser">LOSER</span>`)
+            : (isDraw ? `<span class="match-result-tag draw">DRAW</span>` : "");
+
+        return `
+            <div class="match-player ${resultClass}" data-player-id="${escapeHTML(playerId)}">
+                <span class="match-avatar" aria-hidden="true">${escapeHTML(getInitials(name))}</span>
+                <span class="match-name">${escapeHTML(name)}</span>
+                ${resultTag}
+                <div class="match-vitals">
+                    <span class="match-points ${formattedPoints.pending ? "is-pending" : ""}">
+                        <strong>${escapeHTML(formattedPoints.value)}</strong>
+                        <small>PTS</small>
+                    </span>
+                </div>
+            </div>
+        `;
+    }
+
+    const isWinnerA = winnerId && String(match.player_a_id) === winnerId;
+    const isWinnerB = winnerId && String(match.player_b_id) === winnerId;
+
+    return `
+        <article class="match-card match-card--forest${isDraw ? " match-card--draw" : ""}" data-match-id="${escapeHTML(match.match_id)}" data-match-status="${statusClass}" data-winner-id="${escapeHTML(winnerId || "")}">
+            <div class="match-card-head">
+                <span class="match-number">${matchNumber}</span>
+                <span class="match-card-meta">
+                    ${isDraw ? '<span class="match-draw-badge">DRAW</span>' : ""}
+                    <span class="match-badge ${statusClass}">${escapeHTML(status)}</span>
+                </span>
+            </div>
+            <div class="match-body">
+                ${playerMarkup(playerAName, match.player_a_id, pointsA, isWinnerA, isDraw)}
+                <div class="match-vs${isDraw ? " is-draw" : ""}" aria-hidden="true">${isDraw ? "DRAW" : "VS"}</div>
+                ${playerMarkup(playerBName, match.player_b_id, pointsB, isWinnerB, isDraw)}
+            </div>
+        </article>
+    `;
+}
+
+function renderMatchHistory() {
+    const grid = document.getElementById("matchHistoryGrid");
+    if (!grid) return;
+
+    if (!forestMatchesLoaded || !forestMatchesData) {
+        grid.innerHTML = `
+            <div class="match-history-loading">
+                <span class="loading-spinner" aria-hidden="true"></span>
+                <span>Loading match history&hellip;</span>
+            </div>
+        `;
+        return;
+    }
+
+    const selectedGw = getSelectedHistoryGw();
+    const gameweeks = Array.isArray(forestMatchesData.gameweeks) ? forestMatchesData.gameweeks : [];
+    const filteredGws = selectedGw === "all"
+        ? gameweeks.filter(gw => gw.is_complete && gw.completed_match_count > 0)
+        : gameweeks.filter(gw => Number(gw.gw_number) === Number(selectedGw) && gw.is_complete && gw.completed_match_count > 0);
+
+    if (filteredGws.length === 0) {
+        const label = selectedGw === "all" ? "any completed round" : `GW${selectedGw}`;
+        grid.innerHTML = `<div class="match-history-empty">No completed fixtures found for ${escapeHTML(label)}.</div>`;
+        return;
+    }
+
+    // Sort by gameweek descending (latest first)
+    filteredGws.sort((a, b) => Number(b.gw_number) - Number(a.gw_number));
+
+    grid.innerHTML = filteredGws.map(gw => {
+        const gwLabel = `GW${gw.gw_number}`;
+        const completedMatches = (gw.matches || []).filter(m => m.status === "COMPLETED");
+        return `
+            <section class="match-history-gw" data-gw="${gw.gw_number}" aria-labelledby="history-gw-${gw.gw_number}-title">
+                <header class="match-history-gw-header">
+                    <h3 id="history-gw-${gw.gw_number}-title" class="match-history-gw-title">${gwLabel}</h3>
+                    <span class="match-history-gw-meta">${completedMatches.length} ${completedMatches.length === 1 ? "completed fixture" : "completed fixtures"}</span>
+                </header>
+                <div class="match-history-gw-grid">
+                    ${completedMatches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+                </div>
+            </section>
+        `;
+    }).join("");
+}
+
+// Bind event listeners for match center selectors
+function bindMatchCenterSelectors() {
+    const matchCenterSelect = document.getElementById("matchCenterGwSelect");
+    if (matchCenterSelect) {
+        matchCenterSelect.addEventListener("change", () => {
+            renderMatchCenter();
+        });
+    }
+
+    const historySelect = document.getElementById("matchHistoryGwSelect");
+    if (historySelect) {
+        historySelect.addEventListener("change", () => {
+            renderMatchHistory();
+        });
+    }
+}
+
 // P1 (Chapter III): official public Forest ranking. Source of truth is the
 // trusted /api/forest-public cohort (forestPlayersById, exactly 14 when
 // forestPublicLoaded) ranked by forest-ranking.js (Survival Points desc,
@@ -1103,7 +1464,16 @@ function switchTab(tabName) {
     });
 
     if (tabName === "matchups") {
-        renderMatchups();
+        if (!forestMatchesLoaded) {
+            loadForestMatches().then(() => {
+                renderMatchCenter();
+                renderMatchHistory();
+            });
+        } else {
+            renderMatchCenter();
+            renderMatchHistory();
+        }
+        bindMatchCenterSelectors();
     }
 
     if (window.scrollY > 0) {
@@ -2353,6 +2723,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (window.__cfRefresh) {
         try { window.__cfRefresh(); } catch (error) { console.error("CF refresh after Forest load failed:", error); }
     }
+
+    // P5: Load Forest matches for Match Center & Match History
+    window.__forestMatchesReady = loadForestMatches();
+    await window.__forestMatchesReady;
 
     syncPageLabels();
     syncPointsNote();
