@@ -29,10 +29,10 @@ test("Forest admin feature flag is disabled by default and blocks endpoints befo
     const { isForestAdminEnabled } = require("../api/_lib/forest-admin");
     assert.equal(isForestAdminEnabled(), false);
 
-    const previewHandler = require("../api/admin/forest/preview-ranking");
-    const generateHandler = require("../api/admin/forest/generate-fixtures");
-    const tiebreakHandler = require("../api/admin/forest/record-tiebreak-stats");
-    const resolveTieHandler = require("../api/admin/forest/resolve-tie");
+    const previewHandler = require("../api/_lib/forest/preview-ranking");
+    const generateHandler = require("../api/_lib/forest/generate-fixtures");
+    const tiebreakHandler = require("../api/_lib/forest/record-tiebreak-stats");
+    const resolveTieHandler = require("../api/_lib/forest/resolve-tie");
 
     for (const [handler, method] of [
       [previewHandler, "POST"],
@@ -149,7 +149,7 @@ test("renderRankingPreview displays total_fpl_points and boundary tie status", (
 test("preview-ranking API calls only forest_preview_survival_ranking", () => {
   const fs = require("node:fs");
   const path = require("node:path");
-  const handler = fs.readFileSync(path.join(__dirname, "..", "api", "admin", "forest", "preview-ranking.js"), "utf8");
+  const handler = fs.readFileSync(path.join(__dirname, "..", "api", "_lib", "forest", "preview-ranking.js"), "utf8");
 
   assert.match(handler, /forest_preview_survival_ranking/);
   assert.doesNotMatch(handler, /forest_generate_h2h_fixtures/);
@@ -172,7 +172,7 @@ test("renderRankingPreview handles 14 players with TOP7 and BOTTOM7 groups", () 
 test("preview-ranking API has no write operations", () => {
   const fs = require("node:fs");
   const path = require("node:path");
-  const handler = fs.readFileSync(path.join(__dirname, "..", "api", "admin", "forest", "preview-ranking.js"), "utf8");
+  const handler = fs.readFileSync(path.join(__dirname, "..", "api", "_lib", "forest", "preview-ranking.js"), "utf8");
 
   assert.doesNotMatch(handler, /INSERT/i);
   assert.doesNotMatch(handler, /UPDATE/i);

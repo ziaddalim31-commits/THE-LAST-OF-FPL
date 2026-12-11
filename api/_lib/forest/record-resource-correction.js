@@ -7,7 +7,7 @@ const {
   requireForestAdmin,
   resolveForestGameweek,
   callForestRpc
-} = require("../../_lib/forest-admin");
+} = require("../forest-admin");
 
 const VALID_RESOURCE_TYPES = ["MEDKIT", "ANTIDOTE"];
 const VALID_INVENTORY_BUCKETS = ["ACTUAL", "PENDING"];

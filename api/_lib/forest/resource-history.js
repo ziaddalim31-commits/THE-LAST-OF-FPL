@@ -1,6 +1,6 @@
 "use strict";
 
-const { requireAppEnv } = require("../../_lib/env");
+const { requireAppEnv } = require("../env");
 
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
@@ -11,7 +11,7 @@ const {
   requireForestAdmin,
   resolveForestGameweek,
   parsePositiveInt
-} = require("../../_lib/forest-admin");
+} = require("../forest-admin");
 
 const VALID_RESOURCE_TYPES = new Set(["MEDKIT", "ANTIDOTE"]);
 const VALID_TRANSACTION_TYPES = new Set([

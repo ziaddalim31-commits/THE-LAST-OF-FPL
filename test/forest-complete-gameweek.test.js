@@ -1,6 +1,8 @@
 "use strict";
 
-// P30: mocked unit tests for api/admin/forest/complete-gameweek.js.
+// P30: mocked unit tests for api/_lib/forest/complete-gameweek.js
+// (served at POST /api/admin/forest/complete-gameweek via the catch-all
+// router in api/admin/forest/[...action].js).
 // No network, no database: global.fetch is replaced with a router over
 // the in-repo PostgREST patterns (auth verify, gameweeks read, matches
 // read, cohort read, conditional PATCH with return=representation).
@@ -46,7 +48,7 @@ function loadHandler({ flag = "true", router }) {
 
   const libPath = path.join(__dirname, "..", "api", "_lib", "forest-admin.js");
   const envPath = path.join(__dirname, "..", "api", "_lib", "env.js");
-  const handlerPath = path.join(__dirname, "..", "api", "admin", "forest", "complete-gameweek.js");
+  const handlerPath = path.join(__dirname, "..", "api", "_lib", "forest", "complete-gameweek.js");
   for (const p of [handlerPath, libPath, envPath]) delete require.cache[require.resolve(p)];
 
   const handler = require(handlerPath);

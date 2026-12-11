@@ -1,6 +1,6 @@
 "use strict";
 
-const { requireAppEnv } = require("../../_lib/env");
+const { requireAppEnv } = require("../env");
 
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
@@ -10,7 +10,7 @@ const {
   send,
   requireForestAdmin,
   resolveForestGameweek
-} = require("../../_lib/forest-admin");
+} = require("../forest-admin");
 
 async function supabaseRequest(path) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {

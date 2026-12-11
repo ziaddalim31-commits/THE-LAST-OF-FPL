@@ -6,7 +6,7 @@ const {
   parsePositiveInt,
   requireForestAdmin,
   callForestRpc
-} = require("../../_lib/forest-admin");
+} = require("../forest-admin");
 
 module.exports = async function handler(req, res) {
   const admin = await requireForestAdmin(req, res, { method: "POST" });

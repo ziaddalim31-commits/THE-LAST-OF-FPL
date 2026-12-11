@@ -6,7 +6,7 @@
 // ENABLE_FOREST_ADMIN flag + authenticated site-admin token).
 // Chapter III only: chapter_key = 'CHAPTER_III_FOREST'.
 
-const { requireAppEnv } = require("../../_lib/env");
+const { requireAppEnv } = require("../env");
 
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
@@ -15,7 +15,7 @@ const SUPABASE_SERVICE_ROLE_KEY = APP_ENV.serviceRoleKey;
 const {
   send,
   requireForestAdmin
-} = require("../../_lib/forest-admin");
+} = require("../forest-admin");
 
 const CHAPTER_KEY = "CHAPTER_III_FOREST";
 

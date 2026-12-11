@@ -11,7 +11,7 @@
 // write, and the transition itself is a conditional PATCH
 // (id + current status) so concurrent repeats cannot double-apply.
 
-const { requireAppEnv } = require("../../_lib/env");
+const { requireAppEnv } = require("../env");
 
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
@@ -22,7 +22,7 @@ const {
   parseJsonBody,
   requireForestAdmin,
   resolveForestGameweek
-} = require("../../_lib/forest-admin");
+} = require("../forest-admin");
 
 const ELIGIBLE_STATUSES = ["PENDING", "IN_PROGRESS"];
 
