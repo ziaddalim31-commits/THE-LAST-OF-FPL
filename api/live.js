@@ -135,6 +135,21 @@ async function getElementTypes(deadline) {
     return { ok: true, data, stale: false };
 }
 
+async function getFixtures(gw, deadline) {
+    const result = await fplFetch(`/fixtures/?event=${gw}`, deadline);
+    if (!result.ok) return result;
+    if (!Array.isArray(result.data) || result.data.length === 0) {
+        return { ok: false, status: 502, error: "fixtures_unavailable" };
+    }
+    const unfinished = result.data.filter(fixture => fixture.finished !== true);
+    return {
+        ok: true,
+        count: result.data.length,
+        finished: unfinished.length === 0,
+        unfinished_count: unfinished.length
+    };
+}
+
 async function getLiveElements(gw, deadline) {
     const now = Date.now();
     const cached = cache.live.get(gw);
@@ -327,7 +342,10 @@ module.exports = async function handler(req, res) {
         }
     }
 
-    const liveResult = await getLiveElements(gw, deadline);
+    const [liveResult, fixturesResult] = await Promise.all([
+        getLiveElements(gw, deadline),
+        getFixtures(gw, deadline)
+    ]);
 
     if (!liveResult.ok) {
         return send(res, 503, {
@@ -413,8 +431,17 @@ module.exports = async function handler(req, res) {
         };
     }
 
+    if (!fixturesResult.ok) {
+        return send(res, 503, {
+            ok: false,
+            error: "fixtures_data_unavailable",
+            detail: fixturesResult.error || "unknown",
+            gw
+        });
+    }
+
     const status = deriveStatus(event);
-    const final = Boolean(event && event.finished && event.data_checked);
+    const final = Boolean(event && event.finished && event.data_checked && fixturesResult.finished);
 
     send(res, 200, {
         ok: true,
@@ -423,6 +450,9 @@ module.exports = async function handler(req, res) {
         status,
         final,
         data_checked: Boolean(event && event.data_checked),
+        fixtures_finished: fixturesResult.finished,
+        fixtures_count: fixturesResult.count,
+        unfinished_fixtures_count: fixturesResult.unfinished_count,
         provisional: !final,
         stale,
         updated_at: new Date(liveResult.at).toISOString(),
@@ -433,7 +463,10 @@ module.exports = async function handler(req, res) {
             "Captain multiplier is capped at x2. Bench Boost and Triple Captain bonuses are not applied.",
             "Transfer hits (entry_history.event_transfers_cost) are deducted.",
             "Automatic substitutions are not applied by this tournament scoring model.",
-            ...(final ? [] : ["FPL has not marked this gameweek as fully checked; results cannot be approved yet."])
+            ...(event && event.finished && event.data_checked && !fixturesResult.finished
+                ? ["At least one FPL fixture is not marked finished; results cannot be approved yet."]
+                : []),
+            ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."])
         ]
     }, "public, s-maxage=30, stale-while-revalidate=60");
 };
