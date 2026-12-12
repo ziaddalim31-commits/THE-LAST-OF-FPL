@@ -352,8 +352,10 @@ async function finalizeChapter(gameweek) {
   if (!Array.isArray(updated) || updated.length !== 1) {
     throw new Error("FOREST_FINAL_CHAPTER_PAUSE_MARKER_FAILED");
   }
+  const cronPause = await callRpc("forest_pause_chapter_iii_automation", {});
   return {
     status: "CHAPTER_COMPLETE_PAUSED",
+    cron: cronPause,
     snapshot,
     final_standings: standings,
     next_action: "WAIT_FOR_NEXT_CHAPTER_RULES"
@@ -480,9 +482,11 @@ module.exports = async function handler(req, res) {
       ? chapterFinalization[0].metadata || {}
       : {};
     if (chapterMeta.chapter_status === "PAUSED_WAITING_FOR_NEXT_CHAPTER_RULES") {
+      const cronPause = await callRpc("forest_pause_chapter_iii_automation", {});
       return send(res, 200, {
         success: true,
         status: "CHAPTER_PAUSED",
+        cron: cronPause,
         chapter: CHAPTER_KEY,
         completed_gameweek: 22,
         paused_at: chapterMeta.chapter_paused_at || null,
