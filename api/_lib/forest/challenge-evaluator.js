@@ -31,9 +31,9 @@ function readElement(liveElements, elementId) {
   return liveElements && liveElements[String(elementId)] || null;
 }
 
-function readElementType(elementTypes, typeId) {
-  if (elementTypes instanceof Map) return elementTypes.get(Number(typeId)) || null;
-  return elementTypes && elementTypes[String(typeId)] || null;
+function readElementTypeByElement(elementTypes, elementId) {
+  if (elementTypes instanceof Map) return elementTypes.get(Number(elementId)) ?? null;
+  return elementTypes && elementTypes[String(elementId)] ?? null;
 }
 
 function getPlayerStats(liveElements, elementId) {
@@ -69,9 +69,8 @@ function evaluateTeam(team, liveElements, elementTypes) {
     if (!position || !elementId) throw new Error("FOREST_CHALLENGE_PICK_INVALID");
 
     const stats = getPlayerStats(liveElements, elementId);
-    const elementType = readElementType(elementTypes, pick.element_type ?? team.elementTypesByElement?.[elementId]);
-    const typeId = asNumber(pick.element_type ?? team.elementTypesByElement?.[elementId]);
-    if (!elementType && typeId === null) throw new Error("FOREST_CHALLENGE_ELEMENT_TYPE_MISSING");
+    const typeId = asNumber(pick.element_type ?? readElementTypeByElement(elementTypes, elementId));
+    if (typeId === null) throw new Error("FOREST_CHALLENGE_ELEMENT_TYPE_MISSING");
 
     const item = {
       elementId,
