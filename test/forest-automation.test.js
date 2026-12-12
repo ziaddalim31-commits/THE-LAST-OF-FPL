@@ -17,7 +17,8 @@ const {
   requireFinalLive,
   getLivePlayer,
   buildH2HResults,
-  buildChallengeData
+  buildChallengeData,
+  hasCompleteScheduledAssignments
 } = automation._test;
 
 test("cron authentication accepts only the configured secret", () => {
@@ -112,4 +113,21 @@ test("challenge data builder combines each assigned player's picks and live play
   assert.equal(data.liveElements["1"].stats.total_points, 5);
   assert.equal(data.elementTypes["1"], 1);
   assert.throws(() => buildChallengeData([{ id: 9, player_id: 2 }], live), /FPL_PLAYER_MAPPING_OR_DATA_MISSING/);
+});
+
+test("scheduled challenge coverage must match every expected challenge exactly once", () => {
+  const schedule = [{ challenge_id: 21 }, { challenge_id: 22 }];
+  assert.equal(hasCompleteScheduledAssignments(schedule, [
+    { challenge_id: 22 }, { challenge_id: 21 }
+  ]), true);
+  assert.equal(hasCompleteScheduledAssignments(schedule, [
+    { challenge_id: 21 }
+  ]), false);
+  assert.equal(hasCompleteScheduledAssignments(schedule, [
+    { challenge_id: 21 }, { challenge_id: 22 }, { challenge_id: 23 }
+  ]), false);
+  assert.equal(hasCompleteScheduledAssignments(schedule, [
+    { challenge_id: 21 }, { challenge_id: 21 }
+  ]), false);
+  assert.equal(hasCompleteScheduledAssignments([], []), false);
 });
