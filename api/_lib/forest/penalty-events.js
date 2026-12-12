@@ -162,7 +162,7 @@ function matchFixturesToPremierLeague(fixtures, teams, matches) {
       const matchKickoff = parsePremierLeagueKickoff(match.kickoff);
       const period = String(match.period || "").toLowerCase().replace(/[\\s_-]/g, "");
       return id && !usedMatchIds.has(id) &&
-        (!period || period === "fulltime") &&
+        period === "fulltime" &&
         getTeamId(match, "homeTeam") === homeCode &&
         getTeamId(match, "awayTeam") === awayCode &&
         Number.isFinite(matchKickoff) && Math.abs(matchKickoff - kickoff) <= 36 * 60 * 60 * 1000;
