@@ -132,6 +132,7 @@ module.exports = async function handler(req, res) {
           deadline_at: assignment.deadline_at,
           created_at: assignment.created_at,
           results_processed_at: assignment.results_processed_at,
+          results_payload: assignment.results_payload,
           results_idempotency_key: assignment.results_idempotency_key
         },
         challenge: {
