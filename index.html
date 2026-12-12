@@ -1189,6 +1189,13 @@
 (function () {
     "use strict";
     var state = { survival: "ALL", infection: "ALL", sort: "rank" };
+    // Local HTML escaping for profile facts. This script is an isolated IIFE
+    // and must not depend on helpers declared inside other page scripts.
+    function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+    }
     // Resolvers read the validated public Forest cohort loaded by
     // script.js from /api/forest-public. Players outside the cohort
     // are never included in the base list.
@@ -1196,10 +1203,14 @@
         var m = window.forestPlayersById;
         return m && typeof m.get === "function" ? (m.get(String(pid)) || null) : null;
     }
-    var cfSurvivalOf = function (p) { var e = forestEntry(p.id); return e ? e.survival_status : null; };
-    var cfInfectionOf = function (p) { var e = forestEntry(p.id); return e ? e.infection_status : null; };
-    function spOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.survival_points)) ? Number(e.survival_points) : 0; }
-    function forestRankOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.rank)) ? Number(e.rank) : 0; }
+    // Ranking entries are normalized by forest-ranking.js and carry both
+    // id and player_id, official rank, hearts, and Chapter III fields.
+    // Do not re-resolve raw public-registry rows by p.id: those rows use
+    // player_id and otherwise make every status filter match zero players.
+    var cfSurvivalOf = function (p) { return p ? p.survival_status : null; };
+    var cfInfectionOf = function (p) { return p ? p.infection_status : null; };
+    function spOf(p) { return p && Number.isFinite(Number(p.survival_points)) ? Number(p.survival_points) : 0; }
+    function forestRankOf(p) { return p && Number.isFinite(Number(p.rank)) ? Number(p.rank) : 0; }
     function playerName(id) {
         var e = forestEntry(id);
         return e && e.name ? e.name : "Unknown survivor";
@@ -1208,16 +1219,18 @@
     // Base list: ONLY the official 14-player Forest cohort.
     // No Chapter II roster fields are used. Chapter II players never appear.
     function baseCohortList() {
-        var m = window.forestPlayersById;
-        if (!m || typeof m.values !== "function") return [];
-        var arr = [];
-        m.forEach(function (v) { if (v && Number.isFinite(Number(v.player_id))) arr.push(v); });
-        return arr;
+        // Use the same validated, 14-player official ranking as Standings.
+        // Raw forestPlayersById values are not renderStandings entries and
+        // do not carry the normalized id/rank fields required by the UI.
+        if (typeof getForestRankingEntries !== "function") return null;
+        return getForestRankingEntries();
     }
 
     function effectiveList() {
         var q = ((document.getElementById("playerSearch") || {}).value || "").trim().toLowerCase();
-        var list = baseCohortList().filter(function (p) {
+        var base = baseCohortList();
+        if (base === null) return null;
+        var list = base.filter(function (p) {
             var name = p.name || "";
             return name.toLowerCase().includes(q);
         });
@@ -1263,6 +1276,16 @@
         var list = effectiveList();
         renderStandings(list);
         renderSurvivorCards(list);
+        if (list === null) {
+            var unavailableCount = document.getElementById("survivorDossierCount");
+            if (unavailableCount) unavailableCount.textContent = "— SURVIVORS DISPLAYED";
+            var unavailableMatches = document.getElementById("cfMatchCount");
+            if (unavailableMatches) unavailableMatches.textContent = "";
+            var unavailableNote = document.getElementById("cfUnavailableNote");
+            if (unavailableNote) unavailableNote.hidden = !(state.survival !== "ALL" || state.infection !== "ALL");
+            annotateCards();
+            return;
+        }
         if (state.sort !== "rank") {
             var ids = sortedForDisplay(list).map(function (p) { return p.player_id; });
             reorderNodes(document.getElementById("survivorCards"), ".survivor-card", ids);
@@ -1300,62 +1323,6 @@
         annotateCards();
     }
     function queueApply() { setTimeout(applyCf, 0); }
-
-    // Event bindings
-    document.addEventListener("DOMContentLoaded", function () {
-        var searchInput = document.getElementById("playerSearch");
-        if (searchInput) searchInput.addEventListener("input", queueApply);
-        document.querySelectorAll('[data-cf-survival]').forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                state.survival = this.getAttribute("data-cf-survival");
-                document.querySelectorAll('[data-cf-survival]').forEach(function (b) {
-                    b.classList.toggle("cf-active", b === btn);
-                    b.setAttribute("aria-pressed", String(b === btn));
-                });
-                queueApply();
-            });
-        });
-        document.querySelectorAll('[data-cf-infection]').forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                state.infection = this.getAttribute("data-cf-infection");
-                document.querySelectorAll('[data-cf-infection]').forEach(function (b) {
-                    b.classList.toggle("cf-active", b === btn);
-                    b.setAttribute("aria-pressed", String(b === btn));
-                });
-                queueApply();
-            });
-        });
-        var sortSelect = document.getElementById("cfSort");
-        if (sortSelect) sortSelect.addEventListener("change", function () {
-            state.sort = this.value;
-            queueApply();
-        });
-        var resetBtn = document.getElementById("cfReset");
-        if (resetBtn) resetBtn.addEventListener("click", function () {
-            state.survival = "ALL"; state.infection = "ALL"; state.sort = "rank";
-            document.querySelectorAll('[data-cf-survival]').forEach(function (b) {
-                b.classList.toggle("cf-active", b.getAttribute("data-cf-survival") === "ALL");
-                b.setAttribute("aria-pressed", String(b.getAttribute("data-cf-survival") === "ALL"));
-            });
-            document.querySelectorAll('[data-cf-infection]').forEach(function (b) {
-                b.classList.toggle("cf-active", b.getAttribute("data-cf-infection") === "ALL");
-                b.setAttribute("aria-pressed", String(b.getAttribute("data-cf-infection") === "ALL"));
-            });
-            if (sortSelect) sortSelect.value = "rank";
-            queueApply();
-        });
-        // React to forest-public-settled event from script.js
-        window.addEventListener("forest-public-settled", function (e) {
-            if (e && e.detail && e.detail.loaded) {
-                // Enable survival-points sort when Forest data is loaded
-                var spOpt = document.querySelector('#cfSort option[value="survival-points"]');
-                if (spOpt) { spOpt.disabled = false; spOpt.textContent = "Survival Points · high to low"; }
-            }
-            queueApply();
-        });
-        // Initial apply
-        queueApply();
-    });
 
     /* ---------- Season H2H history from the existing public tables ---------- */
     var histCache = null, histPromise = null;
@@ -1419,12 +1386,29 @@
         body.innerHTML = '<p class="cf-loading">Loading survivor profile…</p>';
         if (!dlg.open) dlg.showModal();
 
+        try {
         // P3: wait for the public Forest cohort so Chapter III rows bind real
         // values; otherwise they keep honest placeholders. No Chapter II fallback.
         if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
-            try { await window.__forestPublicReady; } catch (e) { /* fall through to placeholders */ }
+            var forestReadyTimer = null;
+            try {
+                await Promise.race([
+                    window.__forestPublicReady,
+                    new Promise(resolve => {
+                        forestReadyTimer = setTimeout(resolve, 10000);
+                    })
+                ]);
+            } catch (e) {
+                /* The availability check below renders a clear fallback. */
+            } finally {
+                if (forestReadyTimer !== null) clearTimeout(forestReadyTimer);
+            }
         }
         fe = window.forestPublicLoaded === true ? forestEntry(playerId) : null;
+        if (!fe) {
+            body.innerHTML = '<p class="cf-na" role="status">Survivor profile is temporarily unavailable because the Forest registry could not be loaded. Please close this window and try again.</p>';
+            return;
+        }
 
         // Infection Loss Streak from Forest API (consecutive_losses field).
         // Only meaningful for INFECTED/MUTATED players; CLEAN survivors show "—".
@@ -1500,6 +1484,10 @@
             + '</section>';
 
         body.innerHTML = registryHtml + forestHtml + inventoryHtml + historyHtml;
+        } catch (error) {
+            console.error("Survivor profile failed to load:", error);
+            body.innerHTML = '<p class="cf-na" role="alert">We could not load this survivor profile. Please try again in a moment.</p>';
+        }
     }
     function completedOf(m) { return String(m.status || "").toUpperCase() === "COMPLETED"; }
 
