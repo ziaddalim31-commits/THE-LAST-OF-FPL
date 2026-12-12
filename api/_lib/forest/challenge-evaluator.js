@@ -116,7 +116,7 @@ function evaluateTeam(team, liveElements, elementTypes) {
   };
 }
 
-function challengeAchievement(code, team) {
+function challengeAchievement(code, team, penaltyScorerElementIds) {
   const starters = team.starters;
   const bench = team.bench;
   const has = (predicate) => starters.some(predicate);
@@ -147,6 +147,10 @@ function challengeAchievement(code, team) {
       return starters.reduce((sum, p) => sum + p.stats.totalPoints * (p.multiplier || 1), 0) >= 70;
     case "THE_DOUBLE_IMPACT":
       return has(p => p.stats.totalPoints >= 15);
+    case "THE_PENALTY_HUNTER": {
+      const scorers = new Set((penaltyScorerElementIds || []).map(Number));
+      return has(p => scorers.has(Number(p.elementId)));
+    }
     case "THE_FINAL_PREDATOR":
       return false; // Assigned after comparing all eligible entries.
     case "THE_PENALTY_HUNTER":
@@ -188,7 +192,7 @@ function resolveCompetitiveWinner(achievers) {
   return { winnerEntryId: top.entryId, exception: null };
 }
 
-function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, liveElements, elementTypes }) {
+function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, liveElements, elementTypes, penaltyScorerElementIds, penaltySourceVerified }) {
   const code = String(challengeCode || "").trim().toUpperCase();
   if (!CHALLENGES.has(code)) throw new Error("FOREST_CHALLENGE_CODE_UNSUPPORTED");
   if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
@@ -207,16 +211,9 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
     playerIds.add(playerId);
   }
 
-  if (code === "THE_PENALTY_HUNTER") {
-    return {
-      status: "MANUAL_VERIFICATION_REQUIRED",
-      challenge_code: code,
-      results: [],
-      exception: {
-        code: "FPL_PUBLIC_API_CANNOT_CONFIRM_SUCCESSFUL_PENALTY_SCORER",
-        action_required: "OWNER_VERIFICATION"
-      }
-    };
+  if (code === "THE_PENALTY_HUNTER" &&
+      (penaltySourceVerified !== true || !Array.isArray(penaltyScorerElementIds))) {
+    throw new Error("FOREST_PENALTY_DATA_UNVERIFIED");
   }
 
   const evaluated = entries.map(entry => {
@@ -229,7 +226,7 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
   let results = evaluated.map(item => ({
     entry_id: item.entryId,
     player_id: item.playerId,
-    achieved: challengeAchievement(code, item),
+    achieved: challengeAchievement(code, item, penaltyScorerElementIds),
     competitive_win: false
   }));
 
