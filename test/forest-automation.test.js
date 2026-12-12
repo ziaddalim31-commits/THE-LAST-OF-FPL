@@ -100,6 +100,10 @@ test("challenge data builder combines each assigned player's picks and live play
     elementTypes: { "1": 1 }
   };
   const live = {
+    penalty_source: {
+      verified: true,
+      penalty_scorer_element_ids: [101, 202]
+    },
     players: {
       [playerId]: {
         fpl_entry_id: FPL_LINKS[playerId],
@@ -114,6 +118,8 @@ test("challenge data builder combines each assigned player's picks and live play
   assert.equal(data.teamsByPlayerId[playerId].picksPayload.picks.length, 15);
   assert.equal(data.liveElements["1"].stats.total_points, 5);
   assert.equal(data.elementTypes["1"], 1);
+  assert.deepEqual(data.penaltyScorerElementIds, [101, 202]);
+  assert.equal(data.penaltySourceVerified, true);
   assert.throws(() => buildChallengeData([{ id: 9, player_id: 2 }], live), /FPL_PLAYER_MAPPING_OR_DATA_MISSING/);
 });
 
