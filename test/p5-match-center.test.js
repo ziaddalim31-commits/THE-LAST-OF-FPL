@@ -570,7 +570,9 @@ test("renderMatchHistory: filters by selected gameweek", () => {
 
 test("API endpoint only accepts GET method", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const path = require("path");
+    const apiPath = path.resolve(__dirname, "../api/forest-matches.js");
+    const apiContent = fs.readFileSync(apiPath, "utf8");
     assert.ok(apiContent.includes('req.method !== "GET"'), "API should check for GET method");
     assert.ok(apiContent.includes("METHOD_NOT_ALLOWED"), "API should return METHOD_NOT_ALLOWED for non-GET");
 });
