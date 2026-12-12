@@ -693,5 +693,8 @@ module.exports._test = {
   buildChallengeData,
   hasCompleteScheduledAssignments,
   latestValidDeadline,
-  buildFinalStandings
+  buildFinalStandings,
+  buildChallengeReviewNote,
+  recordChallengeReview,
+  processChallenges
 };
