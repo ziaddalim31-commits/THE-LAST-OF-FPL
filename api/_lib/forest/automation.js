@@ -308,8 +308,8 @@ async function ensureNextGameweek(gameweek) {
   if (!hasCompleteScheduledAssignments(expectedChallenges, createdAssignments)) {
     throw new Error("FOREST_NEXT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
   }
-  if (assignmentResult && assignmentResult.summary &&
-      Array.isArray(assignmentResult.summary.errors) &&
+  if (!assignmentResult || assignmentResult.unavailable || assignmentResult.success !== true ||
+      !assignmentResult.summary || !Array.isArray(assignmentResult.summary.errors) ||
       assignmentResult.summary.errors.length > 0) {
     throw new Error("FOREST_NEXT_GAMEWEEK_ASSIGNMENT_ERRORS");
   }
@@ -477,6 +477,12 @@ module.exports = async function handler(req, res) {
         p_actor_user_id: null,
         p_actor_label: ACTOR
       });
+    }
+    const verifiedCurrentAssignments = await dbRequest(
+      `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${gameweek.id}`
+    );
+    if (!hasCompleteScheduledAssignments(currentSchedule, verifiedCurrentAssignments)) {
+      throw new Error("FOREST_CURRENT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
     }
 
     const states = await dbRequest(
