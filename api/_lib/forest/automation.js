@@ -514,10 +514,14 @@ module.exports = async function handler(req, res) {
       const finalization = finalizationByGameweek.get(Number(row.id));
       const assignments = assignmentsByGameweek.get(Number(row.id)) || [];
       const scheduledChallenges = scheduledChallengesByGameweek.get(Number(row.gw_number)) || [];
+      const finalChapterNeedsPause = Number(row.gw_number) === 22 &&
+        (!finalization || finalization.status !== "SNAPSHOTTED" ||
+         (finalization.metadata || {}).chapter_status !== "PAUSED_WAITING_FOR_NEXT_CHAPTER_RULES");
       if (["PENDING", "IN_PROGRESS"].includes(status) ||
           !finalization || !finalization.h2h_confirmed_at ||
           !hasCompleteScheduledAssignments(scheduledChallenges, assignments) ||
-          assignments.some(item => !item.results_processed_at)) {
+          assignments.some(item => !item.results_processed_at) ||
+          finalChapterNeedsPause) {
         candidate = row;
         break;
       }
