@@ -21,6 +21,8 @@ jobs:
       - name: Syntax-check API files
         run: |
           node --check admin/admin.js
+          node --check script.js
+          node --check live-standing.js
           node --check api/live.js
           node --check api/admin.js
           node --check api/admin/preview.js
