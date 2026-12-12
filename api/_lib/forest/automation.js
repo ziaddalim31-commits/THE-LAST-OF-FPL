@@ -15,6 +15,7 @@ const { evaluateChallengeAssignment } = require("./challenge-evaluator");
 const APP_ENV = requireAppEnv();
 const SUPABASE_URL = APP_ENV.url;
 const SERVICE_ROLE_KEY = APP_ENV.serviceRoleKey;
+if (!SERVICE_ROLE_KEY) throw new Error("SERVICE_ROLE_KEY_REQUIRED");
 const CHAPTER = "CHAPTER III — THE FOREST";
 const CHAPTER_KEY = "CHAPTER_III_FOREST";
 const ACTOR = "FPL_AUTOMATION";
@@ -68,6 +69,15 @@ function parseBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string" && req.body.trim()) return JSON.parse(req.body);
   return {};
+
+module.exports._test = {
+  constantTimeEqual,
+  isAuthorized,
+  requireFinalLive,
+  getLivePlayer,
+  buildH2HResults,
+  buildChallengeData
+};
 }
 
 function requireFinalLive(payload, gwNumber) {
