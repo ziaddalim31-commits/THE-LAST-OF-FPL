@@ -1,0 +1,416 @@
+"use strict";
+
+// Scheduled Chapter III Forest orchestration endpoint.
+// Protected by a dedicated cron secret; it does not accept browser admin JWTs.
+// Every write is delegated to existing transactional, idempotent Supabase RPCs.
+
+const crypto = require("crypto");
+const { requireAppEnv } = require("../env");
+const { serviceRoleHeaders } = require("../supabase-headers");
+const { invokeLiveHandler } = require("../invoke-live-handler");
+const liveHandler = require("../../live");
+const FPL_LINKS = require("../../../data/fpl-links.json");
+const { evaluateChallengeAssignment } = require("./challenge-evaluator");
+
+const APP_ENV = requireAppEnv();
+const SUPABASE_URL = APP_ENV.url;
+const SERVICE_ROLE_KEY = APP_ENV.serviceRoleKey;
+const CHAPTER = "CHAPTER III — THE FOREST";
+const CHAPTER_KEY = "CHAPTER_III_FOREST";
+const ACTOR = "FPL_AUTOMATION";
+
+function send(res, status, body) {
+  return res.status(status).json(body);
+}
+
+function constantTimeEqual(left, right) {
+  const a = Buffer.from(String(left || ""));
+  const b = Buffer.from(String(right || ""));
+  return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b);
+}
+
+function isAuthorized(req) {
+  const expected = process.env.FOREST_AUTOMATION_SECRET;
+  if (!expected) return false;
+  const header = req.headers["x-forest-automation-secret"];
+  const authorization = String(req.headers.authorization || "");
+  const bearer = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  return constantTimeEqual(header, expected) || constantTimeEqual(bearer, expected);
+}
+
+async function dbRequest(path, options = {}) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: options.method || "GET",
+    headers: serviceRoleHeaders(SERVICE_ROLE_KEY, {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }),
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error("FOREST_DATABASE_REQUEST_FAILED");
+    error.status = response.status;
+    error.detail = data;
+    throw error;
+  }
+  return data;
+}
+
+async function callRpc(name, payload) {
+  return dbRequest(`rpc/${name}`, {
+    method: "POST",
+    body: payload
+  });
+}
+
+function parseBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string" && req.body.trim()) return JSON.parse(req.body);
+  return {};
+}
+
+function requireFinalLive(payload, gwNumber) {
+  if (!payload || payload.ok !== true) {
+    throw new Error(`FPL_LIVE_UNAVAILABLE_GW${gwNumber}`);
+  }
+  if (Number(payload.gw) !== Number(gwNumber)) throw new Error("FPL_GAMEWEEK_MISMATCH");
+  if (payload.final !== true || payload.data_checked !== true ||
+      payload.fixtures_finished !== true || payload.stale === true) {
+    const error = new Error("FPL_GAMEWEEK_NOT_FULLY_FINAL");
+    error.detail = {
+      gw: payload.gw,
+      status: payload.status,
+      final: payload.final,
+      data_checked: payload.data_checked,
+      fixtures_finished: payload.fixtures_finished,
+      stale: payload.stale,
+      unfinished_fixtures_count: payload.unfinished_fixtures_count
+    };
+    throw error;
+  }
+  return payload;
+}
+
+async function loadGameweek(gwNumber) {
+  const rows = await dbRequest(
+    `gameweeks?select=id,gw_number,chapter,status&gw_number=eq.${Number(gwNumber)}`
+  );
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error("FOREST_GAMEWEEK_NOT_UNIQUE");
+  const gameweek = rows[0];
+  if (gameweek.chapter !== CHAPTER || Number(gameweek.gw_number) < 15 || Number(gameweek.gw_number) > 22) {
+    throw new Error("FOREST_GAMEWEEK_OUTSIDE_CHAPTER_III");
+  }
+  return gameweek;
+}
+
+async function markGameweekCompleted(gameweek) {
+  const status = String(gameweek.status || "").toUpperCase();
+  if (status === "COMPLETED") return { changed: false };
+  if (!["PENDING", "IN_PROGRESS"].includes(status)) {
+    throw new Error("FOREST_GAMEWEEK_STATUS_NOT_COMPLETABLE");
+  }
+  const rows = await dbRequest(
+    `gameweeks?select=id,gw_number,status&id=eq.${gameweek.id}&status=eq.${encodeURIComponent(status)}`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: { status: "COMPLETED" }
+    }
+  );
+  if (Array.isArray(rows) && rows.length === 1) return { changed: true };
+  const current = await loadGameweek(gameweek.gw_number);
+  if (String(current.status).toUpperCase() === "COMPLETED") return { changed: false, idempotent: true };
+  throw new Error("FOREST_GAMEWEEK_STATUS_RACE");
+}
+
+function getLivePlayer(live, playerId) {
+  const player = live.players && live.players[String(playerId)];
+  const expectedEntryId = FPL_LINKS[String(playerId)];
+  if (!player || !expectedEntryId || Number(player.fpl_entry_id) !== Number(expectedEntryId)) {
+    throw new Error(`FPL_PLAYER_MAPPING_OR_DATA_MISSING_${playerId}`);
+  }
+  if (player.stale === true || player.points === null || !Number.isInteger(Number(player.points)) || player.error) {
+    throw new Error(`FPL_PLAYER_SCORE_UNAVAILABLE_${playerId}`);
+  }
+  return player;
+}
+
+function buildH2HResults(matches, live, states) {
+  if (!Array.isArray(matches) || matches.length !== 7) throw new Error("FOREST_H2H_FIXTURE_COUNT_INVALID");
+  if (!Array.isArray(states) || states.length !== 14) throw new Error("FOREST_COHORT_COUNT_INVALID");
+
+  const cohort = new Set(states.map(row => String(row.player_id)));
+  const seen = new Set();
+  return matches.map(match => {
+    const a = String(match.player_a_id);
+    const b = String(match.player_b_id);
+    if (a === b || !cohort.has(a) || !cohort.has(b) || seen.has(a) || seen.has(b)) {
+      throw new Error("FOREST_H2H_FIXTURE_COVERAGE_INVALID");
+    }
+    seen.add(a);
+    seen.add(b);
+    const playerA = getLivePlayer(live, a);
+    const playerB = getLivePlayer(live, b);
+    return {
+      match_id: Number(match.id),
+      points_a: Number(playerA.points),
+      points_b: Number(playerB.points)
+    };
+  });
+}
+
+function buildChallengeData(entries, live) {
+  const teamsByPlayerId = {};
+  const liveElements = {};
+  const elementTypes = {};
+
+  for (const entry of entries) {
+    const playerId = String(entry.player_id);
+    const player = getLivePlayer(live, playerId);
+    const data = player.challenge_data;
+    if (!data || !data.picksPayload || !data.liveElements || !data.elementTypes) {
+      throw new Error(`FOREST_CHALLENGE_PLAYER_DATA_INCOMPLETE_${playerId}`);
+    }
+    teamsByPlayerId[playerId] = { picksPayload: data.picksPayload };
+    Object.assign(liveElements, data.liveElements);
+    Object.assign(elementTypes, data.elementTypes);
+  }
+  return { teamsByPlayerId, liveElements, elementTypes };
+}
+
+async function processChallenges(gameweekId, live) {
+  const assignments = await dbRequest(
+    `forest_challenge_assignments?select=id,challenge_id,results_processed_at&gameweek_id=eq.${gameweekId}&order=id.asc`
+  );
+  if (!Array.isArray(assignments) || assignments.length === 0) {
+    throw new Error("FOREST_CHALLENGE_ASSIGNMENTS_MISSING");
+  }
+
+  const outcomes = [];
+  for (const assignment of assignments) {
+    if (assignment.results_processed_at) {
+      outcomes.push({ assignment_id: assignment.id, status: "ALREADY_PROCESSED" });
+      continue;
+    }
+
+    const challengeRows = await dbRequest(
+      `forest_challenges?select=id,challenge_code,challenge_type&id=eq.${assignment.challenge_id}`
+    );
+    if (!Array.isArray(challengeRows) || challengeRows.length !== 1) {
+      throw new Error("FOREST_CHALLENGE_DEFINITION_MISSING");
+    }
+    const challenge = challengeRows[0];
+    const entries = await dbRequest(
+      `forest_challenge_entries?select=id,player_id,entry_status,result_notes&assignment_id=eq.${assignment.id}&order=id.asc`
+    );
+    if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
+
+    if (challenge.challenge_code === "THE_PENALTY_HUNTER") {
+      await dbRequest(
+        `forest_challenge_entries?assignment_id=eq.${assignment.id}&result_recorded_at=is.null`,
+        {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: { result_notes: "AUTOMATION_HOLD: owner verification required; FPL public data does not identify successful penalty scorers." }
+        }
+      );
+      outcomes.push({
+        assignment_id: assignment.id,
+        challenge_code: challenge.challenge_code,
+        status: "MANUAL_VERIFICATION_REQUIRED"
+      });
+      continue;
+    }
+
+    const data = buildChallengeData(entries, live);
+    const evaluation = evaluateChallengeAssignment({
+      challengeCode: challenge.challenge_code,
+      entries,
+      ...data
+    });
+
+    const rpcResult = await callRpc("forest_process_challenge_results", {
+      p_assignment_id: Number(assignment.id),
+      p_results: evaluation.results,
+      p_actor_user_id: null,
+      p_actor_label: ACTOR,
+      p_idempotency_key: `forest:auto:challenge:${assignment.id}`
+    });
+
+    outcomes.push({
+      assignment_id: assignment.id,
+      challenge_code: challenge.challenge_code,
+      status: evaluation.status,
+      competitive_winner_entry_id: evaluation.competitive_winner_entry_id,
+      exception: evaluation.exception || null,
+      database: rpcResult
+    });
+  }
+  return outcomes;
+}
+
+async function ensureNextGameweek(gameweek) {
+  if (Number(gameweek.gw_number) >= 22) return { status: "CHAPTER_COMPLETE" };
+  const next = await loadGameweek(Number(gameweek.gw_number) + 1);
+
+  const fixtureResult = await callRpc("forest_generate_h2h_fixtures", {
+    p_gameweek_id: Number(next.id),
+    p_actor_user_id: null,
+    p_actor_label: ACTOR
+  });
+
+  let assignmentResult = null;
+  try {
+    assignmentResult = await callRpc("forest_create_assignments_from_schedule", {
+      p_gameweek_id: Number(next.id),
+      p_actor_user_id: null,
+      p_actor_label: ACTOR
+    });
+  } catch (error) {
+    assignmentResult = {
+      unavailable: true,
+      error: error.message,
+      detail: error.detail || null
+    };
+  }
+
+  return {
+    next_gw: Number(next.gw_number),
+    fixtures: fixtureResult,
+    assignments: assignmentResult
+  };
+}
+
+async function closeEligibleTreatmentWindows(gameweeks) {
+  const finalizations = await dbRequest(
+    `chapter_gameweek_finalizations?select=gameweek_id,status&chapter_key=eq.${CHAPTER_KEY}&status=in.(OPEN,TREATMENT_CLOSED)&order=gameweek_id.asc`
+  );
+  const outcomes = [];
+
+  for (const finalization of Array.isArray(finalizations) ? finalizations : []) {
+    const gameweek = gameweeks.find(row => Number(row.id) === Number(finalization.gameweek_id));
+    if (!gameweek) continue;
+    const gwNumber = Number(gameweek.gw_number);
+
+    if (gwNumber >= 22) {
+      outcomes.push({ gw_number: gwNumber, status: "FINAL_CHAPTER_CLOSE_POLICY_REQUIRED" });
+      continue;
+    }
+
+    const nextSchedule = await dbRequest(
+      `forest_challenge_schedule?select=gw_number,deadline_at&gw_number=eq.${gwNumber + 1}`
+    );
+    const deadline = Array.isArray(nextSchedule) && nextSchedule.length === 1
+      ? new Date(nextSchedule[0].deadline_at)
+      : null;
+    if (!deadline || !Number.isFinite(deadline.getTime()) || Date.now() < deadline.getTime()) {
+      outcomes.push({ gw_number: gwNumber, status: "TREATMENT_WINDOW_OPEN" });
+      continue;
+    }
+
+    if (finalization.status === "OPEN") {
+      await callRpc("forest_close_treatment_window", {
+        p_gameweek_id: Number(gameweek.id),
+        p_actor_user_id: null,
+        p_actor_label: ACTOR
+      });
+    }
+    const snapshot = await callRpc("forest_finalize_gameweek_snapshot", {
+      p_gameweek_id: Number(gameweek.id),
+      p_actor_user_id: null,
+      p_actor_label: ACTOR
+    });
+    outcomes.push({ gw_number: gwNumber, status: "SNAPSHOTTED", snapshot });
+  }
+  return outcomes;
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return send(res, 405, { error: "METHOD_NOT_ALLOWED" });
+  }
+  if (!isAuthorized(req)) return send(res, 401, { error: "AUTOMATION_AUTH_REQUIRED" });
+
+  try {
+    const body = parseBody(req);
+    const gameweeks = await dbRequest(
+      `gameweeks?select=id,gw_number,chapter,status&gw_number=gte.15&gw_number=lte.22&order=gw_number.asc`
+    );
+    const forestGameweeks = (Array.isArray(gameweeks) ? gameweeks : [])
+      .filter(row => row.chapter === CHAPTER);
+    if (forestGameweeks.length !== 8) throw new Error("FOREST_GAMEWEEK_SCHEDULE_INCOMPLETE");
+
+    const snapshots = await closeEligibleTreatmentWindows(forestGameweeks);
+    const pending = forestGameweeks
+      .filter(row => ["PENDING", "IN_PROGRESS"].includes(String(row.status || "").toUpperCase()))
+      .sort((a, b) => Number(a.gw_number) - Number(b.gw_number));
+
+    if (pending.length === 0) {
+      return send(res, 200, {
+        success: true,
+        status: "NO_PENDING_GAMEWEEK",
+        treatment_windows: snapshots
+      });
+    }
+
+    const targetGw = body.gw_number ? Number(body.gw_number) : Number(pending[0].gw_number);
+    const gameweek = await loadGameweek(targetGw);
+    if (!["PENDING", "IN_PROGRESS", "COMPLETED"].includes(String(gameweek.status || "").toUpperCase())) {
+      throw new Error("FOREST_GAMEWEEK_STATUS_INVALID");
+    }
+
+    const matches = await dbRequest(
+      `matches?select=id,gameweek_id,player_a_id,player_b_id,status,points_a,points_b&gameweek_id=eq.${gameweek.id}&order=id.asc`
+    );
+    if (!Array.isArray(matches) || matches.length !== 7) {
+      throw new Error("FOREST_H2H_FIXTURES_MISSING_OR_INVALID");
+    }
+
+    const states = await dbRequest(
+      `chapter_player_state?select=player_id,infection_status,survival_status,hearts&chapter_key=eq.${CHAPTER_KEY}&order=player_id.asc`
+    );
+    if (!Array.isArray(states) || states.length !== 14) throw new Error("FOREST_COHORT_INCOMPLETE");
+
+    const liveResponse = await invokeLiveHandler(liveHandler, targetGw);
+    const live = requireFinalLive(liveResponse.payload, targetGw);
+    const h2hResults = buildH2HResults(matches, live, states);
+
+    await markGameweekCompleted(gameweek);
+    const h2h = await callRpc("forest_confirm_h2h_results", {
+      p_gameweek_id: Number(gameweek.id),
+      p_results: h2hResults,
+      p_actor_user_id: null,
+      p_actor_label: ACTOR,
+      p_idempotency_key: `forest:auto:h2h:${gameweek.id}`
+    });
+
+    const challengeResults = await processChallenges(Number(gameweek.id), live);
+    const nextGameweek = await ensureNextGameweek(gameweek);
+
+    return send(res, 200, {
+      success: true,
+      gw_number: targetGw,
+      gameweek_id: Number(gameweek.id),
+      fpl_finality: {
+        final: live.final,
+        data_checked: live.data_checked,
+        fixtures_finished: live.fixtures_finished,
+        stale: live.stale,
+        updated_at: live.updated_at
+      },
+      h2h,
+      challenges: challengeResults,
+      next_gameweek: nextGameweek,
+      treatment_windows: snapshots
+    });
+  } catch (error) {
+    console.error("Forest automation failed:", error);
+    return send(res, error.status && error.status >= 400 ? error.status : 409, {
+      success: false,
+      error: error.message || "FOREST_AUTOMATION_FAILED",
+      detail: error.detail || null
+    });
+  }
+};
