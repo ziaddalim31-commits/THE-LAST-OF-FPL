@@ -20,7 +20,9 @@ const {
   buildChallengeData,
   hasCompleteScheduledAssignments,
   latestValidDeadline,
-  buildFinalStandings
+  buildFinalStandings,
+  buildChallengeReviewNote,
+  recordChallengeReview
 } = automation._test;
 
 test("cron authentication accepts only the configured secret", () => {
@@ -167,4 +169,101 @@ test("final Chapter III standings rank all fourteen players and preserve tied pl
   assert.equal(standings[13].rank, 14);
   assert.throws(() => buildFinalStandings(history.slice(0, 13), players),
     /FOREST_FINAL_STANDINGS_INPUT_INCOMPLETE/);
+});
+
+test("unresolved competitive ties are audited without calling the reward RPC", async () => {
+  const calls = { rpc: 0, review: 0 };
+  const outcomes = await automation._test.processChallenges(150, {}, {
+    dbRequest: async path => {
+      if (path.startsWith("forest_challenge_assignments?")) {
+        return [{ id: 501, challenge_id: 21, results_processed_at: null }];
+      }
+      if (path.startsWith("forest_challenges?")) {
+        return [{ id: 21, challenge_code: "THE_PERFECT_HUNT", challenge_type: "ALL_SURVIVORS" }];
+      }
+      if (path.startsWith("forest_challenge_entries?")) {
+        return [{ id: 701, player_id: 1 }, { id: 702, player_id: 2 }];
+      }
+      throw new Error("Unexpected database read: " + path);
+    },
+    buildChallengeData: () => ({}),
+    evaluateChallengeAssignment: () => ({
+      status: "REVIEW_REQUIRED",
+      challenge_code: "THE_PERFECT_HUNT",
+      results: [
+        { entry_id: 701, achieved: true, competitive_win: false },
+        { entry_id: 702, achieved: true, competitive_win: false }
+      ],
+      competitive_winner_entry_id: null,
+      exception: {
+        code: "COMPETITIVE_WINNER_UNRESOLVED_TIE",
+        candidate_entry_ids: [701, 702]
+      },
+      scoring: { competitive_order: ["tournament_points", "vice_captain_points", "bench_points"] }
+    }),
+    recordChallengeReview: async (assignmentId, entries, evaluation) => {
+      calls.review++;
+      assert.equal(assignmentId, 501);
+      assert.equal(entries.length, 2);
+      assert.equal(evaluation.status, "REVIEW_REQUIRED");
+      return { status: "REVIEW_REQUIRED" };
+    },
+    callRpc: async () => {
+      calls.rpc++;
+      throw new Error("Reward RPC must not run for unresolved ties");
+    }
+  });
+
+  assert.equal(outcomes.length, 1);
+  assert.equal(outcomes[0].status, "REVIEW_REQUIRED");
+  assert.equal(calls.review, 1);
+  assert.equal(calls.rpc, 0);
+});
+
+test("review audit persists proposed achievements and notes while leaving assignment unprocessed", async () => {
+  const writes = [];
+  const evaluation = {
+    status: "REVIEW_REQUIRED",
+    challenge_code: "THE_FINAL_PREDATOR",
+    results: [
+      { entry_id: 801, achieved: true, competitive_win: false },
+      { entry_id: 802, achieved: true, competitive_win: false }
+    ],
+    exception: {
+      code: "COMPETITIVE_WINNER_UNRESOLVED_TIE",
+      candidate_entry_ids: [801, 802]
+    },
+    scoring: { competitive_order: ["tournament_points", "vice_captain_points", "bench_points"] }
+  };
+  const request = async (path, options) => {
+    writes.push({ path, options });
+    if (path.startsWith("forest_challenge_entries?")) {
+      return [{ id: Number(path.match(/id=eq\\.(\\d+)/)[1]) }];
+    }
+    if (path.startsWith("forest_challenge_assignments?")) {
+      return [{ id: 900 }];
+    }
+    throw new Error("Unexpected database write: " + path);
+  };
+
+  const result = await recordChallengeReview(900, [{ id: 801 }, { id: 802 }], evaluation, request);
+  assert.equal(result.status, "REVIEW_REQUIRED");
+  assert.equal(writes.length, 3);
+  assert.match(writes[0].options.body.result_notes, /COMPETITIVE_WINNER_REVIEW/);
+  assert.deepEqual(writes[2].options.body.results_payload, [
+    { entry_id: 801, achieved: true, competitive_win: false },
+    { entry_id: 802, achieved: true, competitive_win: false }
+  ]);
+  assert.equal(Object.hasOwn(writes[2].options.body, "results_processed_at"), false);
+});
+
+test("review notes explicitly require manual resolution and no competitive bonus", () => {
+  const note = JSON.parse(buildChallengeReviewNote({
+    challenge_code: "THE_PERFECT_HUNT",
+    exception: { code: "COMPETITIVE_WINNER_UNRESOLVED_TIE", candidate_entry_ids: [1, 2] },
+    scoring: { competitive_order: ["tournament_points", "vice_captain_points", "bench_points"] }
+  }));
+  assert.equal(note.status, "REVIEW_REQUIRED");
+  assert.equal(note.competitive_winner_entry_id, null);
+  assert.deepEqual(note.exception.candidate_entry_ids, [1, 2]);
 });
