@@ -44,11 +44,16 @@ module.exports = async function handler(req, res) {
       return send(res, 400, { error: "INVALID_GAMEWEEK", allowed_range: [15, 22] });
     }
 
-    const chapterFilter = encodeURIComponent(CHAPTER_LABEL);
-    const gwFilter = gwNumber === null ? "&gw_number=gte.15&gw_number=lte.22" : `&gw_number=eq.${gwNumber}`;
-    const gameweeks = await supabaseRequest(
-      `gameweeks?select=id,gw_number,status,chapter&chapter=eq.${chapterFilter}${gwFilter}&order=gw_number.asc`
-    );
+    const gameweekParams = new URLSearchParams();
+    gameweekParams.set("select", "id,gw_number,status,chapter");
+    gameweekParams.set("chapter", `eq.${CHAPTER_LABEL}`);
+    if (gwNumber === null) {
+      gameweekParams.set("and", "(gw_number.gte.15,gw_number.lte.22)");
+    } else {
+      gameweekParams.set("gw_number", `eq.${gwNumber}`);
+    }
+    gameweekParams.set("order", "gw_number.asc");
+    const gameweeks = await supabaseRequest(`gameweeks?${gameweekParams.toString()}`);
 
     const validGameweeks = (Array.isArray(gameweeks) ? gameweeks : []).filter((row) =>
       row && Number.isFinite(Number(row.id)) && Number.isFinite(Number(row.gw_number))
