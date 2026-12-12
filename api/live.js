@@ -14,6 +14,7 @@ const FPL_BASE = "https://fantasy.premierleague.com/api";
 const LIVE_TTL_MS = 45 * 1000;
 const PICKS_TTL_MS = 15 * 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
+const ELEMENTS_TTL_MS = 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 6000;
 const TOTAL_BUDGET_MS = 8000;
 const PICK_CONCURRENCY = 4;
@@ -22,7 +23,8 @@ const PICK_GAP_MS = 180;
 const cache = {
     live: new Map(),
     picks: new Map(),
-    events: { at: 0, data: null }
+    events: { at: 0, data: null },
+    elementTypes: { at: 0, data: null }
 };
 
 const USER_AGENT =
@@ -102,6 +104,37 @@ function chooseCurrentEvent(events) {
     );
 }
 
+async function getElementTypes(deadline) {
+    const now = Date.now();
+    if (cache.elementTypes.data && now - cache.elementTypes.at < ELEMENTS_TTL_MS) {
+        return { ok: true, data: cache.elementTypes.data, stale: false };
+    }
+
+    const result = await fplFetch("/elements/", deadline);
+    if (!result.ok) {
+        if (cache.elementTypes.data) {
+            return { ok: true, data: cache.elementTypes.data, stale: true };
+        }
+        return result;
+    }
+
+    if (!Array.isArray(result.data) || result.data.length === 0) {
+        return { ok: false, status: 502, error: "element_metadata_invalid" };
+    }
+    const data = new Map();
+    for (const player of result.data) {
+        const id = Number(player.id);
+        const elementType = Number(player.element_type);
+        if (Number.isInteger(id) && id > 0 && Number.isInteger(elementType)) {
+            data.set(id, elementType);
+        }
+    }
+    if (data.size === 0) return { ok: false, status: 502, error: "element_metadata_empty" };
+
+    cache.elementTypes = { at: now, data };
+    return { ok: true, data, stale: false };
+}
+
 async function getLiveElements(gw, deadline) {
     const now = Date.now();
     const cached = cache.live.get(gw);
@@ -120,9 +153,10 @@ async function getLiveElements(gw, deadline) {
     const elements = new Map();
     for (const row of result.data.elements || []) {
         const stats = row.stats || {};
-        elements.set(row.id, {
+        elements.set(Number(row.id), {
             points: Number(stats.total_points) || 0,
-            minutes: Number(stats.minutes) || 0
+            minutes: Number(stats.minutes) || 0,
+            stats
         });
     }
 
@@ -315,8 +349,19 @@ module.exports = async function handler(req, res) {
         deadline
     );
 
+    const elementTypesResult = await getElementTypes(deadline);
+    if (!elementTypesResult.ok) {
+        return send(res, 503, {
+            ok: false,
+            error: "element_metadata_unavailable",
+            detail: elementTypesResult.error || "unknown",
+            gw
+        });
+    }
+
+    const elementTypes = elementTypesResult.data;
     const players = {};
-    let stale = Boolean(liveResult.stale || eventsResult.stale);
+    let stale = Boolean(liveResult.stale || eventsResult.stale || elementTypesResult.stale);
 
     for (const { playerId, entryId } of entries) {
         const picksResult = picksResults.get(entryId);
@@ -332,13 +377,37 @@ module.exports = async function handler(req, res) {
 
         if (picksResult.stale) stale = true;
         const score = scoreEntry(picksResult.data, liveResult.elements);
+        const challengeLiveElements = {};
+        const challengeElementTypes = {};
+        const challengePicks = [];
 
+        for (const pick of picksResult.data.picks || []) {
+            const elementId = Number(pick.element);
+            const liveElement = liveResult.elements.get(elementId);
+            const elementType = elementTypes.get(elementId);
+            if (!liveElement || !liveElement.stats || !elementType) continue;
+
+            challengeLiveElements[String(elementId)] = { stats: liveElement.stats };
+            challengeElementTypes[String(elementId)] = elementType;
+            challengePicks.push({ ...pick, element_type: elementType });
+        }
+
+        const challengeDataComplete = challengePicks.length === 15;
         players[playerId] = {
             fpl_entry_id: entryId,
             points: score.points,
             on_field: score.onField,
             vice_captain_points: score.vice_captain_points,
             bench_points: score.bench_points,
+            challenge_data: challengeDataComplete ? {
+                picksPayload: {
+                    ...picksResult.data,
+                    picks: challengePicks
+                },
+                liveElements: challengeLiveElements,
+                elementTypes: challengeElementTypes
+            } : null,
+            challenge_data_error: challengeDataComplete ? null : "challenge_player_data_incomplete",
             stale: Boolean(picksResult.stale),
             error: score.error
         };
