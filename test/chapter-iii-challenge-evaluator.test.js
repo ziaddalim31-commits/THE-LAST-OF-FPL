@@ -127,18 +127,33 @@ test("Final Predator awards achievement to all top scorers but no unique bonus o
   assert.equal(result.status, "REVIEW_REQUIRED");
 });
 
-test("Penalty Hunter is held for owner verification instead of being guessed from FPL points", () => {
+test("Penalty Hunter identifies a starting-XI player from verified penalty scorer element IDs", () => {
+  const data = combineTeams([
+    [1, 100, {}],
+    [2, 200, {}]
+  ]);
   const result = evaluateChallengeAssignment({
     challengeCode: "THE_PENALTY_HUNTER",
-    entries: [{ id: 11, player_id: 1 }],
-    teamsByPlayerId: {},
-    liveElements: {},
-    elementTypes: {}
+    entries: [{ id: 11, player_id: 1 }, { id: 12, player_id: 2 }],
+    ...data,
+    penaltyScorerElementIds: [103],
+    penaltySourceVerified: true
   });
 
-  assert.equal(result.status, "MANUAL_VERIFICATION_REQUIRED");
-  assert.equal(result.exception.action_required, "OWNER_VERIFICATION");
-  assert.deepEqual(result.results, []);
+  assert.deepEqual(result.results.map(item => item.achieved), [true, false]);
+  assert.equal(result.results[0].competitive_win, true);
+  assert.equal(result.competitive_winner_entry_id, 11);
+});
+
+test("Penalty Hunter fails closed when the Premier League event feed is unverified", () => {
+  const data = combineTeams([[1, 100, {}]]);
+  assert.throws(() => evaluateChallengeAssignment({
+    challengeCode: "THE_PENALTY_HUNTER",
+    entries: [{ id: 11, player_id: 1 }],
+    ...data,
+    penaltyScorerElementIds: [],
+    penaltySourceVerified: false
+  }), /FOREST_PENALTY_DATA_UNVERIFIED/);
 });
 
 test("missing picks or live elements block evaluation", () => {
