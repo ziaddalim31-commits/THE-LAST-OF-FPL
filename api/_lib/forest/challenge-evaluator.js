@@ -33,7 +33,7 @@ function readElement(liveElements, elementId) {
 
 function readElementTypeByElement(elementTypes, elementId) {
   if (elementTypes instanceof Map) return elementTypes.get(Number(elementId)) ?? null;
-  return elementTypes && elementTypes[String(elementId)] ?? null;
+  return (elementTypes && elementTypes[String(elementId)]) ?? null;
 }
 
 function getPlayerStats(liveElements, elementId) {
