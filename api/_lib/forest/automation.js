@@ -297,9 +297,12 @@ async function finalizeChapter(gameweek) {
   if (!finalization.h2h_confirmed_at) throw new Error("FOREST_FINAL_CHAPTER_H2H_NOT_CONFIRMED");
 
   const assignments = await dbRequest(
-    `forest_challenge_assignments?select=id,results_processed_at&gameweek_id=eq.${Number(gameweek.id)}`
+    `forest_challenge_assignments?select=id,challenge_id,results_processed_at&gameweek_id=eq.${Number(gameweek.id)}`
   );
-  if (!Array.isArray(assignments) || assignments.length === 0 ||
+  const expectedChallenges = await dbRequest(
+    `forest_challenge_schedule?select=challenge_id&gw_number=eq.22`
+  );
+  if (!hasCompleteScheduledAssignments(expectedChallenges, assignments) ||
       assignments.some(row => !row.results_processed_at)) {
     throw new Error("FOREST_FINAL_CHAPTER_CHALLENGES_INCOMPLETE");
   }
