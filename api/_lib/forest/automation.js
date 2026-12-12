@@ -70,14 +70,6 @@ function parseBody(req) {
   if (typeof req.body === "string" && req.body.trim()) return JSON.parse(req.body);
   return {};
 
-module.exports._test = {
-  constantTimeEqual,
-  isAuthorized,
-  requireFinalLive,
-  getLivePlayer,
-  buildH2HResults,
-  buildChallengeData
-};
 }
 
 function requireFinalLive(payload, gwNumber) {
@@ -483,4 +475,14 @@ module.exports = async function handler(req, res) {
       detail: error.detail || null
     });
   }
+};
+
+
+module.exports._test = {
+  constantTimeEqual,
+  isAuthorized,
+  requireFinalLive,
+  getLivePlayer,
+  buildH2HResults,
+  buildChallengeData
 };
