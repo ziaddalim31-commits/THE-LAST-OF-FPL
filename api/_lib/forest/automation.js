@@ -224,10 +224,19 @@ function buildChallengeReviewNote(evaluation) {
 }
 
 async function recordChallengeReview(assignmentId, entries, evaluation, request = dbRequest) {
-  const resultPayload = evaluation.results.map(item => ({
+  const evaluationAudit = {
+    status: "REVIEW_REQUIRED",
+    competitive_resolution: "UNRESOLVED",
+    exception: evaluation.exception || null,
+    comparison_order: evaluation.scoring?.competitive_order || [],
+    candidate_entry_ids: evaluation.exception?.candidate_entry_ids || [],
+    competitive_winner_entry_id: null
+  };
+  const resultPayload = evaluation.results.map((item, index) => ({
     entry_id: Number(item.entry_id),
     achieved: item.achieved === true,
-    competitive_win: false
+    competitive_win: false,
+    ...(index === 0 ? { evaluation_audit: evaluationAudit } : {})
   }));
   const note = buildChallengeReviewNote(evaluation);
   for (const entry of entries) {
