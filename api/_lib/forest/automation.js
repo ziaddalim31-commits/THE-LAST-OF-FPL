@@ -266,6 +266,26 @@ async function processChallenges(gameweekId, live) {
   return outcomes;
 }
 
+function buildFinalStandings(history, players) {
+  if (!Array.isArray(history) || !Array.isArray(players) ||
+      history.length !== 14 || players.length !== 14) {
+    throw new Error("FOREST_FINAL_STANDINGS_INPUT_INCOMPLETE");
+  }
+  const names = new Map(players.map(row => [Number(row.id), row.name]));
+  const sorted = history.map(row => ({
+    player_id: Number(row.player_id),
+    player_name: names.get(Number(row.player_id)) || "Unknown",
+    survival_points: Number(row.survival_points_total) || 0
+  })).sort((a, b) => b.survival_points - a.survival_points);
+  let rank = 0;
+  let priorPoints = null;
+  return sorted.map((row, index) => {
+    if (priorPoints === null || row.survival_points !== priorPoints) rank = index + 1;
+    priorPoints = row.survival_points;
+    return { rank, ...row };
+  });
+}
+
 async function finalizeChapter(gameweek) {
   if (Number(gameweek.gw_number) !== 22) throw new Error("FOREST_FINAL_CHAPTER_GAMEWEEK_REQUIRED");
 
@@ -316,19 +336,7 @@ async function finalizeChapter(gameweek) {
   if (!Array.isArray(players) || players.length !== 14) {
     throw new Error("FOREST_FINAL_CHAPTER_PLAYER_NAMES_INCOMPLETE");
   }
-  const names = new Map(players.map(row => [Number(row.id), row.name]));
-  const sorted = history.map(row => ({
-    player_id: Number(row.player_id),
-    player_name: names.get(Number(row.player_id)) || "Unknown",
-    survival_points: Number(row.survival_points_total) || 0
-  })).sort((a, b) => b.survival_points - a.survival_points);
-  let rank = 0;
-  let priorPoints = null;
-  const standings = sorted.map((row, index) => {
-    if (priorPoints === null || row.survival_points !== priorPoints) rank = index + 1;
-    priorPoints = row.survival_points;
-    return { rank, ...row };
-  });
+  const standings = buildFinalStandings(history, players);
 
   finalization = (await dbRequest(
     `chapter_gameweek_finalizations?select=gameweek_id,status,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`
@@ -660,5 +668,6 @@ module.exports._test = {
   buildH2HResults,
   buildChallengeData,
   hasCompleteScheduledAssignments,
-  latestValidDeadline
+  latestValidDeadline,
+  buildFinalStandings
 };
