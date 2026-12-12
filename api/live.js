@@ -7,6 +7,7 @@ require("./_lib/env").requireAppEnv(process.env, { requireSupabase: false });
 // No Supabase client, no credentials, no writes of any kind.
 
 const FPL_LINKS = require("../data/fpl-links.json");
+const { getPenaltyScorerElementIds } = require("./_lib/forest/penalty-events");
 
 const GW_MIN = 1;
 const GW_MAX = 38;
@@ -16,7 +17,7 @@ const PICKS_TTL_MS = 15 * 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
 const ELEMENTS_TTL_MS = 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 6000;
-const TOTAL_BUDGET_MS = 8000;
+const TOTAL_BUDGET_MS = 25000;
 const PICK_CONCURRENCY = 4;
 const PICK_GAP_MS = 180;
 
@@ -24,7 +25,8 @@ const cache = {
     live: new Map(),
     picks: new Map(),
     events: { at: 0, data: null },
-    elementTypes: { at: 0, data: null }
+    elementTypes: { at: 0, data: null },
+    bootstrap: { at: 0, data: null }
 };
 
 const USER_AGENT =
@@ -104,6 +106,23 @@ function chooseCurrentEvent(events) {
     );
 }
 
+async function getBootstrap(deadline) {
+    const now = Date.now();
+    if (cache.bootstrap.data && now - cache.bootstrap.at < ELEMENTS_TTL_MS) {
+        return { ok: true, data: cache.bootstrap.data, stale: false };
+    }
+    const result = await fplFetch("/bootstrap-static/", deadline);
+    if (!result.ok) {
+        if (cache.bootstrap.data) return { ok: true, data: cache.bootstrap.data, stale: true };
+        return result;
+    }
+    if (!Array.isArray(result.data.teams) || !Array.isArray(result.data.elements)) {
+        return { ok: false, status: 502, error: "bootstrap_metadata_invalid" };
+    }
+    cache.bootstrap = { at: now, data: { teams: result.data.teams, elements: result.data.elements } };
+    return { ok: true, data: cache.bootstrap.data, stale: false };
+}
+
 async function getElementTypes(deadline) {
     const now = Date.now();
     if (cache.elementTypes.data && now - cache.elementTypes.at < ELEMENTS_TTL_MS) {
@@ -146,7 +165,8 @@ async function getFixtures(gw, deadline) {
         ok: true,
         count: result.data.length,
         finished: unfinished.length === 0,
-        unfinished_count: unfinished.length
+        unfinished_count: unfinished.length,
+        fixtures: result.data
     };
 }
 
@@ -441,6 +461,38 @@ module.exports = async function handler(req, res) {
     }
 
     const final = Boolean(event && event.finished && event.data_checked && fixturesResult.finished);
+    let penaltySource = {
+        verified: false,
+        provider: "PREMIER_LEAGUE_MATCH_EVENTS",
+        error: "not_required_for_this_gameweek",
+        penalty_scorer_element_ids: []
+    };
+    if (final && gw === 20) {
+        const bootstrapResult = await getBootstrap(deadline);
+        if (bootstrapResult.ok) {
+            penaltySource = await getPenaltyScorerElementIds({
+                fixtures: fixturesResult.fixtures,
+                teams: bootstrapResult.data.teams,
+                elements: bootstrapResult.data.elements,
+                deadline
+            });
+            if (bootstrapResult.stale) {
+                penaltySource = {
+                    ...penaltySource,
+                    verified: false,
+                    error: "FPL_BOOTSTRAP_METADATA_STALE"
+                };
+            }
+        } else {
+            penaltySource.error = bootstrapResult.error || "FPL_BOOTSTRAP_METADATA_UNAVAILABLE";
+        }
+    } else if (gw !== 20) {
+        penaltySource = {
+            verified: true,
+            provider: "NOT_REQUIRED",
+            penalty_scorer_element_ids: []
+        };
+    }
     const status = final
         ? "FINAL"
         : (event && event.finished && event.data_checked) || (event && event.finished)
@@ -461,6 +513,7 @@ module.exports = async function handler(req, res) {
         stale,
         updated_at: new Date(liveResult.at).toISOString(),
         source: "fantasy.premierleague.com",
+        penalty_source: penaltySource,
         players,
         warnings: [
             "Tournament scoring uses the starting XI only; bench points are excluded except for the official tie-break.",
