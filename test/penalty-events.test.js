@@ -77,6 +77,13 @@ test("matches FPL fixtures to Premier League fixtures by official team IDs and k
   assert.equal(matchFixturesToPremierLeague(fixtures, teams, matches)[0].match_id, 999);
   assert.throws(() => matchFixturesToPremierLeague(fixtures, teams, []),
     /PENALTY_SOURCE_MATCH_MAPPING_AMBIGUOUS/);
+  assert.throws(() => matchFixturesToPremierLeague(fixtures, teams, [{
+    matchId: 1000,
+    kickoff: "2026-12-12 15:00:00",
+    period: "SecondHalf",
+    homeTeam: { id: 3 },
+    awayTeam: { id: 14 }
+  }]), /PENALTY_SOURCE_MATCH_MAPPING_AMBIGUOUS/);
 });
 
 test("official Premier League event lookup returns FPL element IDs only after full fixture coverage", async () => {
