@@ -42,3 +42,19 @@ test("LIVE STANDING rejects duplicate or missing cohort IDs", () => {
     assert.throws(() => buildRows([{ id: "1" }, { id: "1" }], { "1": { points: 10 } }, new Map(), false), /present and unique/);
     assert.throws(() => buildRows([{ name: "No ID" }], {}, new Map(), false), /present and unique/);
 });
+
+test("Vercel static assembly includes the LIVE STANDING browser helper", () => {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const assembler = fs.readFileSync(path.resolve(__dirname, "../shared/assemble/assemble.js"), "utf8");
+    assert.ok(assembler.includes("'live-standing.js'"), "The browser helper must be copied into the Vercel public output");
+});
+
+test("LIVE STANDING browser scripts parse without syntax errors", () => {
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const helper = fs.readFileSync(path.resolve(__dirname, "../live-standing.js"), "utf8");
+    const main = fs.readFileSync(path.resolve(__dirname, "../script.js"), "utf8");
+    assert.doesNotThrow(() => new Function(helper));
+    assert.doesNotThrow(() => new Function(main));
+});
