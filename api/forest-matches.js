@@ -1,11 +1,9 @@
 "use strict";
 
 const APP_ENV = require("./_lib/env").requireAppEnv();
-const { serviceRoleHeaders } = require("./_lib/supabase-headers");
-
 const SUPABASE_URL = APP_ENV.url;
-const SUPABASE_KEY = APP_ENV.serviceRoleKey;
-if (!SUPABASE_KEY) throw new Error("SERVICE_ROLE_KEY_REQUIRED");
+const SUPABASE_KEY = APP_ENV.publishableKey;
+if (!SUPABASE_KEY) throw new Error("PUBLISHABLE_KEY_REQUIRED");
 
 const CHAPTER_KEY = "CHAPTER_III_FOREST";
 const CHAPTER_LABEL = "CHAPTER III — THE FOREST";
@@ -18,7 +16,7 @@ function send(res, status, data) {
 
 async function supabaseRequest(path) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: serviceRoleHeaders(SUPABASE_KEY, { "Content-Type": "application/json" })
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }
   });
   const result = await response.json().catch(() => null);
   if (!response.ok) {
