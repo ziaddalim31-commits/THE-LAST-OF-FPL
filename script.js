@@ -1874,8 +1874,9 @@ function renderLiveStanding() {
         return;
     }
 
-    const matches = Array.isArray(currentMatches) ? currentMatches : [];
-    if (!matchesLoadedFromDatabase || !matches.length) {
+    const gwData = findGameweekData(gw);
+    const matches = gwData && Array.isArray(gwData.matches) ? gwData.matches : [];
+    if (!forestMatchesLoaded || !matches.length) {
         showMessage("Current gameweek fixtures are not available yet.");
         return;
     }
