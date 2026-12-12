@@ -1189,6 +1189,13 @@
 (function () {
     "use strict";
     var state = { survival: "ALL", infection: "ALL", sort: "rank" };
+    // Local HTML escaping for profile facts. This script is an isolated IIFE
+    // and must not depend on helpers declared inside other page scripts.
+    function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+    }
     // Resolvers read the validated public Forest cohort loaded by
     // script.js from /api/forest-public. Players outside the cohort
     // are never included in the base list.
