@@ -24,6 +24,21 @@ function getMatchId(match) {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+function parsePremierLeagueKickoff(value) {
+  if (typeof value !== "string") return new Date(value).getTime();
+  const normalized = value.includes("T") ? value : value.replace(" ", "T");
+  const utc = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(normalized) ? normalized : normalized + "Z";
+  return new Date(utc).getTime();
+}
+
+function hasCompleteMatchEventCoverage(payload) {
+  return Boolean(
+    payload && payload.homeTeam && payload.awayTeam &&
+    Array.isArray(payload.homeTeam.goals) &&
+    Array.isArray(payload.awayTeam.goals)
+  );
+}
+
 function getPlayerId(event) {
   const candidates = [
     event && event.playerId,
@@ -144,8 +159,10 @@ function matchFixturesToPremierLeague(fixtures, teams, matches) {
     }
     const candidates = matches.filter(match => {
       const id = getMatchId(match);
-      const matchKickoff = new Date(match.kickoff).getTime();
+      const matchKickoff = parsePremierLeagueKickoff(match.kickoff);
+      const period = String(match.period || "").toLowerCase().replace(/[\\s_-]/g, "");
       return id && !usedMatchIds.has(id) &&
+        (!period || period === "fulltime") &&
         getTeamId(match, "homeTeam") === homeCode &&
         getTeamId(match, "awayTeam") === awayCode &&
         Number.isFinite(matchKickoff) && Math.abs(matchKickoff - kickoff) <= 36 * 60 * 60 * 1000;
@@ -208,6 +225,9 @@ async function getPenaltyScorerElementIds({
     const eventPayloads = await mapWithConcurrency(mapped, MATCH_EVENT_CONCURRENCY, item =>
       fetchJson(`${PL_BASE}/api/v1/matches/${item.match_id}/events`, { fetchImpl, deadline })
     );
+    if (!eventPayloads.every(hasCompleteMatchEventCoverage)) {
+      throw new Error("PENALTY_SOURCE_MATCH_EVENT_COVERAGE_INCOMPLETE");
+    }
     const scorerCodes = new Set(eventPayloads.flatMap(collectPenaltyPlayerIds));
     const codeToElement = new Map();
     for (const element of elements) {
@@ -243,6 +263,8 @@ async function getPenaltyScorerElementIds({
 module.exports = {
   asArrayPayload,
   getPlayerId,
+  parsePremierLeagueKickoff,
+  hasCompleteMatchEventCoverage,
   isSuccessfulPenaltyGoal,
   collectPenaltyPlayerIds,
   seasonStartYear,
