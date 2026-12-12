@@ -321,6 +321,14 @@ async function ensureNextGameweek(gameweek) {
   };
 }
 
+function latestValidDeadline(scheduleRows) {
+  if (!Array.isArray(scheduleRows) || scheduleRows.length === 0) return null;
+  const timestamps = scheduleRows
+    .map(row => new Date(row && row.deadline_at).getTime())
+    .filter(value => Number.isFinite(value));
+  return timestamps.length ? new Date(Math.max(...timestamps)) : null;
+}
+
 async function closeEligibleTreatmentWindows(gameweeks) {
   const finalizations = await dbRequest(
     `chapter_gameweek_finalizations?select=gameweek_id,status&chapter_key=eq.${CHAPTER_KEY}&status=in.(OPEN,TREATMENT_CLOSED)&order=gameweek_id.asc`
@@ -340,9 +348,7 @@ async function closeEligibleTreatmentWindows(gameweeks) {
     const nextSchedule = await dbRequest(
       `forest_challenge_schedule?select=gw_number,deadline_at&gw_number=eq.${gwNumber + 1}`
     );
-    const deadline = Array.isArray(nextSchedule) && nextSchedule.length === 1
-      ? new Date(nextSchedule[0].deadline_at)
-      : null;
+    const deadline = latestValidDeadline(nextSchedule);
     if (!deadline || !Number.isFinite(deadline.getTime()) || Date.now() < deadline.getTime()) {
       outcomes.push({ gw_number: gwNumber, status: "TREATMENT_WINDOW_OPEN" });
       continue;
@@ -534,5 +540,6 @@ module.exports._test = {
   getLivePlayer,
   buildH2HResults,
   buildChallengeData,
-  hasCompleteScheduledAssignments
+  hasCompleteScheduledAssignments,
+  latestValidDeadline
 };
