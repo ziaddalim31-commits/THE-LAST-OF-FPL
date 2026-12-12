@@ -1,14 +1,16 @@
 "use strict";
 
-// CHAPTER III — THE FOREST: public read-only endpoint (P24, TEST-approved scope).
+// CHAPTER III — THE FOREST: public read-only endpoint (P24, P6 TEST-approved scope).
 // GET only. Returns ONLY the owner-approved public fields: player names/ids,
 // survival + infection status, hearts, medkits/antidotes (+pending), critical
 // wins, Survival Points totals (summed server-side from the authoritative
 // survival_points_ledger), and challenge information with PROCESSED results
-// only (result_recorded_at IS NOT NULL). Never exposes: service-role secrets,
-// admin/actor ids, idempotency keys, raw ledger/transaction rows, result
-// notes, or any admin-only metadata. No writes; no Forest admin gating (public
-// by design) but the strict TEST/production env selection of _lib/env applies.
+// only (result_recorded_at IS NOT NULL). Includes scheduled challenges from
+// forest_challenge_schedule merged with assignments. Never exposes:
+// service-role secrets, admin/actor ids, idempotency keys, raw ledger/transaction
+// rows, result notes, or any admin-only metadata. No writes; no Forest admin
+// gating (public by design) but the strict TEST/production env selection of
+// _lib/env applies.
 
 const APP_ENV = require("./_lib/env").requireAppEnv();
 const { serviceRoleHeaders } = require("./_lib/supabase-headers");
@@ -54,6 +56,22 @@ function nonNegativeInt(value) {
   return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0;
 }
 
+function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt) {
+  const now = new Date();
+  if (!assignment) {
+    return "UNASSIGNED";
+  }
+  if (assignment.results_processed_at) {
+    return "COMPLETED";
+  }
+  const opensAt = assignment.opens_at || scheduleOpensAt;
+  const deadlineAt = assignment.deadline_at || scheduleDeadlineAt;
+  if (opensAt && new Date(opensAt) > now) {
+    return "SCHEDULED";
+  }
+  return "ACTIVE";
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -66,7 +84,7 @@ module.exports = async function handler(req, res) {
   );
 
   try {
-    const [states, ledger, assignments, entries, gameweekRows] = await Promise.all([
+    const [states, ledger, assignments, entries, gameweekRows, scheduleRows] = await Promise.all([
       supabaseRequest(
         "chapter_player_state?select=player_id,survival_status,infection_status,hearts,medkits,antidotes,pending_antidotes,critical_h2h_wins,win_streak_wins,consecutive_losses" +
           `&chapter_key=eq.${CHAPTER_KEY}&order=player_id.asc`
@@ -75,7 +93,7 @@ module.exports = async function handler(req, res) {
         `survival_points_ledger?select=player_id,points&chapter_key=eq.${CHAPTER_KEY}`
       ),
       supabaseRequest(
-        "forest_challenge_assignments?select=id,gameweek_id,opens_at,deadline_at," +
+        "forest_challenge_assignments?select=id,gameweek_id,opens_at,deadline_at,results_processed_at," +
           "challenge:challenge_id(challenge_code,title,description,challenge_type,reward_medkits,reward_antidotes,reward_achievement_points,reward_competitive_win_points,is_active)" +
           `&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
       ),
@@ -83,7 +101,12 @@ module.exports = async function handler(req, res) {
         "forest_challenge_entries?select=assignment_id,player_id,entry_status,achieved,competitive_win" +
           `&chapter_key=eq.${CHAPTER_KEY}&result_recorded_at=not.is.null`
       ),
-      supabaseRequest("gameweeks?select=id,gw_number&gw_number=gte.15&gw_number=lte.22")
+      supabaseRequest("gameweeks?select=id,gw_number&gw_number=gte.15&gw_number=lte.22"),
+      supabaseRequest(
+        "forest_challenge_schedule?select=gw_number,challenge_id,opens_at,deadline_at," +
+          "challenge:challenge_id(challenge_code,title,description,challenge_type,reward_medkits,reward_antidotes,reward_achievement_points,reward_competitive_win_points,is_active)" +
+          `&order=gw_number.asc,challenge_id.asc`
+      )
     ]);
 
     const stateRows = Array.isArray(states) ? states : [];
@@ -142,7 +165,18 @@ module.exports = async function handler(req, res) {
       }
     });
 
-    // Group processed results by assignment (keyed by gameweek + challenge code).
+    // Map assignments by (gameweek_id, challenge_id) for quick lookup
+    const assignmentsByKey = new Map();
+    (Array.isArray(assignments) ? assignments : []).forEach((row) => {
+      if (!row || !row.challenge) return;
+      const challengeId = row.challenge.id || Number(row.challenge_id);
+      const gameweekId = Number(row.gameweek_id);
+      if (!Number.isFinite(challengeId) || !Number.isFinite(gameweekId)) return;
+      const key = `${gameweekId}:${challengeId}`;
+      assignmentsByKey.set(key, row);
+    });
+
+    // Group processed results by assignment id
     const resultsByAssignment = new Map();
     (Array.isArray(entries) ? entries : []).forEach((row) => {
       if (!row || !ENTRY_STATUSES.has(row.entry_status)) return;
@@ -157,14 +191,32 @@ module.exports = async function handler(req, res) {
       });
     });
 
-    const challenges = (Array.isArray(assignments) ? assignments : [])
+    // Build challenges array by iterating schedule (authoritative source)
+    const challenges = (Array.isArray(scheduleRows) ? scheduleRows : [])
       .filter((row) => row && row.challenge && row.challenge.is_active === true)
-      .map((row) => ({
-        gameweek_id: Number(row.gameweek_id),
-        gw_number: gwNumberById.get(Number(row.gameweek_id)) || null,
-        opens_at: row.opens_at || null,
-        deadline_at: row.deadline_at || null,
-        challenge: {
+      .map((row) => {
+        const challengeId = row.challenge.id || Number(row.challenge_id);
+        const gwNumber = Number(row.gw_number);
+        if (!Number.isFinite(challengeId) || !Number.isFinite(gwNumber)) return null;
+
+        // Find gameweek_id for this gw_number
+        let gameweekId = null;
+        for (const [id, num] of gwNumberById.entries()) {
+          if (num === gwNumber) {
+            gameweekId = id;
+            break;
+          }
+        }
+
+        // Look up assignment for this (gameweek, challenge)
+        const assignmentKey = gameweekId ? `${gameweekId}:${challengeId}` : null;
+        const assignment = assignmentKey ? assignmentsByKey.get(assignmentKey) : null;
+
+        const scheduleOpensAt = row.opens_at || null;
+        const scheduleDeadlineAt = row.deadline_at || null;
+        const status = computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt);
+
+        const challenge = {
           code: String(row.challenge.challenge_code || ""),
           title: String(row.challenge.title || ""),
           description: String(row.challenge.description || ""),
@@ -173,9 +225,30 @@ module.exports = async function handler(req, res) {
           reward_antidotes: clampInt(row.challenge.reward_antidotes, 0, 1),
           reward_achievement_points: clampInt(row.challenge.reward_achievement_points, 0, 2),
           reward_competitive_win_points: clampInt(row.challenge.reward_competitive_win_points, 0, 3)
-        },
-        results: resultsByAssignment.get(Number(row.id)) || []
-      }));
+        };
+
+        const result = {
+          gameweek_id: gameweekId,
+          gw_number: gwNumber,
+          opens_at: assignment?.opens_at || scheduleOpensAt || null,
+          deadline_at: assignment?.deadline_at || scheduleDeadlineAt || null,
+          challenge: challenge,
+          status: status,
+          assignment: assignment ? {
+            assignment_id: assignment.id,
+            opens_at: assignment.opens_at || null,
+            deadline_at: assignment.deadline_at || null,
+            results_processed_at: assignment.results_processed_at || null
+          } : null,
+          // Only include results if assignment exists AND results have been processed
+          results: (assignment && assignment.results_processed_at)
+            ? (resultsByAssignment.get(Number(assignment.id)) || [])
+            : []
+        };
+
+        return result;
+      })
+      .filter(Boolean);
 
     return send(res, 200, {
       success: true,

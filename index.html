@@ -1889,9 +1889,10 @@
         renderChallenges();
     }
 
-    // P26: challenge cards render only from the validated public Forest
+    // P26 + P6: challenge cards render from the validated public Forest
     // cohort (loaded state). Loading / partial / unavailable keep honest
-    // placeholders; results appear only when recorded in the API.
+    // placeholders; results appear only when officially processed.
+    // Challenges grouped by GW with status badges: SCHEDULED, ACTIVE, COMPLETED, UNASSIGNED.
     function renderChallenges() {
         var list = $("fpChallengesList");
         var meta = $("fpChallengesMeta");
@@ -1917,31 +1918,87 @@
         var nameById = {};
         (Array.isArray(data.players) ? data.players : []).forEach(function (p) { nameById[String(p.player_id)] = p.name; });
         if (!challenges.length) {
-            list.innerHTML = '<p class="fp-empty">لا تحديات منشورة بعد في سجل الفصل الثالث الحي. <span dir="ltr">AWAITING OFFICIAL RESULTS</span></p>';
-            if (meta) meta.textContent = "لا تحديات منشورة بعد في السجل الحي الرسمي.";
+            list.innerHTML = '<p class="fp-empty">لا تحديات مجدولة بعد في سجل الفصل الثالث الحي. <span dir="ltr">AWAITING OFFICIAL RESULTS</span></p>';
+            if (meta) meta.textContent = "لا تحديات مجدولة بعد في السجل الحي الرسمي.";
             return;
         }
-        list.innerHTML = challenges.map(function (ch) {
-            var c = ch.challenge || {};
-            var results = Array.isArray(ch.results) ? ch.results : [];
-            var achieved = results.filter(function (r) { return r && r.achieved === true; });
-            var achievedNames = achieved.map(function (r) { return nameById[String(r.player_id)]; }).filter(Boolean);
-            var resultHtml = results.length === 0
-                ? '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>'
-                : '<span class="fp-challenge-resultstate">نتائج مسجلة: ' + results.length + " · تحقق: " + achieved.length +
-                    (achievedNames.length ? " — " + achievedNames.map(function (n) { return "<bdi>" + esc(n) + "</bdi>"; }).join("، ") : "") + "</span>";
-            var deadlineTxt = ch.deadline_at ? " الموعد النهائي: " + esc(String(ch.deadline_at).slice(0, 10)) + "." : "";
-            var desc = c.description ? esc(c.description) + deadlineTxt : deadlineTxt.trim();
-            return '<article class="fp-challenge-card">' +
-                '<div class="fp-challenge-head"><span class="fp-challenge-gw" dir="ltr">' +
-                (Number.isFinite(Number(ch.gw_number)) ? "GW" + Number(ch.gw_number) : "GW—") +
-                '</span><span class="fp-challenge-type">' + esc(challengeTypeAr(c.type)) + "</span></div>" +
-                "<h4 class=\"fp-challenge-title\">" + esc(c.title || c.code || "تحدي") + "</h4>" +
-                (desc ? '<p class="fp-challenge-desc">' + desc + "</p>" : "") +
-                '<p class="fp-challenge-rewards"><span>المكافآت</span><strong dir="ltr">' + esc(rewardsText(ch)) + "</strong></p>" +
-                '<p class="fp-challenge-results">' + resultHtml + "</p>" +
-                "</article>";
-        }).join("");
+
+        // Group challenges by GW number
+        var byGw = {};
+        challenges.forEach(function (ch) {
+            var gw = Number.isFinite(Number(ch.gw_number)) ? Number(ch.gw_number) : 0;
+            if (!byGw[gw]) byGw[gw] = [];
+            byGw[gw].push(ch);
+        });
+
+        // Sort GWs ascending
+        var sortedGws = Object.keys(byGw).map(Number).sort(function (a, b) { return a - b; });
+
+        var statusTextAr = {
+            SCHEDULED: "مجدول",
+            ACTIVE: "نشط",
+            COMPLETED: "مكتمل",
+            UNASSIGNED: "غير مفعل"
+        };
+
+        var statusClass = {
+            SCHEDULED: "fp-status-scheduled",
+            ACTIVE: "fp-status-active",
+            COMPLETED: "fp-status-completed",
+            UNASSIGNED: "fp-status-unassigned"
+        };
+
+        var htmlParts = [];
+        sortedGws.forEach(function (gw) {
+            var gwChallenges = byGw[gw];
+            htmlParts.push('<div class="fp-challenge-gw-group">');
+            htmlParts.push('<h3 class="fp-challenge-gw-title">GW' + gw + '</h3>');
+            gwChallenges.forEach(function (ch) {
+                var c = ch.challenge || {};
+                var status = ch.status || "UNASSIGNED";
+                var assignment = ch.assignment || null;
+                var results = Array.isArray(ch.results) ? ch.results : [];
+                var achieved = results.filter(function (r) { return r && r.achieved === true; });
+                var achievedNames = achieved.map(function (r) { return nameById[String(r.player_id)]; }).filter(Boolean);
+
+                var statusBadge = '<span class="fp-challenge-status-badge ' + (statusClass[status] || "") + '">' + esc(statusTextAr[status] || status) + '</span>';
+
+                var resultHtml = "";
+                if (status === "COMPLETED") {
+                    resultHtml = results.length === 0
+                        ? '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>'
+                        : '<span class="fp-challenge-resultstate">نتائج مسجلة: ' + results.length + " · تحقق: " + achieved.length +
+                            (achievedNames.length ? " — " + achievedNames.map(function (n) { return "<bdi>" + esc(n) + "</bdi>"; }).join("، ") : "") + "</span>";
+                } else if (status === "UNASSIGNED") {
+                    resultHtml = '<span class="fp-challenge-unassigned-note">غير مفعّل بعد — سينشئ المشرف التكليف عند بدء الجولة.</span>';
+                } else {
+                    // SCHEDULED or ACTIVE without processed results
+                    resultHtml = '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>';
+                }
+
+                var deadlineTxt = "";
+                var opensAt = ch.opens_at || (assignment && assignment.opens_at);
+                var deadlineAt = ch.deadline_at || (assignment && assignment.deadline_at);
+                if (opensAt) deadlineTxt += " يفتح: " + esc(String(opensAt).slice(0, 10)) + ".";
+                if (deadlineAt) deadlineTxt += " الموعد النهائي: " + esc(String(deadlineAt).slice(0, 10)) + ".";
+                var desc = c.description ? esc(c.description) + deadlineTxt : deadlineTxt.trim();
+
+                htmlParts.push('<article class="fp-challenge-card">');
+                htmlParts.push('<div class="fp-challenge-head">');
+                htmlParts.push('<span class="fp-challenge-gw" dir="ltr">GW' + gw + '</span>');
+                htmlParts.push(statusBadge);
+                htmlParts.push('<span class="fp-challenge-type">' + esc(challengeTypeAr(c.type)) + '</span>');
+                htmlParts.push('</div>');
+                htmlParts.push('<h4 class="fp-challenge-title">' + esc(c.title || c.code || "تحدي") + '</h4>');
+                if (desc) htmlParts.push('<p class="fp-challenge-desc">' + desc + '</p>');
+                htmlParts.push('<p class="fp-challenge-rewards"><span>المكافآت</span><strong dir="ltr">' + esc(rewardsText(ch)) + '</strong></p>');
+                htmlParts.push('<p class="fp-challenge-results">' + resultHtml + '</p>');
+                htmlParts.push('</article>');
+            });
+            htmlParts.push('</div>');
+        });
+
+        list.innerHTML = htmlParts.join("");
         if (meta) meta.textContent = "تحديات الفصل الثالث من السجل الحي الرسمي — تُعرض النتائج فقط عند تسجيلها فعلياً.";
     }
 

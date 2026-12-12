@@ -4899,6 +4899,77 @@ body.chapter-two #page-community .fp-challenge-resultstate bdi {
 }
 
 /* =========================================================================
+   P6 — CHALLENGE SCHEDULE DISPLAY: Status Badges & GW Groups
+   ========================================================================= */
+
+body.chapter-two #page-community .fp-challenge-gw-group {
+    grid-column: 1 / -1;
+}
+
+body.chapter-two #page-community .fp-challenge-gw-title {
+    margin: 24px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--forest-line);
+    color: var(--forest-gold-bright);
+    font-family: var(--forest-font-ui);
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+body.chapter-two #page-community .fp-challenge-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+body.chapter-two #page-community .fp-challenge-status-badge {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-family: var(--forest-font-ui);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+body.chapter-two #page-community .fp-challenge-status-badge.fp-status-scheduled {
+    border: 1px solid rgba(var(--forest-gold-rgb), 0.6);
+    color: var(--forest-gold-bright);
+    background: rgba(var(--forest-gold-rgb), 0.12);
+}
+
+body.chapter-two #page-community .fp-challenge-status-badge.fp-status-active {
+    border: 1px solid rgba(var(--forest-ember-rgb), 0.6);
+    color: var(--forest-ember);
+    background: rgba(var(--forest-ember-rgb), 0.12);
+}
+
+body.chapter-two #page-community .fp-challenge-status-badge.fp-status-completed {
+    border: 1px solid rgba(var(--forest-fern-rgb), 0.6);
+    color: var(--forest-fern-bright);
+    background: rgba(var(--forest-fern-rgb), 0.12);
+}
+
+body.chapter-two #page-community .fp-challenge-status-badge.fp-status-unassigned {
+    border: 1px solid rgba(var(--forest-fog-dim-rgb), 0.4);
+    color: var(--forest-fog-dim);
+    background: rgba(var(--forest-fog-dim-rgb), 0.08);
+}
+
+body.chapter-two #page-community .fp-challenge-unassigned-note {
+    font-family: var(--forest-font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--forest-fog-faint);
+    font-style: italic;
+}
+
+/* =========================================================================
    23. MATCH CENTER EXTENDED — GW Selector & Match History (P5)
    Scoped to #page-matchups. Cinematic / Esports aesthetic with dark forest
    atmosphere. Gold = results/upcoming accent, fern = completed, ember = live.
