@@ -754,6 +754,7 @@ function renderMatchCenter() {
         }
         groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
         groupB.innerHTML = `<div class="group-message">No bye data for ${escapeHTML(gwLabel)}.</div>`;
+        renderLiveStanding(null);
         return;
     }
 
@@ -845,6 +846,7 @@ function renderMatchCenter() {
 
     groupA.removeAttribute("aria-busy");
     groupB.removeAttribute("aria-busy");
+    renderLiveStanding(gwData);
 }
 
 function renderMatchCenterUnavailable() {
@@ -858,6 +860,7 @@ function renderMatchCenterUnavailable() {
         groupB.innerHTML = `<div class="group-message">Match data is unavailable. Please try again later.</div>`;
         groupB.removeAttribute("aria-busy");
     }
+    renderLiveStanding(null);
 }
 
 function renderForestMatchCard(match, number = 0) {
@@ -1833,6 +1836,94 @@ function renderMatchups() {
 // 7B. LIVE MATCH CENTRE — provisional scores (display only)
 // ---------------------------------------------------------
 
+function renderLiveStanding(gwData) {
+    const body = document.getElementById("liveStandingBody");
+    const statusEl = document.getElementById("liveStandingStatus");
+    if (!body || !statusEl) return;
+
+    const selected = getSelectedMatchCenterGw();
+    const currentGw = getCurrentGwNumber();
+    const isCurrent = selected === "current" && gwData && currentGw &&
+        Number(gwData.gw_number) === Number(currentGw);
+
+    if (!isCurrent) {
+        statusEl.textContent = "CURRENT ROUND ONLY";
+        body.innerHTML = `<tr><td colspan="5" class="live-standing-empty">LIVE STANDING is shown for the current gameweek only.</td></tr>`;
+        return;
+    }
+
+    const livePlayers = liveState.data && liveState.data.players;
+    const liveGw = liveState.data && Number(liveState.data.gw);
+    if (!livePlayers || (Number.isFinite(liveGw) && liveGw !== Number(gwData.gw_number))) {
+        statusEl.textContent = "WAITING FOR LIVE DATA";
+        body.innerHTML = `<tr><td colspan="5" class="live-standing-empty">Live scores are not available yet. Standings will appear when both players in a matchup have a valid score.</td></tr>`;
+        return;
+    }
+
+    const ranked = [];
+    const pending = [];
+    (gwData.matches || []).forEach(match => {
+        if (String(match.status || "").toUpperCase() === "CANCELLED") return;
+        const aId = String(match.player_a_id);
+        const bId = String(match.player_b_id);
+        const a = livePlayers[aId];
+        const b = livePlayers[bId];
+        const aPoints = a && a.points !== null && a.points !== undefined && Number.isFinite(Number(a.points))
+            ? Number(a.points) : null;
+        const bPoints = b && b.points !== null && b.points !== undefined && Number.isFinite(Number(b.points))
+            ? Number(b.points) : null;
+
+        if (aPoints === null || bPoints === null) {
+            pending.push({ id: aId, name: match.player_a_name || `Player ${aId}`, points: aPoints });
+            pending.push({ id: bId, name: match.player_b_name || `Player ${bId}`, points: bPoints });
+            return;
+        }
+
+        const aResult = aPoints > bPoints ? "WIN" : aPoints < bPoints ? "LOSS" : "DRAW";
+        const bResult = bPoints > aPoints ? "WIN" : bPoints < aPoints ? "LOSS" : "DRAW";
+        const aGroup = aResult === "WIN" ? 0 : aResult === "DRAW" ? 1 : 2;
+        const bGroup = bResult === "WIN" ? 0 : bResult === "DRAW" ? 1 : 2;
+        ranked.push({ id: aId, name: match.player_a_name || `Player ${aId}`, result: aResult, group: aGroup, points: aPoints, diff: aPoints - bPoints });
+        ranked.push({ id: bId, name: match.player_b_name || `Player ${bId}`, result: bResult, group: bGroup, points: bPoints, diff: bPoints - aPoints });
+    });
+
+    ranked.sort((x, y) =>
+        x.group - y.group || y.diff - x.diff || y.points - x.points ||
+        x.name.localeCompare(y.name)
+    );
+
+    let previousKey = null;
+    let rank = 0;
+    const rows = ranked.map((entry, index) => {
+        const key = `${entry.group}|${entry.diff}|${entry.points}`;
+        if (key !== previousKey) rank = index + 1;
+        previousKey = key;
+        const resultClass = entry.result.toLowerCase();
+        const diffText = entry.diff > 0 ? `+${entry.diff}` : String(entry.diff);
+        return `<tr class="live-standing-${resultClass}">
+            <td class="live-standing-rank">${rank}</td>
+            <td class="live-standing-player">${escapeHTML(entry.name)}</td>
+            <td><span class="live-standing-result ${resultClass}">${entry.result}</span></td>
+            <td class="live-standing-points">${entry.points}</td>
+            <td class="live-standing-diff">${diffText}</td>
+        </tr>`;
+    });
+
+    if (pending.length) {
+        const uniquePending = [...new Map(pending.map(player => [player.id, player])).values()];
+        uniquePending.forEach(player => rows.push(`<tr class="live-standing-pending">
+            <td>—</td><td class="live-standing-player">${escapeHTML(player.name)}</td>
+            <td><span class="live-standing-result pending">PENDING</span></td>
+            <td>${player.points === null || player.points === undefined ? "—" : player.points}</td><td>—</td>
+        </tr>`));
+    }
+
+    body.innerHTML = rows.length
+        ? rows.join("")
+        : `<tr><td colspan="5" class="live-standing-empty">No eligible matchups found for this gameweek.</td></tr>`;
+    statusEl.textContent = liveState.stale ? "STALE · LAST KNOWN DATA" : "PROVISIONAL · LIVE";
+}
+
 function ensureLiveMeta() {
     const page = document.getElementById("page-matchups");
     if (!page) return null;
@@ -1882,6 +1973,8 @@ function ensureLiveMeta() {
         <span class="live-note">Bench (incl. Bench Boost) &amp; Triple Captain bonus excluded · Captain ×2 · Hits deducted · Autosubs not calculated</span>
     `;
 
+    const liveGwData = currentGameweek ? findGameweekData(currentGameweek.gw_number) : null;
+    renderLiveStanding(liveGwData);
     return meta;
 }
 
