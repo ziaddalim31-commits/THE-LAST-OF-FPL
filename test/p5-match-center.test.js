@@ -616,7 +616,7 @@ test("API response does not expose service role keys or admin metadata", () => {
     assert.ok(responseSection.includes('success: true'), "Response should include success");
     assert.ok(responseSection.includes('chapter_key: CHAPTER_KEY'), "Response should include chapter_key");
     assert.ok(responseSection.includes('gameweeks: gameweekSummaries'), "Response should include gameweeks");
-    assert.ok(responseSection.includes('matches: matches'), "Response should include matches");
+    assert.ok(responseSection.includes('matches: matches') || responseSection.includes('matches,'), "Response should include matches");
     assert.ok(responseSection.includes('meta:'), "Response should include meta");
     // Sensitive fields should NOT be in the response object
     assert.ok(!responseSection.includes('serviceRoleKey'), "Response object should not include serviceRoleKey");
