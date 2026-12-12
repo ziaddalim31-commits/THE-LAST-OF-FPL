@@ -1867,37 +1867,16 @@ function renderLiveStanding() {
     const gw = Number(currentGameweek.gw_number);
     if (gameweekLabel) gameweekLabel.textContent = `GW${gw}`;
 
-    if (!liveState.data || !liveState.data.players) {
-        showMessage(liveState.error ? "LIVE SCORE is unavailable. Standing will appear when live data returns." : "Waiting for LIVE SCORE data…");
+    if (!liveState.data || !liveState.data.players || Number(liveState.data.gw) !== gw) {
+        showMessage(liveState.error
+            ? "LIVE SCORE is unavailable. Standing will appear when live data returns."
+            : "Waiting for matching LIVE SCORE data…");
         return;
     }
 
-    if (Number(liveState.data.gw) !== gw) {
-        showMessage("Live data does not match the current gameweek.");
-        return;
-    }
-
-    const cohortReady =
-        forestPublicLoaded === true &&
-        forestPlayersById.size === 14 &&
-        forestOfficialCohortIds instanceof Set &&
-        forestOfficialCohortIds.size === 14 &&
-        [...forestPlayersById.keys()].every(id => forestOfficialCohortIds.has(id));
-
-    if (!cohortReady) {
-        showMessage("The official 14-player Chapter III roster is not available yet.");
-        return;
-    }
-
-    const cohort = [...forestPlayersById.values()].map(player => {
-        const id = String(player.player_id);
-        const rosterPlayer = getPlayerById(id);
-        return { id, name: player.name || (rosterPlayer && rosterPlayer.name) || `PLAYER ${id}` };
-    });
-
-    const liveStandingApi = window.TLFLiveStanding;
-    if (!liveStandingApi || typeof liveStandingApi.buildRows !== "function") {
-        showMessage("LIVE STANDING could not be initialized.");
+    const matches = Array.isArray(currentMatches) ? currentMatches : [];
+    if (!matchesLoadedFromDatabase || !matches.length) {
+        showMessage("Current gameweek fixtures are not available yet.");
         return;
     }
 
@@ -1909,33 +1888,91 @@ function renderLiveStanding() {
         liveStandingState.hasBaseline = false;
     }
 
+    const ranked = [];
+    const pending = [];
+    const seen = new Set();
+
+    const readPoints = id => {
+        const record = liveState.data.players[String(id)];
+        if (!record || record.points === null || record.points === undefined || record.points === "") return null;
+        const points = Number(record.points);
+        return Number.isFinite(points) ? points : null;
+    };
+
+    matches.forEach(match => {
+        if (String(match.status || "").trim().toUpperCase() === "CANCELLED") return;
+        const aId = String(match.player_a_id);
+        const bId = String(match.player_b_id);
+        const aPoints = readPoints(aId);
+        const bPoints = readPoints(bId);
+        const aName = match.player_a?.name || match.player_a_name || (getPlayerById(aId) || {}).name || `PLAYER ${aId}`;
+        const bName = match.player_b?.name || match.player_b_name || (getPlayerById(bId) || {}).name || `PLAYER ${bId}`;
+
+        if (aPoints === null || bPoints === null) {
+            if (!seen.has(aId)) pending.push({ id: aId, name: aName, points: aPoints });
+            if (!seen.has(bId)) pending.push({ id: bId, name: bName, points: bPoints });
+            seen.add(aId);
+            seen.add(bId);
+            return;
+        }
+
+        if (seen.has(aId) || seen.has(bId)) return;
+        seen.add(aId);
+        seen.add(bId);
+
+        const aResult = aPoints > bPoints ? "WIN" : aPoints < bPoints ? "LOSS" : "DRAW";
+        const bResult = bPoints > aPoints ? "WIN" : bPoints < aPoints ? "LOSS" : "DRAW";
+        const group = result => result === "WIN" ? 0 : result === "DRAW" ? 1 : 2;
+
+        ranked.push({ id: aId, name: aName, result: aResult, group: group(aResult), points: aPoints, diff: aPoints - bPoints });
+        ranked.push({ id: bId, name: bName, result: bResult, group: group(bResult), points: bPoints, diff: bPoints - aPoints });
+    });
+
+    ranked.sort((a, b) =>
+        a.group - b.group || b.diff - a.diff || b.points - a.points ||
+        a.name.localeCompare(b.name)
+    );
+
     const signature = JSON.stringify([
         gw,
-        cohort.map(player => {
-            const record = liveState.data.players[player.id];
-            const points = record && record.points !== null && record.points !== undefined && record.points !== ""
-                ? Number(record.points)
-                : null;
-            return [player.id, Number.isFinite(points) ? points : null];
-        })
+        matches.map(match => [
+            String(match.id),
+            String(match.status || ""),
+            readPoints(match.player_a_id),
+            readPoints(match.player_b_id)
+        ])
     ]);
 
     if (signature !== liveStandingState.signature) {
-        const result = liveStandingApi.buildRows(
-            cohort,
-            liveState.data.players,
-            liveStandingState.ranks,
-            liveStandingState.hasBaseline
+        let previousKey = null;
+        let sharedRank = 0;
+        const nextRanks = new Map();
+
+        ranked.forEach((entry, index) => {
+            const key = `${entry.group}|${entry.diff}|${entry.points}`;
+            if (key !== previousKey) sharedRank = index + 1;
+            previousKey = key;
+            entry.rank = sharedRank;
+            const oldRank = liveStandingState.ranks.get(entry.id);
+            entry.movement = liveStandingState.hasBaseline && Number.isFinite(Number(oldRank))
+                ? Number(oldRank) - sharedRank
+                : 0;
+            nextRanks.set(entry.id, sharedRank);
+        });
+
+        liveStandingState.rows = ranked.concat(
+            pending.filter(entry => !nextRanks.has(entry.id)).map(entry => ({
+                ...entry, result: "PENDING", rank: null, movement: 0
+            }))
         );
-        liveStandingState.rows = result.rows;
-        liveStandingState.ranks = result.nextRanks;
+        liveStandingState.ranks = nextRanks;
         liveStandingState.signature = signature;
         liveStandingState.hasBaseline = true;
     }
 
-    const rows = liveStandingState.rows;
-    if (!rows.length || rows.every(row => row.points === null)) {
-        showMessage("Live points are not available for the official player list yet.");
+    const rows = liveStandingState.rows || [];
+    if (!rows.length) {
+        showMessage("No eligible matchups found for this gameweek.");
         return;
     }
 
@@ -1948,12 +1985,13 @@ function renderLiveStanding() {
         }
 
         const initials = typeof getInitials === "function" ? getInitials(row.name) : row.name.slice(0, 2);
+        const result = row.result || "PENDING";
         return `
             <div class="live-standing-row${row.rank === null ? " is-unranked" : ""}" role="row" data-player-id="${escapeHTML(row.id)}">
                 <span class="live-standing-rank" role="cell">${row.rank === null ? "—" : String(row.rank).padStart(2, "0")}</span>
                 <span class="live-standing-player" role="cell">
                     <span class="live-standing-avatar" aria-hidden="true">${escapeHTML(initials)}</span>
-                    <span class="live-standing-name">${escapeHTML(row.name)}</span>
+                    <span class="live-standing-name">${escapeHTML(row.name)} <small class="live-standing-result">${escapeHTML(result)}</small></span>
                 </span>
                 <strong class="live-standing-points" role="cell">${row.points === null ? "—" : escapeHTML(row.points)}</strong>
                 <span class="live-standing-move" role="cell">${movement}</span>
