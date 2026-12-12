@@ -2,6 +2,12 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+
+process.env.APP_ENV = "test";
+process.env.TEST_SUPABASE_URL = "https://test.supabase.co";
+process.env.TEST_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
+
 const { _test } = require("../api/_lib/forest/challenges");
 
 test("review proposals prefill achievements without assigning a competitive winner", () => {
