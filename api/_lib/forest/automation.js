@@ -181,6 +181,28 @@ function buildChallengeData(entries, live) {
   return { teamsByPlayerId, liveElements, elementTypes };
 }
 
+function hasCompleteScheduledAssignments(scheduleRows, assignments) {
+  if (!Array.isArray(scheduleRows) || scheduleRows.length === 0 || !Array.isArray(assignments)) return false;
+  const expected = scheduleRows.map(row => Number(row.challenge_id)).sort((a, b) => a - b);
+  const actual = assignments.map(row => Number(row.challenge_id)).sort((a, b) => a - b);
+  if (expected.some(id => !Number.isSafeInteger(id) || id <= 0)) return false;
+  if (new Set(expected).size !== expected.length || new Set(actual).size !== actual.length) return false;
+  return expected.length === actual.length && expected.every((id, index) => id === actual[index]);
+}
+
+async function getScheduledChallengesByGameweek() {
+  const rows = await dbRequest(
+    `forest_challenge_schedule?select=gw_number,challenge_id&gw_number=gte.15&gw_number=lte.22&order=gw_number.asc,challenge_id.asc`
+  );
+  const map = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const gw = Number(row.gw_number);
+    if (!map.has(gw)) map.set(gw, []);
+    map.get(gw).push(row);
+  }
+  return map;
+}
+
 async function processChallenges(gameweekId, live) {
   const assignments = await dbRequest(
     `forest_challenge_assignments?select=id,challenge_id,results_processed_at&gameweek_id=eq.${gameweekId}&order=id.asc`
@@ -277,6 +299,21 @@ async function ensureNextGameweek(gameweek) {
     };
   }
 
+  const expectedChallenges = await dbRequest(
+    `forest_challenge_schedule?select=challenge_id&gw_number=eq.${Number(next.gw_number)}`
+  );
+  const createdAssignments = await dbRequest(
+    `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${Number(next.id)}&order=id.asc`
+  );
+  if (!hasCompleteScheduledAssignments(expectedChallenges, createdAssignments)) {
+    throw new Error("FOREST_NEXT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
+  }
+  if (assignmentResult && assignmentResult.summary &&
+      Array.isArray(assignmentResult.summary.errors) &&
+      assignmentResult.summary.errors.length > 0) {
+    throw new Error("FOREST_NEXT_GAMEWEEK_ASSIGNMENT_ERRORS");
+  }
+
   return {
     next_gw: Number(next.gw_number),
     fixtures: fixtureResult,
@@ -349,8 +386,9 @@ module.exports = async function handler(req, res) {
       `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
     );
     const allAssignments = await dbRequest(
-      `forest_challenge_assignments?select=id,gameweek_id,results_processed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc,id.asc`
+      `forest_challenge_assignments?select=id,gameweek_id,challenge_id,results_processed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc,id.asc`
     );
+    const scheduledChallengesByGameweek = await getScheduledChallengesByGameweek();
     const finalizationByGameweek = new Map(
       (Array.isArray(finalizations) ? finalizations : []).map(row => [Number(row.gameweek_id), row])
     );
@@ -380,7 +418,9 @@ module.exports = async function handler(req, res) {
             `matches?select=id&gameweek_id=eq.${Number(next.id)}`
           );
           const nextAssignments = assignmentsByGameweek.get(Number(next.id)) || [];
-          if (!Array.isArray(nextMatches) || nextMatches.length !== 7 || nextAssignments.length === 0) {
+          const nextSchedule = scheduledChallengesByGameweek.get(Number(next.gw_number)) || [];
+          if (!Array.isArray(nextMatches) || nextMatches.length !== 7 ||
+              !hasCompleteScheduledAssignments(nextSchedule, nextAssignments)) {
             candidate = row;
             break;
           }
@@ -420,9 +460,10 @@ module.exports = async function handler(req, res) {
     }
 
     const currentAssignments = await dbRequest(
-      `forest_challenge_assignments?select=id&gameweek_id=eq.${gameweek.id}`
+      `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${gameweek.id}`
     );
-    if (!Array.isArray(currentAssignments) || currentAssignments.length === 0) {
+    const currentSchedule = scheduledChallengesByGameweek.get(Number(gameweek.gw_number)) || [];
+    if (!hasCompleteScheduledAssignments(currentSchedule, currentAssignments)) {
       await callRpc("forest_create_assignments_from_schedule", {
         p_gameweek_id: Number(gameweek.id),
         p_actor_user_id: null,
@@ -448,6 +489,12 @@ module.exports = async function handler(req, res) {
       p_idempotency_key: `forest:auto:h2h:${gameweek.id}`
     });
 
+    const verifiedAssignments = await dbRequest(
+      `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${gameweek.id}`
+    );
+    if (!hasCompleteScheduledAssignments(currentSchedule, verifiedAssignments)) {
+      throw new Error("FOREST_CURRENT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
+    }
     const challengeResults = await processChallenges(Number(gameweek.id), live);
     const nextGameweek = await ensureNextGameweek(gameweek);
 
@@ -484,5 +531,6 @@ module.exports._test = {
   requireFinalLive,
   getLivePlayer,
   buildH2HResults,
-  buildChallengeData
+  buildChallengeData,
+  hasCompleteScheduledAssignments
 };
