@@ -60,14 +60,13 @@ module.exports = async function handler(req, res) {
     const gameweekParams = new URLSearchParams();
     gameweekParams.set("select", "id,gw_number,status,chapter");
     gameweekParams.set("chapter", `eq.${CHAPTER_LABEL}`);
-    if (gwNumber === null) {
-      gameweekParams.set("and", "(gw_number.gte.15,gw_number.lte.22)");
-    } else {
-      gameweekParams.set("gw_number", `eq.${gwNumber}`);
-    }
     gameweekParams.set("order", "gw_number.asc");
     const gameweekRows = await supabaseRequest(`gameweeks?${gameweekParams.toString()}`);
-    const gameweeks = Array.isArray(gameweekRows) ? gameweekRows : [];
+    const gameweeks = (Array.isArray(gameweekRows) ? gameweekRows : []).filter((gw) => {
+      const number = Number(gw?.gw_number);
+      if (!Number.isInteger(number) || number < 15 || number > 22) return false;
+      return gwNumber === null || number === gwNumber;
+    });
     const gameweekIds = gameweeks.map(gw => Number(gw.id))
       .filter(id => Number.isInteger(id) && id > 0);
     const matchRows = gameweekIds.length
