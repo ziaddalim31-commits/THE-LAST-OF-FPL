@@ -51,8 +51,9 @@ function isSuccessfulPenaltyGoal(event) {
   const explicitPenalty = event.penalty === true || event.isPenalty === true ||
     event.is_penalty === true || event.penaltyGoal === true || event.penalty_goal === true;
   const penalty = explicitPenalty || /penalt/.test(text);
+  const goalType = String(event.goalType || event.goal_type || "").toLowerCase();
   const goal = event.isGoal === true || event.is_goal === true ||
-    /goal|scored/.test(text);
+    /goal|scored/.test(text) || /penalt/.test(goalType);
   const failed = /missed|miss|saved|save|awarded|won|conceded|shoot.?out/.test(text);
   const ownGoal = event.ownGoal === true || event.own_goal === true;
   return penalty && goal && !failed && !ownGoal && getPlayerId(event) !== null;
