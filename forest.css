@@ -5327,3 +5327,33 @@ body.chapter-two #page-community .fp-challenge-unassigned-note {
         animation: none;
     }
 }
+
+
+/* LIVE STANDING — provisional head-to-head table */
+.live-standing-panel { margin: 34px 0 42px; padding: clamp(18px, 3vw, 30px); border: 1px solid rgba(153, 190, 155, .22); border-radius: 16px; background: linear-gradient(145deg, rgba(12, 24, 17, .96), rgba(7, 13, 10, .98)); box-shadow: 0 18px 48px rgba(0, 0, 0, .24); }
+.live-standing-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.live-standing-kicker { display: block; margin-bottom: 7px; color: #91b99a; font-size: .68rem; font-weight: 800; letter-spacing: .16em; }
+.live-standing-header h2 { margin: 0; color: #f1f5ef; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 900; letter-spacing: .04em; }
+.live-standing-header p { margin: 6px 0 0; color: #aab6ac; font-size: .84rem; }
+.live-standing-status { flex: 0 0 auto; padding: 7px 10px; border: 1px solid rgba(135, 185, 145, .3); border-radius: 999px; color: #a9d7ad; background: rgba(58, 112, 67, .13); font-size: .62rem; font-weight: 800; letter-spacing: .08em; }
+.live-standing-table-wrap { overflow-x: auto; }
+.live-standing-table { width: 100%; border-collapse: collapse; min-width: 520px; color: #e8eee8; }
+.live-standing-table th { padding: 12px 14px; color: #8e9d91; border-bottom: 1px solid rgba(170, 196, 174, .18); text-align: left; font-size: .65rem; letter-spacing: .12em; }
+.live-standing-table td { padding: 12px 14px; border-bottom: 1px solid rgba(170, 196, 174, .09); font-size: .86rem; }
+.live-standing-rank, .live-standing-points, .live-standing-diff { font-variant-numeric: tabular-nums; font-weight: 800; }
+.live-standing-rank { width: 62px; color: #b9c9bb; }
+.live-standing-player { font-weight: 750; }
+.live-standing-result { display: inline-flex; min-width: 58px; justify-content: center; padding: 4px 7px; border-radius: 5px; font-size: .61rem; font-weight: 900; letter-spacing: .07em; }
+.live-standing-result.win { color: #b5e7b8; background: rgba(70, 150, 80, .18); }
+.live-standing-result.draw { color: #f0d99a; background: rgba(177, 139, 49, .16); }
+.live-standing-result.loss { color: #efaaaa; background: rgba(160, 62, 62, .16); }
+.live-standing-result.pending { color: #c3c9c4; background: rgba(150, 160, 150, .14); }
+.live-standing-diff { color: #b8d7bd; }
+.live-standing-pending td { color: #9da69f; opacity: .78; }
+.live-standing-empty { padding: 24px !important; color: #aab6ac !important; text-align: center; }
+.live-standing-footnote { margin: 14px 0 0; color: #87948a; font-size: .72rem; line-height: 1.6; }
+@media (max-width: 600px) {
+    .live-standing-header { flex-direction: column; }
+    .live-standing-status { align-self: flex-start; }
+    .live-standing-table th, .live-standing-table td { padding: 10px 9px; }
+}
