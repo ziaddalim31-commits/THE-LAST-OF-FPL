@@ -251,7 +251,22 @@ test("review audit persists proposed achievements and notes while leaving assign
   assert.equal(writes.length, 3);
   assert.match(writes[0].options.body.result_notes, /COMPETITIVE_WINNER_REVIEW/);
   assert.deepEqual(writes[2].options.body.results_payload, [
-    { entry_id: 801, achieved: true, competitive_win: false },
+    {
+      entry_id: 801,
+      achieved: true,
+      competitive_win: false,
+      evaluation_audit: {
+        status: "REVIEW_REQUIRED",
+        competitive_resolution: "UNRESOLVED",
+        exception: {
+          code: "COMPETITIVE_WINNER_UNRESOLVED_TIE",
+          candidate_entry_ids: [801, 802]
+        },
+        comparison_order: ["tournament_points", "vice_captain_points", "bench_points"],
+        candidate_entry_ids: [801, 802],
+        competitive_winner_entry_id: null
+      }
+    },
     { entry_id: 802, achieved: true, competitive_win: false }
   ]);
   assert.equal(Object.hasOwn(writes[2].options.body, "results_processed_at"), false);
