@@ -42,13 +42,14 @@ function getPlayerStats(liveElements, elementId) {
   if (!element || !element.stats) throw new Error("FOREST_CHALLENGE_LIVE_ELEMENT_MISSING");
   const stats = element.stats;
   const totalPoints = asNumber(stats.total_points);
+  const goals = asNumber(stats.goals_scored);
+  const assists = asNumber(stats.assists);
+  const cleanSheets = asNumber(stats.clean_sheets);
   if (totalPoints === null) throw new Error("FOREST_CHALLENGE_PLAYER_POINTS_MISSING");
-  return {
-    totalPoints,
-    goals: asNumber(stats.goals_scored),
-    assists: asNumber(stats.assists),
-    cleanSheets: asNumber(stats.clean_sheets)
-  };
+  if (goals === null || assists === null || cleanSheets === null) {
+    throw new Error("FOREST_CHALLENGE_PLAYER_STATS_INCOMPLETE");
+  }
+  return { totalPoints, goals, assists, cleanSheets };
 }
 
 function evaluateTeam(team, liveElements, elementTypes) {
@@ -71,7 +72,7 @@ function evaluateTeam(team, liveElements, elementTypes) {
 
     const stats = getPlayerStats(liveElements, elementId);
     const typeId = asNumber(pick.element_type ?? readElementTypeByElement(elementTypes, elementId));
-    if (typeId === null) throw new Error("FOREST_CHALLENGE_ELEMENT_TYPE_MISSING");
+    if (![1, 2, 3, 4].includes(typeId)) throw new Error("FOREST_CHALLENGE_ELEMENT_TYPE_MISSING");
 
     const item = {
       elementId,
@@ -191,6 +192,20 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
   const code = String(challengeCode || "").trim().toUpperCase();
   if (!CHALLENGES.has(code)) throw new Error("FOREST_CHALLENGE_CODE_UNSUPPORTED");
   if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
+  const entryIds = new Set();
+  const playerIds = new Set();
+  for (const entry of entries) {
+    const entryId = Number(entry && entry.id);
+    const playerId = Number(entry && entry.player_id);
+    if (!Number.isSafeInteger(entryId) || entryId <= 0 || entryIds.has(entryId)) {
+      throw new Error("FOREST_CHALLENGE_ENTRY_ID_INVALID_OR_DUPLICATE");
+    }
+    if (!Number.isSafeInteger(playerId) || playerId <= 0 || playerIds.has(playerId)) {
+      throw new Error("FOREST_CHALLENGE_PLAYER_ID_INVALID_OR_DUPLICATE");
+    }
+    entryIds.add(entryId);
+    playerIds.add(playerId);
+  }
 
   if (code === "THE_PENALTY_HUNTER") {
     return {
