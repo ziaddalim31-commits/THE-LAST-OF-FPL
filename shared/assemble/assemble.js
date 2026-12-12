@@ -22,6 +22,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const SPA_FILES = [
   'index.html',
   'forest-ranking.js',
+  'live-standing.js',
   'style.css',
   'dashboard.css',
   'chapter2.css',
