@@ -1,15 +1,14 @@
 "use strict";
 
 const APP_ENV = require("./_lib/env").requireAppEnv();
-const { serviceRoleHeaders } = require("./_lib/supabase-headers");
-
 const SUPABASE_URL = APP_ENV.url;
-const SUPABASE_KEY = APP_ENV.serviceRoleKey;
+const SUPABASE_KEY = APP_ENV.publishableKey;
 if (!SUPABASE_KEY) {
-  throw new Error("SERVICE_ROLE_KEY_REQUIRED");
+  throw new Error("PUBLISHABLE_KEY_REQUIRED");
 }
 
 const CHAPTER_KEY = "CHAPTER_III_FOREST";
+const CHAPTER_LABEL = "CHAPTER III — THE FOREST";
 const MATCH_STATUSES = new Set(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"]);
 const GAMEWEEK_STATUSES = new Set(["PENDING", "IN_PROGRESS", "COMPLETED", "FINISHED"]);
 
@@ -19,7 +18,7 @@ function send(res, status, data) {
 
 async function supabaseRequest(path) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: serviceRoleHeaders(SUPABASE_KEY, { "Content-Type": "application/json" })
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }
   });
 
   const result = await response.json().catch(() => null);
@@ -50,19 +49,32 @@ module.exports = async function handler(req, res) {
   );
 
   try {
-    const gwNumberParam = req.query?.gw_number;
-    const gameweekFilter = gwNumberParam ? `&gw_number=eq.${gwNumberParam}` : "";
+    const rawGwNumber = req.query?.gw_number;
+    const gwNumber = rawGwNumber === undefined || rawGwNumber === null || rawGwNumber === ""
+      ? null
+      : Number(rawGwNumber);
+    if (gwNumber !== null && (!Number.isInteger(gwNumber) || gwNumber < 15 || gwNumber > 22)) {
+      return send(res, 400, { error: "INVALID_GAMEWEEK", allowed_range: [15, 22] });
+    }
 
-    const [gameweekRows, matchRows] = await Promise.all([
-      supabaseRequest(
-        `gameweeks?select=id,gw_number,status,chapter${gameweekFilter}&chapter=eq.CHAPTER III — THE FOREST&gw_number=gte.15&gw_number=lte.22&order=gw_number.asc`
-      ),
-      supabaseRequest(
-        `matches?select=id,gameweek_id,player_a_id,player_b_id,points_a,points_b,status,winner_id&gameweek_id=in.(select id from gameweeks where chapter=eq.CHAPTER III — THE FOREST and gw_number=gte.15 and gw_number=lte.22)&order=gameweek_id.asc,id.asc`
-      )
-    ]);
-
+    const gameweekParams = new URLSearchParams();
+    gameweekParams.set("select", "id,gw_number,status,chapter");
+    gameweekParams.set("chapter", `eq.${CHAPTER_LABEL}`);
+    if (gwNumber === null) {
+      gameweekParams.set("and", "(gw_number.gte.15,gw_number.lte.22)");
+    } else {
+      gameweekParams.set("gw_number", `eq.${gwNumber}`);
+    }
+    gameweekParams.set("order", "gw_number.asc");
+    const gameweekRows = await supabaseRequest(`gameweeks?${gameweekParams.toString()}`);
     const gameweeks = Array.isArray(gameweekRows) ? gameweekRows : [];
+    const gameweekIds = gameweeks.map(gw => Number(gw.id))
+      .filter(id => Number.isInteger(id) && id > 0);
+    const matchRows = gameweekIds.length
+      ? await supabaseRequest(
+          `matches?select=id,gameweek_id,player_a_id,player_b_id,points_a,points_b,status,winner_id&gameweek_id=in.(${gameweekIds.join(",")})&order=gameweek_id.asc,id.asc`
+        )
+      : [];
     const matches = Array.isArray(matchRows) ? matchRows : [];
 
     if (gameweeks.length === 0) {
@@ -177,7 +189,7 @@ module.exports = async function handler(req, res) {
         total_matches: totalMatches,
         completed_gameweeks: completedGameweeks,
         completed_matches: completedMatches,
-        requested_gw: gwNumberParam ? Number(gwNumberParam) : null
+        requested_gw: gwNumber
       }
     });
   } catch (error) {
