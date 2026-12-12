@@ -22,6 +22,7 @@ const CHALLENGES = new Set([
 ]);
 
 function asNumber(value) {
+  if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -234,6 +235,17 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
     const selected = results.find(item => item.entry_id === winner.winnerEntryId);
     selected.competitive_win = true;
   }
+
+  const evaluationAudit = {
+    challenge_code: code,
+    competitive_winner_entry_id: winner.winnerEntryId,
+    competitive_resolution: winner.exception ? "UNRESOLVED" : "RESOLVED",
+    exception: winner.exception,
+    comparison_order: ["tournament_points", "vice_captain_points", "bench_points"]
+  };
+  results.forEach(item => {
+    item.evaluation_audit = evaluationAudit;
+  });
 
   return {
     status: winner.exception ? "REVIEW_REQUIRED" : "READY",
