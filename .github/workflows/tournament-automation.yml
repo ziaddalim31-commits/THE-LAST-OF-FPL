@@ -26,6 +26,9 @@ jobs:
           node --check api/admin/preview.js
           node --check api/_lib/tournament-engine.js
           node --check api/_lib/forest/challenge-evaluator.js
+          node --check api/_lib/forest/automation.js
+          node --check api/_lib/forest/challenges.js
+          node --check 'api/admin/forest/[...action].js'
           node --check api/_lib/fixture-generator.js
           node --check api/admin/fixtures-preview.js
           node --check api/admin/fixtures-save.js
