@@ -440,8 +440,12 @@ module.exports = async function handler(req, res) {
         });
     }
 
-    const status = deriveStatus(event);
     const final = Boolean(event && event.finished && event.data_checked && fixturesResult.finished);
+    const status = final
+        ? "FINAL"
+        : (event && event.finished && event.data_checked) || (event && event.finished)
+            ? "CHECKING"
+            : deriveStatus(event);
 
     send(res, 200, {
         ok: true,
