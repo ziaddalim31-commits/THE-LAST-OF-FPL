@@ -1,0 +1,115 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+process.env.APP_ENV = "test";
+process.env.TEST_SUPABASE_URL = "https://test.supabase.co";
+process.env.TEST_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
+process.env.FOREST_AUTOMATION_SECRET = "forest-test-secret";
+
+const FPL_LINKS = require("../data/fpl-links.json");
+const automation = require("../api/_lib/forest/automation");
+const {
+  constantTimeEqual,
+  isAuthorized,
+  requireFinalLive,
+  getLivePlayer,
+  buildH2HResults,
+  buildChallengeData
+} = automation._test;
+
+test("cron authentication accepts only the configured secret", () => {
+  assert.equal(isAuthorized({ headers: { "x-forest-automation-secret": "forest-test-secret" } }), true);
+  assert.equal(isAuthorized({ headers: { authorization: "Bearer forest-test-secret" } }), true);
+  assert.equal(isAuthorized({ headers: { "x-forest-automation-secret": "wrong" } }), false);
+  assert.equal(isAuthorized({ headers: {} }), false);
+  assert.equal(constantTimeEqual("abc", "abc"), true);
+  assert.equal(constantTimeEqual("abc", "abcd"), false);
+});
+
+test("FPL finality requires finished event, checked data, finished fixtures and fresh data", () => {
+  const payload = {
+    ok: true,
+    gw: 15,
+    final: true,
+    data_checked: true,
+    fixtures_finished: true,
+    stale: false
+  };
+  assert.equal(requireFinalLive(payload, 15), payload);
+  assert.throws(() => requireFinalLive({ ...payload, fixtures_finished: false }, 15), /FPL_GAMEWEEK_NOT_FULLY_FINAL/);
+  assert.throws(() => requireFinalLive({ ...payload, stale: true }, 15), /FPL_GAMEWEEK_NOT_FULLY_FINAL/);
+  assert.throws(() => requireFinalLive({ ...payload, data_checked: false }, 15), /FPL_GAMEWEEK_NOT_FULLY_FINAL/);
+  assert.throws(() => requireFinalLive({ ...payload, gw: 16 }, 15), /FPL_GAMEWEEK_MISMATCH/);
+});
+
+test("live player scores must match the saved FPL entry mapping and be final", () => {
+  const id = "1";
+  const expected = FPL_LINKS[id];
+  assert.ok(expected);
+  assert.equal(getLivePlayer({
+    players: {
+      [id]: { fpl_entry_id: expected, points: 54, stale: false, error: null }
+    }
+  }, id).points, 54);
+  assert.throws(() => getLivePlayer({
+    players: {
+      [id]: { fpl_entry_id: Number(expected) + 1, points: 54, stale: false }
+    }
+  }, id), /FPL_PLAYER_MAPPING_OR_DATA_MISSING/);
+  assert.throws(() => getLivePlayer({
+    players: {
+      [id]: { fpl_entry_id: expected, points: null, stale: false }
+    }
+  }, id), /FPL_PLAYER_SCORE_UNAVAILABLE/);
+});
+
+test("H2H result builder requires seven fixtures covering exactly fourteen cohort players", () => {
+  const states = Array.from({ length: 14 }, (_, i) => ({ player_id: i + 1 }));
+  const players = {};
+  for (let id = 1; id <= 14; id++) {
+    players[String(id)] = {
+      fpl_entry_id: FPL_LINKS[String(id)],
+      points: id * 3,
+      stale: false,
+      error: null
+    };
+  }
+  const matches = Array.from({ length: 7 }, (_, i) => ({
+    id: 100 + i,
+    player_a_id: i + 1,
+    player_b_id: 14 - i
+  }));
+  const result = buildH2HResults(matches, { players }, states);
+  assert.equal(result.length, 7);
+  assert.deepEqual(result[0], { match_id: 100, points_a: 3, points_b: 42 });
+  assert.throws(() => buildH2HResults(matches.slice(0, 6), { players }, states), /FOREST_H2H_FIXTURE_COUNT_INVALID/);
+  assert.throws(() => buildH2HResults(matches.map((m, i) => i === 6 ? { ...m, player_a_id: 1 } : m), { players }, states), /FOREST_H2H_FIXTURE_COVERAGE_INVALID/);
+});
+
+test("challenge data builder combines each assigned player's picks and live player stats", () => {
+  const playerId = "1";
+  const challengeData = {
+    picksPayload: { picks: Array.from({ length: 15 }, (_, i) => ({ element: i + 1 })) },
+    liveElements: { "1": { stats: { total_points: 5 } } },
+    elementTypes: { "1": 1 }
+  };
+  const live = {
+    players: {
+      [playerId]: {
+        fpl_entry_id: FPL_LINKS[playerId],
+        points: 30,
+        stale: false,
+        error: null,
+        challenge_data: challengeData
+      }
+    }
+  };
+  const data = buildChallengeData([{ id: 9, player_id: 1 }], live);
+  assert.equal(data.teamsByPlayerId[playerId].picksPayload.picks.length, 15);
+  assert.equal(data.liveElements["1"].stats.total_points, 5);
+  assert.equal(data.elementTypes["1"], 1);
+  assert.throws(() => buildChallengeData([{ id: 9, player_id: 2 }], live), /FPL_PLAYER_MAPPING_OR_DATA_MISSING/);
+});
