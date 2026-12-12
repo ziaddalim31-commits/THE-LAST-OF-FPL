@@ -7,6 +7,7 @@ require("./_lib/env").requireAppEnv(process.env, { requireSupabase: false });
 // No Supabase client, no credentials, no writes of any kind.
 
 const FPL_LINKS = require("../data/fpl-links.json");
+const { getPenaltyScorerElementIds } = require("./_lib/forest/penalty-events");
 
 const GW_MIN = 1;
 const GW_MAX = 38;
@@ -14,15 +15,18 @@ const FPL_BASE = "https://fantasy.premierleague.com/api";
 const LIVE_TTL_MS = 45 * 1000;
 const PICKS_TTL_MS = 15 * 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
+const ELEMENTS_TTL_MS = 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 6000;
-const TOTAL_BUDGET_MS = 8000;
+const TOTAL_BUDGET_MS = 25000;
 const PICK_CONCURRENCY = 4;
 const PICK_GAP_MS = 180;
 
 const cache = {
     live: new Map(),
     picks: new Map(),
-    events: { at: 0, data: null }
+    events: { at: 0, data: null },
+    elementTypes: { at: 0, data: null },
+    bootstrap: { at: 0, data: null }
 };
 
 const USER_AGENT =
@@ -102,6 +106,70 @@ function chooseCurrentEvent(events) {
     );
 }
 
+async function getBootstrap(deadline) {
+    const now = Date.now();
+    if (cache.bootstrap.data && now - cache.bootstrap.at < ELEMENTS_TTL_MS) {
+        return { ok: true, data: cache.bootstrap.data, stale: false };
+    }
+    const result = await fplFetch("/bootstrap-static/", deadline);
+    if (!result.ok) {
+        if (cache.bootstrap.data) return { ok: true, data: cache.bootstrap.data, stale: true };
+        return result;
+    }
+    if (!Array.isArray(result.data.teams) || !Array.isArray(result.data.elements)) {
+        return { ok: false, status: 502, error: "bootstrap_metadata_invalid" };
+    }
+    cache.bootstrap = { at: now, data: { teams: result.data.teams, elements: result.data.elements } };
+    return { ok: true, data: cache.bootstrap.data, stale: false };
+}
+
+async function getElementTypes(deadline) {
+    const now = Date.now();
+    if (cache.elementTypes.data && now - cache.elementTypes.at < ELEMENTS_TTL_MS) {
+        return { ok: true, data: cache.elementTypes.data, stale: false };
+    }
+
+    const result = await fplFetch("/elements/", deadline);
+    if (!result.ok) {
+        if (cache.elementTypes.data) {
+            return { ok: true, data: cache.elementTypes.data, stale: true };
+        }
+        return result;
+    }
+
+    if (!Array.isArray(result.data) || result.data.length === 0) {
+        return { ok: false, status: 502, error: "element_metadata_invalid" };
+    }
+    const data = new Map();
+    for (const player of result.data) {
+        const id = Number(player.id);
+        const elementType = Number(player.element_type);
+        if (Number.isInteger(id) && id > 0 && Number.isInteger(elementType)) {
+            data.set(id, elementType);
+        }
+    }
+    if (data.size === 0) return { ok: false, status: 502, error: "element_metadata_empty" };
+
+    cache.elementTypes = { at: now, data };
+    return { ok: true, data, stale: false };
+}
+
+async function getFixtures(gw, deadline) {
+    const result = await fplFetch(`/fixtures/?event=${gw}`, deadline);
+    if (!result.ok) return result;
+    if (!Array.isArray(result.data) || result.data.length === 0) {
+        return { ok: false, status: 502, error: "fixtures_unavailable" };
+    }
+    const unfinished = result.data.filter(fixture => fixture.finished !== true);
+    return {
+        ok: true,
+        count: result.data.length,
+        finished: unfinished.length === 0,
+        unfinished_count: unfinished.length,
+        fixtures: result.data
+    };
+}
+
 async function getLiveElements(gw, deadline) {
     const now = Date.now();
     const cached = cache.live.get(gw);
@@ -120,9 +188,10 @@ async function getLiveElements(gw, deadline) {
     const elements = new Map();
     for (const row of result.data.elements || []) {
         const stats = row.stats || {};
-        elements.set(row.id, {
+        elements.set(Number(row.id), {
             points: Number(stats.total_points) || 0,
-            minutes: Number(stats.minutes) || 0
+            minutes: Number(stats.minutes) || 0,
+            stats
         });
     }
 
@@ -293,7 +362,10 @@ module.exports = async function handler(req, res) {
         }
     }
 
-    const liveResult = await getLiveElements(gw, deadline);
+    const [liveResult, fixturesResult] = await Promise.all([
+        getLiveElements(gw, deadline),
+        getFixtures(gw, deadline)
+    ]);
 
     if (!liveResult.ok) {
         return send(res, 503, {
@@ -315,8 +387,19 @@ module.exports = async function handler(req, res) {
         deadline
     );
 
+    const elementTypesResult = await getElementTypes(deadline);
+    if (!elementTypesResult.ok) {
+        return send(res, 503, {
+            ok: false,
+            error: "element_metadata_unavailable",
+            detail: elementTypesResult.error || "unknown",
+            gw
+        });
+    }
+
+    const elementTypes = elementTypesResult.data;
     const players = {};
-    let stale = Boolean(liveResult.stale || eventsResult.stale);
+    let stale = Boolean(liveResult.stale || eventsResult.stale || elementTypesResult.stale);
 
     for (const { playerId, entryId } of entries) {
         const picksResult = picksResults.get(entryId);
@@ -332,20 +415,89 @@ module.exports = async function handler(req, res) {
 
         if (picksResult.stale) stale = true;
         const score = scoreEntry(picksResult.data, liveResult.elements);
+        const challengeLiveElements = {};
+        const challengeElementTypes = {};
+        const challengePicks = [];
 
+        for (const pick of picksResult.data.picks || []) {
+            const elementId = Number(pick.element);
+            const liveElement = liveResult.elements.get(elementId);
+            const elementType = elementTypes.get(elementId);
+            if (!liveElement || !liveElement.stats || !elementType) continue;
+
+            challengeLiveElements[String(elementId)] = { stats: liveElement.stats };
+            challengeElementTypes[String(elementId)] = elementType;
+            challengePicks.push({ ...pick, element_type: elementType });
+        }
+
+        const challengeDataComplete = challengePicks.length === 15;
         players[playerId] = {
             fpl_entry_id: entryId,
             points: score.points,
             on_field: score.onField,
             vice_captain_points: score.vice_captain_points,
             bench_points: score.bench_points,
+            challenge_data: challengeDataComplete ? {
+                picksPayload: {
+                    ...picksResult.data,
+                    picks: challengePicks
+                },
+                liveElements: challengeLiveElements,
+                elementTypes: challengeElementTypes
+            } : null,
+            challenge_data_error: challengeDataComplete ? null : "challenge_player_data_incomplete",
             stale: Boolean(picksResult.stale),
             error: score.error
         };
     }
 
-    const status = deriveStatus(event);
-    const final = Boolean(event && event.finished && event.data_checked);
+    if (!fixturesResult.ok) {
+        return send(res, 503, {
+            ok: false,
+            error: "fixtures_data_unavailable",
+            detail: fixturesResult.error || "unknown",
+            gw
+        });
+    }
+
+    const final = Boolean(event && event.finished && event.data_checked && fixturesResult.finished);
+    let penaltySource = {
+        verified: false,
+        provider: "PREMIER_LEAGUE_MATCH_EVENTS",
+        error: "not_required_for_this_gameweek",
+        penalty_scorer_element_ids: []
+    };
+    if (final && gw === 20) {
+        const bootstrapResult = await getBootstrap(deadline);
+        if (bootstrapResult.ok) {
+            penaltySource = await getPenaltyScorerElementIds({
+                fixtures: fixturesResult.fixtures,
+                teams: bootstrapResult.data.teams,
+                elements: bootstrapResult.data.elements,
+                deadline
+            });
+            if (bootstrapResult.stale) {
+                penaltySource = {
+                    ...penaltySource,
+                    verified: false,
+                    error: "FPL_BOOTSTRAP_METADATA_STALE"
+                };
+            }
+        } else {
+            penaltySource.error = bootstrapResult.error || "FPL_BOOTSTRAP_METADATA_UNAVAILABLE";
+        }
+    } else if (gw !== 20) {
+        penaltySource = {
+            verified: true,
+            provider: "NOT_REQUIRED",
+            penalty_scorer_element_ids: []
+        };
+    }
+    const status = final
+        ? "FINAL"
+        : (event && event.finished && event.data_checked) || (event && event.finished)
+            ? "CHECKING"
+            : deriveStatus(event);
 
     send(res, 200, {
         ok: true,
@@ -354,17 +506,24 @@ module.exports = async function handler(req, res) {
         status,
         final,
         data_checked: Boolean(event && event.data_checked),
+        fixtures_finished: fixturesResult.finished,
+        fixtures_count: fixturesResult.count,
+        unfinished_fixtures_count: fixturesResult.unfinished_count,
         provisional: !final,
         stale,
         updated_at: new Date(liveResult.at).toISOString(),
         source: "fantasy.premierleague.com",
+        penalty_source: penaltySource,
         players,
         warnings: [
             "Tournament scoring uses the starting XI only; bench points are excluded except for the official tie-break.",
             "Captain multiplier is capped at x2. Bench Boost and Triple Captain bonuses are not applied.",
             "Transfer hits (entry_history.event_transfers_cost) are deducted.",
             "Automatic substitutions are not applied by this tournament scoring model.",
-            ...(final ? [] : ["FPL has not marked this gameweek as fully checked; results cannot be approved yet."])
+            ...(event && event.finished && event.data_checked && !fixturesResult.finished
+                ? ["At least one FPL fixture is not marked finished; results cannot be approved yet."]
+                : []),
+            ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."])
         ]
     }, "public, s-maxage=30, stale-while-revalidate=60");
 };

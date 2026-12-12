@@ -11,6 +11,7 @@
 // Supabase Auth + is_site_admin RPC) are preserved inside each handler.
 
 const ROUTES = {
+  "automation": require("../../_lib/forest/automation"),
   "administer-resource": require("../../_lib/forest/administer-resource"),
   "challenges": require("../../_lib/forest/challenges"),
   "close-treatment-window": require("../../_lib/forest/close-treatment-window"),

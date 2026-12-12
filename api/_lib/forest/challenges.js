@@ -13,6 +13,31 @@ const {
   resolveForestGameweek
 } = require("../forest-admin");
 
+function enrichChallengeEntries(entries, playerMap, assignment) {
+  const proposedResults = new Map();
+  if (Array.isArray(assignment?.results_payload)) {
+    for (const result of assignment.results_payload) {
+      if (result && Number.isInteger(Number(result.entry_id))) {
+        proposedResults.set(Number(result.entry_id), result);
+      }
+    }
+  }
+  return entries.map((entry) => {
+    const proposed = proposedResults.get(Number(entry.id));
+    return {
+      entry_id: entry.id,
+      player_id: entry.player_id,
+      player_name: playerMap.get(String(entry.player_id)) || null,
+      eligibility_status_at_entry: entry.eligibility_status_at_entry,
+      entry_status: entry.entry_status,
+      achieved: typeof entry.achieved === "boolean" ? entry.achieved : (proposed?.achieved === true),
+      competitive_win: typeof entry.competitive_win === "boolean" ? entry.competitive_win : (proposed?.competitive_win === true),
+      result_recorded_at: entry.result_recorded_at,
+      result_recorded_by: entry.result_recorded_by
+    };
+  });
+}
+
 async function supabaseRequest(path) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     headers: serviceRoleHeaders(SUPABASE_SERVICE_ROLE_KEY, { "Content-Type": "application/json" })
@@ -111,17 +136,7 @@ module.exports = async function handler(req, res) {
         return send(res, 502, { error: "FOREST_CHALLENGE_ENTRIES_LOAD_FAILED" });
       }
 
-      const enrichedEntries = entries.map((e) => ({
-        entry_id: e.id,
-        player_id: e.player_id,
-        player_name: playerMap.get(String(e.player_id)) || null,
-        eligibility_status_at_entry: e.eligibility_status_at_entry,
-        entry_status: e.entry_status,
-        achieved: e.achieved,
-        competitive_win: e.competitive_win,
-        result_recorded_at: e.result_recorded_at,
-        result_recorded_by: e.result_recorded_by
-      }));
+      const enrichedEntries = enrichChallengeEntries(entries, playerMap, assignment);
 
       challengeItems.push({
         assignment: {
@@ -132,6 +147,7 @@ module.exports = async function handler(req, res) {
           deadline_at: assignment.deadline_at,
           created_at: assignment.created_at,
           results_processed_at: assignment.results_processed_at,
+          results_payload: assignment.results_payload,
           results_idempotency_key: assignment.results_idempotency_key
         },
         challenge: {
@@ -172,3 +188,5 @@ module.exports = async function handler(req, res) {
     return send(res, 500, { error: "FOREST_CHALLENGES_ERROR" });
   }
 };
+
+module.exports._test = { enrichChallengeEntries };

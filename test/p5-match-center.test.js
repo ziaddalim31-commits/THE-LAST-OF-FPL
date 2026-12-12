@@ -570,14 +570,18 @@ test("renderMatchHistory: filters by selected gameweek", () => {
 
 test("API endpoint only accepts GET method", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const path = require("path");
+    const apiPath = path.resolve(__dirname, "../api/forest-matches.js");
+    const apiContent = fs.readFileSync(apiPath, "utf8");
     assert.ok(apiContent.includes('req.method !== "GET"'), "API should check for GET method");
     assert.ok(apiContent.includes("METHOD_NOT_ALLOWED"), "API should return METHOD_NOT_ALLOWED for non-GET");
 });
 
 test("API uses secure environment selection via requireAppEnv", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const path = require("path");
+    const apiPath = path.resolve(__dirname, "../api/forest-matches.js");
+    const apiContent = fs.readFileSync(apiPath, "utf8");
     assert.ok(apiContent.includes("requireAppEnv"), "API should use requireAppEnv for env selection");
     assert.ok(apiContent.includes("APP_ENV.url"), "API should use APP_ENV.url from requireAppEnv");
     assert.ok(apiContent.includes("APP_ENV.serviceRoleKey"), "API should use APP_ENV.serviceRoleKey from requireAppEnv");
@@ -585,14 +589,18 @@ test("API uses secure environment selection via requireAppEnv", () => {
 
 test("API filters to Chapter III gameweeks only (GW15-22)", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const path = require("path");
+    const apiPath = path.resolve(__dirname, "../api/forest-matches.js");
+    const apiContent = fs.readFileSync(apiPath, "utf8");
     assert.ok(apiContent.includes("CHAPTER III — THE FOREST"), "API should filter by Chapter III");
     assert.ok(apiContent.includes("gte.15") && apiContent.includes("lte.22"), "API should filter GW15-22");
 });
 
 test("API response does not expose service role keys or admin metadata", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const path = require("path");
+    const apiPath = path.resolve(__dirname, "../api/forest-matches.js");
+    const apiContent = fs.readFileSync(apiPath, "utf8");
     // Find the LAST return send(res, 200, { which is the main response
     let responseStart = -1;
     let pos = 0;
@@ -608,7 +616,7 @@ test("API response does not expose service role keys or admin metadata", () => {
     assert.ok(responseSection.includes('success: true'), "Response should include success");
     assert.ok(responseSection.includes('chapter_key: CHAPTER_KEY'), "Response should include chapter_key");
     assert.ok(responseSection.includes('gameweeks: gameweekSummaries'), "Response should include gameweeks");
-    assert.ok(responseSection.includes('matches: matches'), "Response should include matches");
+    assert.ok(responseSection.includes('matches: matches') || responseSection.includes('matches,'), "Response should include matches");
     assert.ok(responseSection.includes('meta:'), "Response should include meta");
     // Sensitive fields should NOT be in the response object
     assert.ok(!responseSection.includes('serviceRoleKey'), "Response object should not include serviceRoleKey");
