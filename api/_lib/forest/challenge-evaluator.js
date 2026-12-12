@@ -153,8 +153,6 @@ function challengeAchievement(code, team, penaltyScorerElementIds) {
     }
     case "THE_FINAL_PREDATOR":
       return false; // Assigned after comparing all eligible entries.
-    case "THE_PENALTY_HUNTER":
-      throw new Error("FOREST_CHALLENGE_MANUAL_VERIFICATION_REQUIRED");
     default:
       throw new Error("FOREST_CHALLENGE_CODE_UNSUPPORTED");
   }
