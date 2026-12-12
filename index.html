@@ -1423,7 +1423,19 @@
         // P3: wait for the public Forest cohort so Chapter III rows bind real
         // values; otherwise they keep honest placeholders. No Chapter II fallback.
         if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
-            try { await window.__forestPublicReady; } catch (e) { /* fall through to placeholders */ }
+            var forestReadyTimer = null;
+            try {
+                await Promise.race([
+                    window.__forestPublicReady,
+                    new Promise(resolve => {
+                        forestReadyTimer = setTimeout(resolve, 10000);
+                    })
+                ]);
+            } catch (e) {
+                /* The availability check below renders a clear fallback. */
+            } finally {
+                if (forestReadyTimer !== null) clearTimeout(forestReadyTimer);
+            }
         }
         fe = window.forestPublicLoaded === true ? forestEntry(playerId) : null;
         if (!fe) {
