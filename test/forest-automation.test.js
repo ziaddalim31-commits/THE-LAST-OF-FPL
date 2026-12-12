@@ -18,7 +18,8 @@ const {
   getLivePlayer,
   buildH2HResults,
   buildChallengeData,
-  hasCompleteScheduledAssignments
+  hasCompleteScheduledAssignments,
+  latestValidDeadline
 } = automation._test;
 
 test("cron authentication accepts only the configured secret", () => {
@@ -130,4 +131,14 @@ test("scheduled challenge coverage must match every expected challenge exactly o
     { challenge_id: 21 }, { challenge_id: 21 }
   ]), false);
   assert.equal(hasCompleteScheduledAssignments([], []), false);
+});
+
+test("treatment window closes after the latest deadline across all next-GW challenges", () => {
+  const rows = [
+    { deadline_at: "2026-12-20T10:00:00.000Z" },
+    { deadline_at: "2026-12-21T10:00:00.000Z" }
+  ];
+  assert.equal(latestValidDeadline(rows).toISOString(), "2026-12-21T10:00:00.000Z");
+  assert.equal(latestValidDeadline([{ deadline_at: "invalid" }]), null);
+  assert.equal(latestValidDeadline([]), null);
 });
