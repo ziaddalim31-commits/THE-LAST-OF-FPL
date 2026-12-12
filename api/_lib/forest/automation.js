@@ -404,9 +404,11 @@ module.exports = async function handler(req, res) {
       const status = String(row.status || "").toUpperCase();
       const finalization = finalizationByGameweek.get(Number(row.id));
       const assignments = assignmentsByGameweek.get(Number(row.id)) || [];
+      const scheduledChallenges = scheduledChallengesByGameweek.get(Number(row.gw_number)) || [];
       if (["PENDING", "IN_PROGRESS"].includes(status) ||
           !finalization || !finalization.h2h_confirmed_at ||
-          assignments.length === 0 || assignments.some(item => !item.results_processed_at)) {
+          !hasCompleteScheduledAssignments(scheduledChallenges, assignments) ||
+          assignments.some(item => !item.results_processed_at)) {
         candidate = row;
         break;
       }
