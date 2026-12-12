@@ -238,7 +238,7 @@ test("review audit persists proposed achievements and notes while leaving assign
   const request = async (path, options) => {
     writes.push({ path, options });
     if (path.startsWith("forest_challenge_entries?")) {
-      return [{ id: Number(path.match(/id=eq\\.(\\d+)/)[1]) }];
+      return [{ id: Number(path.match(/id=eq\.(\d+)/)[1]) }];
     }
     if (path.startsWith("forest_challenge_assignments?")) {
       return [{ id: 900 }];
