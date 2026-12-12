@@ -5,6 +5,8 @@ const assert = require("node:assert/strict");
 const {
   isSuccessfulPenaltyGoal,
   collectPenaltyPlayerIds,
+  parsePremierLeagueKickoff,
+  hasCompleteMatchEventCoverage,
   matchFixturesToPremierLeague,
   getPenaltyScorerElementIds
 } = require("../api/_lib/forest/penalty-events");
@@ -35,12 +37,23 @@ test("recognizes a scored penalty and excludes missed, saved, and own goals", ()
   }), false);
   assert.deepEqual(collectPenaltyPlayerIds({
     homeTeam: {
-      events: [
-        { type: "Goal", description: "Penalty", playerId: 123 },
-        { type: "Penalty Missed", playerId: 456 }
+      goals: [
+        { goalType: "Penalty", playerId: 123 },
+        { goalType: "Goal", playerId: 456 }
       ]
-    }
+    },
+    awayTeam: { goals: [] }
   }), [123]);
+  assert.equal(hasCompleteMatchEventCoverage({
+    homeTeam: { goals: [] }, awayTeam: { goals: [] }
+  }), true);
+  assert.equal(hasCompleteMatchEventCoverage({
+    homeTeam: { goals: [] }, awayTeam: {}
+  }), false);
+  assert.equal(
+    parsePremierLeagueKickoff("2025-12-20 15:00:00"),
+    Date.parse("2025-12-20T15:00:00.000Z")
+  );
 });
 
 test("matches FPL fixtures to Premier League fixtures by official team IDs and kickoff", () => {
@@ -56,7 +69,8 @@ test("matches FPL fixtures to Premier League fixtures by official team IDs and k
   ];
   const matches = [{
     matchId: 999,
-    kickoff: "2026-12-12T15:00:00.000Z",
+    kickoff: "2026-12-12 15:00:00",
+    period: "FullTime",
     homeTeam: { id: 3 },
     awayTeam: { id: 14 }
   }];
@@ -81,16 +95,17 @@ test("official Premier League event lookup returns FPL element IDs only after fu
     {
       data: [{
         matchId: 999,
-        kickoff: "2026-12-12T15:00:00.000Z",
+        kickoff: "2026-12-12 15:00:00",
+        period: "FullTime",
         homeTeam: { id: 3 },
         awayTeam: { id: 14 }
       }]
     },
     {
       homeTeam: {
-        events: [{ type: "Goal", description: "Penalty", playerId: 12345 }]
+        goals: [{ goalType: "Penalty", playerId: 12345 }]
       },
-      awayTeam: { events: [] }
+      awayTeam: { goals: [] }
     }
   ];
   const fetchImpl = async () => ({
@@ -117,7 +132,8 @@ test("official event source fails closed when match events cannot be fetched", a
   const responses = [{
     data: [{
       matchId: 999,
-      kickoff: "2026-12-12T15:00:00.000Z",
+      kickoff: "2026-12-12 15:00:00",
+      period: "FullTime",
       homeTeam: { id: 3 },
       awayTeam: { id: 14 }
     }]
