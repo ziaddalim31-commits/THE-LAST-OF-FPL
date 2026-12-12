@@ -19,7 +19,8 @@ const {
   buildH2HResults,
   buildChallengeData,
   hasCompleteScheduledAssignments,
-  latestValidDeadline
+  latestValidDeadline,
+  buildFinalStandings
 } = automation._test;
 
 test("cron authentication accepts only the configured secret", () => {
@@ -141,4 +142,23 @@ test("treatment window closes after the latest deadline across all next-GW chall
   assert.equal(latestValidDeadline(rows).toISOString(), "2026-12-21T10:00:00.000Z");
   assert.equal(latestValidDeadline([{ deadline_at: "invalid" }]), null);
   assert.equal(latestValidDeadline([]), null);
+});
+
+test("final Chapter III standings rank all fourteen players and preserve tied places", () => {
+  const history = Array.from({ length: 14 }, (_, index) => ({
+    player_id: index + 1,
+    survival_points_total: index < 2 ? 30 : 30 - index
+  }));
+  const players = Array.from({ length: 14 }, (_, index) => ({
+    id: index + 1,
+    name: "Player " + (index + 1)
+  }));
+  const standings = buildFinalStandings(history, players);
+  assert.equal(standings.length, 14);
+  assert.equal(standings[0].rank, 1);
+  assert.equal(standings[1].rank, 1);
+  assert.equal(standings[2].rank, 3);
+  assert.equal(standings[13].rank, 14);
+  assert.throws(() => buildFinalStandings(history.slice(0, 13), players),
+    /FOREST_FINAL_STANDINGS_INPUT_INCOMPLETE/);
 });
