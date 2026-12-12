@@ -484,7 +484,7 @@ module.exports = async function handler(req, res) {
     if (forestGameweeks.length !== 8) throw new Error("FOREST_GAMEWEEK_SCHEDULE_INCOMPLETE");
 
     const chapterFinalization = await dbRequest(
-      `chapter_gameweek_finalizations?select=gameweek_id,status,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(forestGameweeks.find(row => Number(row.gw_number) === 22)?.id)}`
+      `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(forestGameweeks.find(row => Number(row.gw_number) === 22)?.id)}`
     );
     const chapterMeta = Array.isArray(chapterFinalization) && chapterFinalization[0]
       ? chapterFinalization[0].metadata || {}
@@ -500,6 +500,27 @@ module.exports = async function handler(req, res) {
         paused_at: chapterMeta.chapter_paused_at || null,
         reason: "Awaiting approved rules for the next chapter."
       });
+    }
+
+    const finalizationRow = Array.isArray(chapterFinalization) ? chapterFinalization[0] : null;
+    if (finalizationRow && finalizationRow.h2h_confirmed_at &&
+        ["OPEN", "TREATMENT_CLOSED", "SNAPSHOTTED"].includes(finalizationRow.status)) {
+      const finalAssignments = await dbRequest(
+        `forest_challenge_assignments?select=id,results_processed_at&gameweek_id=eq.${Number(finalizationRow.gameweek_id)}`
+      );
+      if (Array.isArray(finalAssignments) && finalAssignments.length > 0 &&
+          finalAssignments.every(row => Boolean(row.results_processed_at))) {
+        const finalGameweek = forestGameweeks.find(row => Number(row.id) === Number(finalizationRow.gameweek_id));
+        if (!finalGameweek) throw new Error("FOREST_FINAL_GAMEWEEK_ROW_MISSING");
+        const completed = await finalizeChapter(finalGameweek);
+        return send(res, 200, {
+          success: true,
+          status: "CHAPTER_COMPLETE_PAUSED",
+          chapter: CHAPTER_KEY,
+          completed_gameweek: 22,
+          finalization: completed
+        });
+      }
     }
 
     const snapshots = await closeEligibleTreatmentWindows(forestGameweeks);
