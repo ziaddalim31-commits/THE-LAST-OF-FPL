@@ -16,6 +16,10 @@ test("recognizes a scored penalty and excludes missed, saved, and own goals", ()
     playerId: 123
   }), true);
   assert.equal(isSuccessfulPenaltyGoal({
+    goalType: "Penalty",
+    playerId: 123
+  }), true);
+  assert.equal(isSuccessfulPenaltyGoal({
     type: "Penalty Missed",
     playerId: 123
   }), false);
