@@ -178,7 +178,16 @@ function buildChallengeData(entries, live) {
     Object.assign(liveElements, data.liveElements);
     Object.assign(elementTypes, data.elementTypes);
   }
-  return { teamsByPlayerId, liveElements, elementTypes };
+  const penaltySource = live.penalty_source || {};
+  return {
+    teamsByPlayerId,
+    liveElements,
+    elementTypes,
+    penaltyScorerElementIds: Array.isArray(penaltySource.penalty_scorer_element_ids)
+      ? penaltySource.penalty_scorer_element_ids
+      : null,
+    penaltySourceVerified: penaltySource.verified === true
+  };
 }
 
 function hasCompleteScheduledAssignments(scheduleRows, assignments) {
@@ -230,23 +239,6 @@ async function processChallenges(gameweekId, live) {
     );
     if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
 
-    if (challenge.challenge_code === "THE_PENALTY_HUNTER") {
-      await dbRequest(
-        `forest_challenge_entries?assignment_id=eq.${assignment.id}&result_recorded_at=is.null`,
-        {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: { result_notes: "AUTOMATION_HOLD: owner verification required; FPL public data does not identify successful penalty scorers." }
-        }
-      );
-      outcomes.push({
-        assignment_id: assignment.id,
-        challenge_code: challenge.challenge_code,
-        status: "MANUAL_VERIFICATION_REQUIRED"
-      });
-      continue;
-    }
-
     const data = buildChallengeData(entries, live);
     const evaluation = evaluateChallengeAssignment({
       challengeCode: challenge.challenge_code,
@@ -272,6 +264,100 @@ async function processChallenges(gameweekId, live) {
     });
   }
   return outcomes;
+}
+
+async function finalizeChapter(gameweek) {
+  if (Number(gameweek.gw_number) !== 22) throw new Error("FOREST_FINAL_CHAPTER_GAMEWEEK_REQUIRED");
+
+  const rows = await dbRequest(
+    `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`
+  );
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error("FOREST_FINALIZATION_NOT_FOUND");
+  let finalization = rows[0];
+  if (!finalization.h2h_confirmed_at) throw new Error("FOREST_FINAL_CHAPTER_H2H_NOT_CONFIRMED");
+
+  const assignments = await dbRequest(
+    `forest_challenge_assignments?select=id,results_processed_at&gameweek_id=eq.${Number(gameweek.id)}`
+  );
+  if (!Array.isArray(assignments) || assignments.length === 0 ||
+      assignments.some(row => !row.results_processed_at)) {
+    throw new Error("FOREST_FINAL_CHAPTER_CHALLENGES_INCOMPLETE");
+  }
+
+  if (finalization.status === "OPEN") {
+    await callRpc("forest_close_treatment_window", {
+      p_gameweek_id: Number(gameweek.id),
+      p_actor_user_id: null,
+      p_actor_label: ACTOR
+    });
+  } else if (!["TREATMENT_CLOSED", "SNAPSHOTTED"].includes(finalization.status)) {
+    throw new Error("FOREST_FINAL_CHAPTER_FINALIZATION_STATE_INVALID");
+  }
+
+  let snapshot = null;
+  if (finalization.status !== "SNAPSHOTTED") {
+    snapshot = await callRpc("forest_finalize_gameweek_snapshot", {
+      p_gameweek_id: Number(gameweek.id),
+      p_actor_user_id: null,
+      p_actor_label: ACTOR
+    });
+  }
+
+  const history = await dbRequest(
+    `chapter_player_gameweek_history?select=player_id,survival_points_total&gameweek_id=eq.${Number(gameweek.id)}&chapter_key=eq.${CHAPTER_KEY}`
+  );
+  if (!Array.isArray(history) || history.length !== 14) {
+    throw new Error("FOREST_FINAL_CHAPTER_SNAPSHOT_INCOMPLETE");
+  }
+  const playerIds = history.map(row => Number(row.player_id));
+  const players = await dbRequest(
+    `players?select=id,name&id=in.(${playerIds.join(",")})`
+  );
+  if (!Array.isArray(players) || players.length !== 14) {
+    throw new Error("FOREST_FINAL_CHAPTER_PLAYER_NAMES_INCOMPLETE");
+  }
+  const names = new Map(players.map(row => [Number(row.id), row.name]));
+  const sorted = history.map(row => ({
+    player_id: Number(row.player_id),
+    player_name: names.get(Number(row.player_id)) || "Unknown",
+    survival_points: Number(row.survival_points_total) || 0
+  })).sort((a, b) => b.survival_points - a.survival_points);
+  let rank = 0;
+  let priorPoints = null;
+  const standings = sorted.map((row, index) => {
+    if (priorPoints === null || row.survival_points !== priorPoints) rank = index + 1;
+    priorPoints = row.survival_points;
+    return { rank, ...row };
+  });
+
+  finalization = (await dbRequest(
+    `chapter_gameweek_finalizations?select=gameweek_id,status,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`
+  ))[0];
+  const metadata = {
+    ...(finalization.metadata || {}),
+    chapter_status: "PAUSED_WAITING_FOR_NEXT_CHAPTER_RULES",
+    chapter_paused_at: new Date().toISOString(),
+    final_gameweek: 22,
+    all_challenge_rewards_processed: true,
+    final_standings: standings
+  };
+  const updated = await dbRequest(
+    `chapter_gameweek_finalizations?chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`,
+    {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: { metadata }
+    }
+  );
+  if (!Array.isArray(updated) || updated.length !== 1) {
+    throw new Error("FOREST_FINAL_CHAPTER_PAUSE_MARKER_FAILED");
+  }
+  return {
+    status: "CHAPTER_COMPLETE_PAUSED",
+    snapshot,
+    final_standings: standings,
+    next_action: "WAIT_FOR_NEXT_CHAPTER_RULES"
+  };
 }
 
 async function ensureNextGameweek(gameweek) {
@@ -387,9 +473,26 @@ module.exports = async function handler(req, res) {
       .filter(row => row.chapter === CHAPTER);
     if (forestGameweeks.length !== 8) throw new Error("FOREST_GAMEWEEK_SCHEDULE_INCOMPLETE");
 
+    const chapterFinalization = await dbRequest(
+      `chapter_gameweek_finalizations?select=gameweek_id,status,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(forestGameweeks.find(row => Number(row.gw_number) === 22)?.id)}`
+    );
+    const chapterMeta = Array.isArray(chapterFinalization) && chapterFinalization[0]
+      ? chapterFinalization[0].metadata || {}
+      : {};
+    if (chapterMeta.chapter_status === "PAUSED_WAITING_FOR_NEXT_CHAPTER_RULES") {
+      return send(res, 200, {
+        success: true,
+        status: "CHAPTER_PAUSED",
+        chapter: CHAPTER_KEY,
+        completed_gameweek: 22,
+        paused_at: chapterMeta.chapter_paused_at || null,
+        reason: "Awaiting approved rules for the next chapter."
+      });
+    }
+
     const snapshots = await closeEligibleTreatmentWindows(forestGameweeks);
     const finalizations = await dbRequest(
-      `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
+      `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at,metadata&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
     );
     const allAssignments = await dbRequest(
       `forest_challenge_assignments?select=id,gameweek_id,challenge_id,results_processed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc,id.asc`
@@ -510,7 +613,9 @@ module.exports = async function handler(req, res) {
       throw new Error("FOREST_CURRENT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
     }
     const challengeResults = await processChallenges(Number(gameweek.id), live);
-    const nextGameweek = await ensureNextGameweek(gameweek);
+    const nextGameweek = Number(gameweek.gw_number) === 22
+      ? await finalizeChapter(gameweek)
+      : await ensureNextGameweek(gameweek);
 
     return send(res, 200, {
       success: true,
