@@ -91,7 +91,7 @@ begin
         p_idempotency_key := 'forest:schedule-assign:' || p_gameweek_id || ':' || v_schedule.challenge_id
       );
     exception when sqlstate 'P0001' then
-      if sql_err_msg like '%FOREST_ASSIGNMENT_ALREADY_EXISTS_WITH_DIFFERENT_PLAYERS%' then
+      if SQLERRM like '%FOREST_ASSIGNMENT_ALREADY_EXISTS_WITH_DIFFERENT_PLAYERS%' then
         v_errors := v_errors || format('Challenge %s: assignment exists with different players',
           v_schedule.challenge_code);
         v_challenge_summary := v_challenge_summary || jsonb_build_object(
@@ -103,7 +103,7 @@ begin
         );
         continue;
       else
-        v_errors := v_errors || format('Challenge %s: %s', v_schedule.challenge_code, sql_err_msg);
+        v_errors := v_errors || format('Challenge %s: %s', v_schedule.challenge_code, SQLERRM);
         v_challenge_summary := v_challenge_summary || jsonb_build_object(
           'challenge_code', v_schedule.challenge_code,
           'challenge_type', v_schedule.challenge_type,
