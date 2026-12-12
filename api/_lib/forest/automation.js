@@ -343,11 +343,50 @@ module.exports = async function handler(req, res) {
     if (forestGameweeks.length !== 8) throw new Error("FOREST_GAMEWEEK_SCHEDULE_INCOMPLETE");
 
     const snapshots = await closeEligibleTreatmentWindows(forestGameweeks);
-    const pending = forestGameweeks
-      .filter(row => ["PENDING", "IN_PROGRESS"].includes(String(row.status || "").toUpperCase()))
-      .sort((a, b) => Number(a.gw_number) - Number(b.gw_number));
+    const finalizations = await dbRequest(
+      `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
+    );
+    const allAssignments = await dbRequest(
+      `forest_challenge_assignments?select=id,gameweek_id,results_processed_at&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc,id.asc`
+    );
+    const finalizationByGameweek = new Map(
+      (Array.isArray(finalizations) ? finalizations : []).map(row => [Number(row.gameweek_id), row])
+    );
+    const assignmentsByGameweek = new Map();
+    for (const assignment of Array.isArray(allAssignments) ? allAssignments : []) {
+      const id = Number(assignment.gameweek_id);
+      if (!assignmentsByGameweek.has(id)) assignmentsByGameweek.set(id, []);
+      assignmentsByGameweek.get(id).push(assignment);
+    }
 
-    if (pending.length === 0) {
+    let candidate = null;
+    for (const row of forestGameweeks.slice().sort((a, b) => Number(a.gw_number) - Number(b.gw_number))) {
+      const status = String(row.status || "").toUpperCase();
+      const finalization = finalizationByGameweek.get(Number(row.id));
+      const assignments = assignmentsByGameweek.get(Number(row.id)) || [];
+      if (["PENDING", "IN_PROGRESS"].includes(status) ||
+          !finalization || !finalization.h2h_confirmed_at ||
+          assignments.length === 0 || assignments.some(item => !item.results_processed_at)) {
+        candidate = row;
+        break;
+      }
+
+      if (Number(row.gw_number) < 22) {
+        const next = forestGameweeks.find(item => Number(item.gw_number) === Number(row.gw_number) + 1);
+        if (next) {
+          const nextMatches = await dbRequest(
+            `matches?select=id&gameweek_id=eq.${Number(next.id)}`
+          );
+          const nextAssignments = assignmentsByGameweek.get(Number(next.id)) || [];
+          if (!Array.isArray(nextMatches) || nextMatches.length !== 7 || nextAssignments.length === 0) {
+            candidate = row;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!candidate) {
       return send(res, 200, {
         success: true,
         status: "NO_PENDING_GAMEWEEK",
@@ -355,17 +394,38 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const targetGw = body.gw_number ? Number(body.gw_number) : Number(pending[0].gw_number);
+    const targetGw = body.gw_number ? Number(body.gw_number) : Number(candidate.gw_number);
     const gameweek = await loadGameweek(targetGw);
     if (!["PENDING", "IN_PROGRESS", "COMPLETED"].includes(String(gameweek.status || "").toUpperCase())) {
       throw new Error("FOREST_GAMEWEEK_STATUS_INVALID");
     }
 
-    const matches = await dbRequest(
+    let matches = await dbRequest(
       `matches?select=id,gameweek_id,player_a_id,player_b_id,status,points_a,points_b&gameweek_id=eq.${gameweek.id}&order=id.asc`
     );
+    if (Array.isArray(matches) && matches.length === 0) {
+      await callRpc("forest_generate_h2h_fixtures", {
+        p_gameweek_id: Number(gameweek.id),
+        p_actor_user_id: null,
+        p_actor_label: ACTOR
+      });
+      matches = await dbRequest(
+        `matches?select=id,gameweek_id,player_a_id,player_b_id,status,points_a,points_b&gameweek_id=eq.${gameweek.id}&order=id.asc`
+      );
+    }
     if (!Array.isArray(matches) || matches.length !== 7) {
       throw new Error("FOREST_H2H_FIXTURES_MISSING_OR_INVALID");
+    }
+
+    const currentAssignments = await dbRequest(
+      `forest_challenge_assignments?select=id&gameweek_id=eq.${gameweek.id}`
+    );
+    if (!Array.isArray(currentAssignments) || currentAssignments.length === 0) {
+      await callRpc("forest_create_assignments_from_schedule", {
+        p_gameweek_id: Number(gameweek.id),
+        p_actor_user_id: null,
+        p_actor_label: ACTOR
+      });
     }
 
     const states = await dbRequest(
