@@ -212,13 +212,49 @@ async function getScheduledChallengesByGameweek() {
   return map;
 }
 
-async function processChallenges(gameweekId, live) {
-  const assignments = await dbRequest(
+function buildChallengeReviewNote(evaluation) {
+  return JSON.stringify({
+    type: "COMPETITIVE_WINNER_REVIEW",
+    status: "REVIEW_REQUIRED",
+    challenge_code: evaluation.challenge_code,
+    exception: evaluation.exception,
+    comparison_order: evaluation.scoring?.competitive_order || [],
+    competitive_winner_entry_id: null
+  });
+}
+
+async function recordChallengeReview(assignmentId, entries, evaluation, request = dbRequest) {
+  const resultPayload = evaluation.results.map(item => ({
+    entry_id: Number(item.entry_id),
+    achieved: item.achieved === true,
+    competitive_win: false
+  }));
+  const note = buildChallengeReviewNote(evaluation);
+  for (const entry of entries) {
+    const updated = await request(
+      `forest_challenge_entries?id=eq.${Number(entry.id)}&assignment_id=eq.${Number(assignmentId)}`,
+      { method: "PATCH", headers: { Prefer: "return=representation" }, body: { result_notes: note } }
+    );
+    if (!Array.isArray(updated) || updated.length !== 1) throw new Error("FOREST_CHALLENGE_REVIEW_ENTRY_AUDIT_FAILED");
+  }
+  const updatedAssignment = await request(
+    `forest_challenge_assignments?id=eq.${Number(assignmentId)}`,
+    { method: "PATCH", headers: { Prefer: "return=representation" }, body: { results_payload: resultPayload } }
+  );
+  if (!Array.isArray(updatedAssignment) || updatedAssignment.length !== 1) throw new Error("FOREST_CHALLENGE_REVIEW_ASSIGNMENT_AUDIT_FAILED");
+  return { status: "REVIEW_REQUIRED", exception: evaluation.exception };
+}
+
+async function processChallenges(gameweekId, live, dependencies = {}) {
+  const request = dependencies.dbRequest || dbRequest;
+  const rpcCall = dependencies.callRpc || callRpc;
+  const buildData = dependencies.buildChallengeData || buildChallengeData;
+  const evaluate = dependencies.evaluateChallengeAssignment || evaluateChallengeAssignment;
+  const saveReview = dependencies.recordChallengeReview || recordChallengeReview;
+  const assignments = await request(
     `forest_challenge_assignments?select=id,challenge_id,results_processed_at&gameweek_id=eq.${gameweekId}&order=id.asc`
   );
-  if (!Array.isArray(assignments) || assignments.length === 0) {
-    throw new Error("FOREST_CHALLENGE_ASSIGNMENTS_MISSING");
-  }
+  if (!Array.isArray(assignments) || assignments.length === 0) throw new Error("FOREST_CHALLENGE_ASSIGNMENTS_MISSING");
 
   const outcomes = [];
   for (const assignment of assignments) {
@@ -226,34 +262,40 @@ async function processChallenges(gameweekId, live) {
       outcomes.push({ assignment_id: assignment.id, status: "ALREADY_PROCESSED" });
       continue;
     }
-
-    const challengeRows = await dbRequest(
+    const challengeRows = await request(
       `forest_challenges?select=id,challenge_code,challenge_type&id=eq.${assignment.challenge_id}`
     );
-    if (!Array.isArray(challengeRows) || challengeRows.length !== 1) {
-      throw new Error("FOREST_CHALLENGE_DEFINITION_MISSING");
-    }
+    if (!Array.isArray(challengeRows) || challengeRows.length !== 1) throw new Error("FOREST_CHALLENGE_DEFINITION_MISSING");
     const challenge = challengeRows[0];
-    const entries = await dbRequest(
+    const entries = await request(
       `forest_challenge_entries?select=id,player_id,entry_status,result_notes&assignment_id=eq.${assignment.id}&order=id.asc`
     );
     if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
 
-    const data = buildChallengeData(entries, live);
-    const evaluation = evaluateChallengeAssignment({
+    const evaluation = evaluate({
       challengeCode: challenge.challenge_code,
       entries,
-      ...data
+      ...buildData(entries, live)
     });
-
-    const rpcResult = await callRpc("forest_process_challenge_results", {
+    if (evaluation.status === "REVIEW_REQUIRED") {
+      const review = await saveReview(Number(assignment.id), entries, evaluation, request);
+      outcomes.push({
+        assignment_id: assignment.id,
+        challenge_code: challenge.challenge_code,
+        status: "REVIEW_REQUIRED",
+        competitive_winner_entry_id: null,
+        exception: evaluation.exception || null,
+        review
+      });
+      continue;
+    }
+    const rpcResult = await rpcCall("forest_process_challenge_results", {
       p_assignment_id: Number(assignment.id),
       p_results: evaluation.results,
       p_actor_user_id: null,
       p_actor_label: ACTOR,
       p_idempotency_key: `forest:auto:challenge:${assignment.id}`
     });
-
     outcomes.push({
       assignment_id: assignment.id,
       challenge_code: challenge.challenge_code,
@@ -653,6 +695,19 @@ module.exports = async function handler(req, res) {
       throw new Error("FOREST_CURRENT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
     }
     const challengeResults = await processChallenges(Number(gameweek.id), live);
+    const pendingReviews = challengeResults.filter(item => item.status === "REVIEW_REQUIRED");
+    if (pendingReviews.length > 0) {
+      return send(res, 200, {
+        success: true,
+        status: "REVIEW_REQUIRED",
+        error: "FOREST_CHALLENGE_REVIEW_REQUIRED",
+        gw_number: targetGw,
+        gameweek_id: Number(gameweek.id),
+        challenges: challengeResults,
+        review_required: pendingReviews,
+        next_action: "ADMIN_MUST_RESOLVE_TIE_AND_SUBMIT_FINAL_RESULTS"
+      });
+    }
     const nextGameweek = Number(gameweek.gw_number) === 22
       ? await finalizeChapter(gameweek)
       : await ensureNextGameweek(gameweek);
