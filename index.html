@@ -1419,12 +1419,17 @@
         body.innerHTML = '<p class="cf-loading">Loading survivor profile…</p>';
         if (!dlg.open) dlg.showModal();
 
+        try {
         // P3: wait for the public Forest cohort so Chapter III rows bind real
         // values; otherwise they keep honest placeholders. No Chapter II fallback.
         if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
             try { await window.__forestPublicReady; } catch (e) { /* fall through to placeholders */ }
         }
         fe = window.forestPublicLoaded === true ? forestEntry(playerId) : null;
+        if (!fe) {
+            body.innerHTML = '<p class="cf-na" role="status">Survivor profile is temporarily unavailable because the Forest registry could not be loaded. Please close this window and try again.</p>';
+            return;
+        }
 
         // Infection Loss Streak from Forest API (consecutive_losses field).
         // Only meaningful for INFECTED/MUTATED players; CLEAN survivors show "—".
@@ -1500,6 +1505,10 @@
             + '</section>';
 
         body.innerHTML = registryHtml + forestHtml + inventoryHtml + historyHtml;
+        } catch (error) {
+            console.error("Survivor profile failed to load:", error);
+            body.innerHTML = '<p class="cf-na" role="alert">We could not load this survivor profile. Please try again in a moment.</p>';
+        }
     }
     function completedOf(m) { return String(m.status || "").toUpperCase() === "COMPLETED"; }
 
