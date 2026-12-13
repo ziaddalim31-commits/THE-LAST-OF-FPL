@@ -92,8 +92,8 @@ test("scheduled Forest assignments are created with FPL windows and correct elig
   assert.equal(calls[0].name, "forest_create_challenge_assignment");
   assert.equal(calls[0].payload.p_player_ids.length, 14);
   assert.equal(calls[1].payload.p_player_ids.length, 9);
-  assert.equal(calls[0].payload.p_opens_at, "2026-12-12T13:30:00Z");
-  assert.equal(calls[0].payload.p_deadline_at, "2026-12-19T13:30:00Z");
+  assert.equal(calls[0].payload.p_opens_at, "2026-12-12T13:30:00.000Z");
+  assert.equal(calls[0].payload.p_deadline_at, "2026-12-19T13:30:00.000Z");
   assert.equal(calls[1].payload.p_player_ids.includes(14), false);
 });
 
