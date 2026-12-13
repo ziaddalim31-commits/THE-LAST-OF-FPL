@@ -1218,10 +1218,10 @@
         var m = window.forestPlayersById;
         return m && typeof m.get === "function" ? (m.get(String(pid)) || null) : null;
     }
-    var cfSurvivalOf = function (p) { var e = forestEntry(p.id); return e ? e.survival_status : null; };
-    var cfInfectionOf = function (p) { var e = forestEntry(p.id); return e ? e.infection_status : null; };
-    function spOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.survival_points)) ? Number(e.survival_points) : 0; }
-    function forestRankOf(p) { var e = forestEntry(p.id); return e && Number.isFinite(Number(e.rank)) ? Number(e.rank) : 0; }
+    var cfSurvivalOf = function (p) { var e = forestEntry(p.player_id); return e ? e.survival_status : null; };
+    var cfInfectionOf = function (p) { var e = forestEntry(p.player_id); return e ? e.infection_status : null; };
+    function spOf(p) { var e = forestEntry(p.player_id); return e && Number.isFinite(Number(e.survival_points)) ? Number(e.survival_points) : 0; }
+    function forestRankOf(p) { var e = forestEntry(p.player_id); return e && Number.isFinite(Number(e.rank)) ? Number(e.rank) : 0; }
     function playerName(id) {
         var e = forestEntry(id);
         return e && e.name ? e.name : "Unknown survivor";
