@@ -232,7 +232,7 @@ async function getAllPicks(entryIds, gw, deadline) {
     return results;
 }
 
-function scoreEntry(picksPayload, elements) {
+function scoreEntry(picksPayload, elements, elementTypes, applyAutosubs) {
     const picks = picksPayload && Array.isArray(picksPayload.picks) ? picksPayload.picks : null;
     if (!picks) return { points: null, onField: 0, cost: 0, error: "picks_unavailable" };
 
@@ -241,40 +241,109 @@ function scoreEntry(picksPayload, elements) {
     let missing = 0;
     let viceCaptainPoints = null;
     const benchPoints = [];
+    const ordered = picks.slice().sort((a, b) => Number(a.position) - Number(b.position));
+    const starters = ordered.filter(pick => Number(pick.position) >= 1 && Number(pick.position) <= 11);
+    const bench = ordered.filter(pick => Number(pick.position) >= 12 && Number(pick.position) <= 15);
+    const substitutions = [];
+    let autosubsCalculated = false;
 
-    for (const pick of picks) {
+    for (const pick of ordered) {
         const position = Number(pick.position);
         if (!Number.isFinite(position) || position < 1) continue;
-
         const element = elements.get(Number(pick.element)) || null;
+        if (pick.is_vice_captain) viceCaptainPoints = element ? element.points : null;
+        if (position > 11) benchPoints.push(element ? element.points : null);
+        else if (!element) missing += 1;
+    }
 
-        if (pick.is_vice_captain) {
-            viceCaptainPoints = element ? element.points : null;
+    if (applyAutosubs && elementTypes instanceof Map && starters.length === 11 && bench.length === 4 && ordered.every(pick => elementTypes.has(Number(pick.element)))) {
+        const typeOf = pick => elementTypes.get(Number(pick.element)) || 0;
+        const minutesOf = pick => Number(elements.get(Number(pick.element))?.minutes) || 0;
+        const actual = starters.map(pick => ({ pick }));
+        const usedBench = new Set();
+
+        const formationIsValid = lineup => {
+            const counts = { 2: 0, 3: 0, 4: 0 };
+            for (const item of lineup) {
+                const type = typeOf(item.pick);
+                if (type >= 2 && type <= 4) counts[type]++;
+            }
+            return counts[2] >= 3 && counts[2] <= 5 &&
+                counts[3] >= 2 && counts[3] <= 5 &&
+                counts[4] >= 1 && counts[4] <= 3;
+        };
+
+        const startingKeeper = actual.find(item => typeOf(item.pick) === 1);
+        const benchKeeper = bench.find(pick => typeOf(pick) === 1);
+        if (startingKeeper && minutesOf(startingKeeper.pick) === 0 &&
+            benchKeeper && minutesOf(benchKeeper) > 0) {
+            const outId = Number(startingKeeper.pick.element);
+            startingKeeper.pick = benchKeeper;
+            usedBench.add(Number(benchKeeper.element));
+            substitutions.push({ out: outId, in: Number(benchKeeper.element) });
         }
 
-        if (position > 11) {
-            benchPoints.push(element ? element.points : null);
-            continue;
+        const outfieldBench = bench.filter(pick => typeOf(pick) >= 2 && typeOf(pick) <= 4);
+        // FPL processes outfield substitutes in the bench order (position 13 to 15).
+        for (const substitute of outfieldBench) {
+            const substituteId = Number(substitute.element);
+            if (usedBench.has(substituteId) || minutesOf(substitute) <= 0) continue;
+            const absentOutfield = actual
+                .filter(item => typeOf(item.pick) >= 2 && typeOf(item.pick) <= 4 && minutesOf(item.pick) === 0)
+                .sort((a, b) => Number(a.pick.position) - Number(b.pick.position));
+            for (const absent of absentOutfield) {
+                const previousPick = absent.pick;
+                absent.pick = substitute;
+                if (formationIsValid(actual)) {
+                    usedBench.add(substituteId);
+                    substitutions.push({ out: Number(previousPick.element), in: substituteId });
+                    break;
+                }
+                absent.pick = previousPick;
+            }
         }
 
-        // Tournament scoring: starting XI only; captain multiplier is capped at x2.
-        const multiplier = Math.min(Number(pick.multiplier) || 0, 2);
-        if (multiplier <= 0) continue;
+        // Wait for every fixture to finish before applying substitutions.
+        // Keep the tournament's existing x2 captain cap and transfer-hit rules.
+        const captain = starters.find(pick => pick.is_captain === true);
+        const viceCaptain = starters.find(pick => pick.is_vice_captain === true);
+        const captainPlayed = Boolean(captain && minutesOf(captain) > 0);
+        const vicePlayed = Boolean(viceCaptain && minutesOf(viceCaptain) > 0);
+        const captaincyId = captainPlayed
+            ? Number(captain.element)
+            : (vicePlayed ? Number(viceCaptain.element) : null);
 
-        if (!element) {
-            missing += 1;
-            continue;
+        total = 0;
+        onField = 0;
+        for (const item of actual) {
+            const element = elements.get(Number(item.pick.element)) || null;
+            if (!element) {
+                missing += 1;
+                continue;
+            }
+            const multiplier = captaincyId !== null && Number(item.pick.element) === captaincyId ? 2 : 1;
+            total += element.points * multiplier;
+            if (minutesOf(item.pick) > 0) onField++;
         }
-
-        total += element.points * multiplier;
-        onField += 1;
+        autosubsCalculated = true;
+    } else {
+        for (const pick of starters) {
+            const element = elements.get(Number(pick.element)) || null;
+            if (!element) continue;
+            const multiplier = Math.min(Number(pick.multiplier) || 0, 2);
+            if (multiplier <= 0) continue;
+            total += element.points * multiplier;
+            onField += 1;
+        }
     }
 
     if (missing > 0) {
         return {
             points: null, onField, cost: 0, error: "element_missing",
             vice_captain_points: viceCaptainPoints,
-            bench_points: benchPoints.length === 4 ? benchPoints : null
+            bench_points: benchPoints.length === 4 ? benchPoints : null,
+            autosubs_calculated: autosubsCalculated,
+            autosubs: substitutions
         };
     }
 
@@ -288,7 +357,9 @@ function scoreEntry(picksPayload, elements) {
         cost,
         error: null,
         vice_captain_points: viceCaptainPoints,
-        bench_points: benchPoints.length === 4 ? benchPoints : null
+        bench_points: benchPoints.length === 4 ? benchPoints : null,
+        autosubs_calculated: autosubsCalculated,
+        autosubs: substitutions
     };
 }
 
@@ -305,6 +376,51 @@ function send(res, status, body, cacheControl) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", cacheControl || "no-store");
     res.end(JSON.stringify(body));
+}
+
+/*
+ * Primary deployment fallback:
+ * The thelastoffpl.com Vercel project can occasionally receive HTTP 403
+ * from the official FPL API while the paired deployment remains healthy.
+ * Reuse the same read-only Live Score API from the paired Vercel project.
+ * This does not write to Supabase or alter tournament data/rules.
+ */
+const LIVE_SCORE_FALLBACK_BASE =
+    "https://the-last-of-fpl-ziaddalim31-6097.vercel.app/api/live";
+
+async function getFallbackLivePayload(gw) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+
+    try {
+        const url = new URL(LIVE_SCORE_FALLBACK_BASE);
+        url.searchParams.set("gw", String(gw));
+
+        const response = await fetch(url.toString(), {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: controller.signal
+        });
+
+        if (!response.ok) return null;
+
+        const payload = await response.json();
+        if (
+            !payload ||
+            payload.ok !== true ||
+            Number(payload.gw) !== Number(gw) ||
+            !payload.players ||
+            typeof payload.players !== "object"
+        ) {
+            return null;
+        }
+
+        return payload;
+    } catch (error) {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 module.exports = async function handler(req, res) {
@@ -368,6 +484,13 @@ module.exports = async function handler(req, res) {
     ]);
 
     if (!liveResult.ok) {
+        const fallbackPayload = await getFallbackLivePayload(gw);
+        if (fallbackPayload) {
+            return send(res, 200, {
+                ...fallbackPayload,
+                fallback_source: "paired_vercel_deployment"
+            }, "public, s-maxage=20, stale-while-revalidate=40");
+        }
         return send(res, 503, {
             ok: false,
             error: "live_data_unavailable",
@@ -400,6 +523,7 @@ module.exports = async function handler(req, res) {
     const elementTypes = elementTypesResult.data;
     const players = {};
     let stale = Boolean(liveResult.stale || eventsResult.stale || elementTypesResult.stale);
+    const autosubsReady = Boolean(event && event.finished === true && event.data_checked === true && fixturesResult.ok && fixturesResult.finished && elementTypesResult.ok && !elementTypesResult.stale);
 
     for (const { playerId, entryId } of entries) {
         const picksResult = picksResults.get(entryId);
@@ -414,7 +538,7 @@ module.exports = async function handler(req, res) {
         }
 
         if (picksResult.stale) stale = true;
-        const score = scoreEntry(picksResult.data, liveResult.elements);
+        const score = scoreEntry(picksResult.data, liveResult.elements, elementTypes, autosubsReady);
         const challengeLiveElements = {};
         const challengeElementTypes = {};
         const challengePicks = [];
@@ -437,6 +561,8 @@ module.exports = async function handler(req, res) {
             on_field: score.onField,
             vice_captain_points: score.vice_captain_points,
             bench_points: score.bench_points,
+            autosubs_calculated: score.autosubs_calculated,
+            autosubs: score.autosubs,
             challenge_data: challengeDataComplete ? {
                 picksPayload: {
                     ...picksResult.data,
@@ -507,6 +633,7 @@ module.exports = async function handler(req, res) {
         final,
         data_checked: Boolean(event && event.data_checked),
         fixtures_finished: fixturesResult.finished,
+        autosubs_ready: autosubsReady,
         fixtures_count: fixturesResult.count,
         unfinished_fixtures_count: fixturesResult.unfinished_count,
         provisional: !final,
@@ -519,7 +646,9 @@ module.exports = async function handler(req, res) {
             "Tournament scoring uses the starting XI only; bench points are excluded except for the official tie-break.",
             "Captain multiplier is capped at x2. Bench Boost and Triple Captain bonuses are not applied.",
             "Transfer hits (entry_history.event_transfers_cost) are deducted.",
-            "Automatic substitutions are not applied by this tournament scoring model.",
+            ...(autosubsReady
+                ? ["Automatic substitutions and vice-captain handover are calculated after all gameweek fixtures finish."]
+                : ["Automatic substitutions are intentionally held until every gameweek fixture has finished."]),
             ...(event && event.finished && event.data_checked && !fixturesResult.finished
                 ? ["At least one FPL fixture is not marked finished; results cannot be approved yet."]
                 : []),
