@@ -7,6 +7,7 @@ require("./_lib/env").requireAppEnv(process.env, { requireSupabase: false });
 // No Supabase client, no credentials, no writes of any kind.
 
 const FPL_LINKS = require("../data/fpl-links.json");
+const { getPenaltyScorerElementIds } = require("./_lib/forest/penalty-events");
 
 const GW_MIN = 1;
 const GW_MAX = 38;
@@ -15,8 +16,9 @@ const LIVE_TTL_MS = 45 * 1000;
 const PICKS_TTL_MS = 15 * 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
 const ELEMENT_TYPES_TTL_MS = 10 * 60 * 1000;
+const BOOTSTRAP_TTL_MS = 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 6000;
-const TOTAL_BUDGET_MS = 8000;
+const TOTAL_BUDGET_MS = 25000;
 const PICK_CONCURRENCY = 4;
 const PICK_GAP_MS = 180;
 
@@ -24,7 +26,8 @@ const cache = {
     live: new Map(),
     picks: new Map(),
     events: { at: 0, data: null },
-    elementTypes: { at: 0, data: null }
+    elementTypes: { at: 0, data: null },
+    bootstrap: { at: 0, data: null }
 };
 
 const USER_AGENT =
@@ -126,6 +129,39 @@ async function getElementTypes(deadline) {
     return { ok: true, types, stale: false };
 }
 
+async function getFixtures(gw, deadline) {
+    const result = await fplFetch(`/fixtures/?event=${gw}`, deadline);
+    if (!result.ok) return result;
+    if (!Array.isArray(result.data) || result.data.length === 0) {
+        return { ok: false, status: 502, error: "fixtures_unavailable" };
+    }
+    const unfinished = result.data.filter(fixture => fixture.finished !== true);
+    return {
+        ok: true,
+        count: result.data.length,
+        finished: unfinished.length === 0,
+        unfinished_count: unfinished.length,
+        fixtures: result.data
+    };
+}
+
+async function getBootstrap(deadline) {
+    const now = Date.now();
+    if (cache.bootstrap.data && now - cache.bootstrap.at < BOOTSTRAP_TTL_MS) {
+        return { ok: true, data: cache.bootstrap.data, stale: false };
+    }
+    const result = await fplFetch("/bootstrap-static/", deadline);
+    if (!result.ok) {
+        if (cache.bootstrap.data) return { ok: true, data: cache.bootstrap.data, stale: true };
+        return result;
+    }
+    if (!Array.isArray(result.data.teams) || !Array.isArray(result.data.elements)) {
+        return { ok: false, status: 502, error: "bootstrap_metadata_invalid" };
+    }
+    cache.bootstrap = { at: now, data: { teams: result.data.teams, elements: result.data.elements } };
+    return { ok: true, data: cache.bootstrap.data, stale: false };
+}
+
 async function getLiveElements(gw, deadline) {
     const now = Date.now();
     const cached = cache.live.get(gw);
@@ -146,7 +182,8 @@ async function getLiveElements(gw, deadline) {
         const stats = row.stats || {};
         elements.set(row.id, {
             points: Number(stats.total_points) || 0,
-            minutes: Number(stats.minutes) || 0
+            minutes: Number(stats.minutes) || 0,
+            stats
         });
     }
 
@@ -454,11 +491,17 @@ module.exports = async function handler(req, res) {
         });
     }
 
+    const fixturesResult = await getFixtures(gw, deadline);
     const elementTypesResult = event && event.finished === true
         ? await getElementTypes(deadline)
         : { ok: false, error: "gameweek_not_finished" };
-    const autosubsReady = Boolean(event && event.finished === true && elementTypesResult.ok);
+    let stale = Boolean(liveResult.stale || eventsResult.stale);
     if (elementTypesResult.stale) stale = true;
+    const autosubsReady = Boolean(
+        event && event.finished === true &&
+        fixturesResult.ok && fixturesResult.finished &&
+        elementTypesResult.ok
+    );
 
     const entries = Object.keys(FPL_LINKS).map(playerId => ({
         playerId,
@@ -472,7 +515,6 @@ module.exports = async function handler(req, res) {
     );
 
     const players = {};
-    let stale = Boolean(liveResult.stale || eventsResult.stale);
 
     for (const { playerId, entryId } of entries) {
         const picksResult = picksResults.get(entryId);
@@ -488,6 +530,23 @@ module.exports = async function handler(req, res) {
 
         if (picksResult.stale) stale = true;
         const score = scoreEntry(picksResult.data, liveResult.elements, elementTypesResult.types, autosubsReady);
+        const challengeLiveElements = {};
+        const challengeElementTypes = {};
+        const challengePicks = [];
+        const sourcePicks = Array.isArray(picksResult.data.picks) ? picksResult.data.picks : [];
+
+        if (elementTypesResult.ok && elementTypesResult.types instanceof Map) {
+            for (const pick of sourcePicks) {
+                const elementId = Number(pick.element);
+                const liveElement = liveResult.elements.get(elementId);
+                const elementType = elementTypesResult.types.get(elementId);
+                if (!liveElement || !liveElement.stats || !Number.isInteger(elementType)) continue;
+                challengeLiveElements[String(elementId)] = { stats: liveElement.stats };
+                challengeElementTypes[String(elementId)] = elementType;
+                challengePicks.push({ ...pick, element_type: elementType });
+            }
+        }
+        const challengeDataComplete = challengePicks.length === 15;
 
         players[playerId] = {
             fpl_entry_id: entryId,
@@ -497,13 +556,55 @@ module.exports = async function handler(req, res) {
             bench_points: score.bench_points,
             autosubs_calculated: score.autosubs_calculated,
             autosubs: score.autosubs,
+            challenge_data: challengeDataComplete ? {
+                picksPayload: { ...picksResult.data, picks: challengePicks },
+                liveElements: challengeLiveElements,
+                elementTypes: challengeElementTypes
+            } : null,
+            challenge_data_error: challengeDataComplete ? null : "challenge_player_data_incomplete",
             stale: Boolean(picksResult.stale),
             error: score.error
         };
     }
 
-    const status = deriveStatus(event);
-    const final = Boolean(event && event.finished && event.data_checked);
+    const final = Boolean(
+        event && event.finished && event.data_checked &&
+        fixturesResult.ok && fixturesResult.finished
+    );
+    const status = final
+        ? "FINAL"
+        : (event && event.finished && event.data_checked) || (event && event.finished)
+            ? "CHECKING"
+            : deriveStatus(event);
+
+    let penaltySource = {
+        verified: false,
+        provider: "PREMIER_LEAGUE_MATCH_EVENTS",
+        error: "not_required_for_this_gameweek",
+        penalty_scorer_element_ids: []
+    };
+    if (final && gw === 20) {
+        const bootstrapResult = await getBootstrap(deadline);
+        if (bootstrapResult.ok) {
+            penaltySource = await getPenaltyScorerElementIds({
+                fixtures: fixturesResult.fixtures,
+                teams: bootstrapResult.data.teams,
+                elements: bootstrapResult.data.elements,
+                deadline
+            });
+            if (bootstrapResult.stale) {
+                penaltySource = { ...penaltySource, verified: false, error: "FPL_BOOTSTRAP_METADATA_STALE" };
+            }
+        } else {
+            penaltySource.error = bootstrapResult.error || "FPL_BOOTSTRAP_METADATA_UNAVAILABLE";
+        }
+    } else if (gw !== 20) {
+        penaltySource = {
+            verified: true,
+            provider: "NOT_REQUIRED",
+            penalty_scorer_element_ids: []
+        };
+    }
 
     send(res, 200, {
         ok: true,
@@ -512,11 +613,16 @@ module.exports = async function handler(req, res) {
         status,
         final,
         data_checked: Boolean(event && event.data_checked),
+        fixtures_finished: Boolean(fixturesResult.ok && fixturesResult.finished),
+        fixtures_count: fixturesResult.ok ? fixturesResult.count : null,
+        unfinished_fixtures_count: fixturesResult.ok ? fixturesResult.unfinished_count : null,
+        fixtures_error: fixturesResult.ok ? null : (fixturesResult.error || "fixtures_unavailable"),
         autosubs_ready: autosubsReady,
         provisional: !final,
         stale,
         updated_at: new Date(liveResult.at).toISOString(),
         source: "fantasy.premierleague.com",
+        penalty_source: penaltySource,
         players,
         warnings: [
             "Tournament scoring uses the starting XI only; bench points are excluded except for the official tie-break.",
@@ -525,7 +631,12 @@ module.exports = async function handler(req, res) {
             ...(autosubsReady
                 ? ["Automatic substitutions and vice-captain handover are calculated after all gameweek fixtures finish."]
                 : ["Automatic substitutions are intentionally held until every gameweek fixture has finished."]),
-            ...(final ? [] : ["FPL has not marked this gameweek as fully checked; results cannot be approved yet."])
+            ...(!fixturesResult.ok
+                ? ["FPL fixture status is unavailable; the gameweek cannot be finalized."]
+                : (!fixturesResult.finished
+                    ? ["At least one FPL fixture is not marked finished; results cannot be approved yet."]
+                    : [])),
+            ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."])
         ]
     }, "public, s-maxage=30, stale-while-revalidate=60");
 };
