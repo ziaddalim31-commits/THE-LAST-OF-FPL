@@ -1,0 +1,108 @@
+"use strict";
+
+process.env.APP_ENV = "test";
+process.env.TEST_SUPABASE_URL = "https://example.supabase.co";
+process.env.TEST_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
+process.env.FOREST_AUTOMATION_SECRET = "forest-test-secret";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const {
+  getEventDeadlineMap,
+  eligiblePlayersForChallenge,
+  createAssignmentsFromSchedule,
+  latestValidDeadline
+} = require("../api/_lib/forest/automation")._test;
+
+test("event deadline map rejects stale event schedules and normalizes valid deadlines", () => {
+  const fresh = getEventDeadlineMap({
+    event_deadlines_stale: false,
+    event_deadlines: [
+      { gw: 16, deadline_time: "2026-12-12T13:30:00Z" },
+      { gw: 17, deadline_time: "2026-12-19T13:30:00Z" },
+      { gw: "bad", deadline_time: "not-a-date" }
+    ]
+  });
+  assert.equal(fresh.get(16), "2026-12-12T13:30:00.000Z");
+  assert.equal(fresh.get(17), "2026-12-19T13:30:00.000Z");
+  assert.equal(fresh.size, 2);
+  assert.equal(getEventDeadlineMap({
+    event_deadlines_stale: true,
+    event_deadlines: [{ gw: 16, deadline_time: "2026-12-12T13:30:00Z" }]
+  }).size, 0);
+});
+
+test("Forest challenge eligibility keeps all 14 survivors and limits infected-only challenges", () => {
+  const states = Array.from({ length: 14 }, (_, index) => ({
+    player_id: index + 1,
+    infection_status: index < 8 ? "INFECTED" : index === 8 ? "MUTATED" : "CLEAN",
+    survival_status: index === 13 ? "CRITICAL" : "STABLE",
+    hearts: index === 13 ? 0 : 2
+  }));
+  assert.deepEqual(eligiblePlayersForChallenge("ALL_SURVIVORS", states),
+    Array.from({ length: 14 }, (_, index) => index + 1));
+  assert.deepEqual(eligiblePlayersForChallenge("INFECTED_ONLY", states),
+    Array.from({ length: 9 }, (_, index) => index + 1));
+  assert.throws(() => eligiblePlayersForChallenge("UNKNOWN", states),
+    /FOREST_CHALLENGE_TYPE_UNSUPPORTED/);
+});
+
+test("scheduled Forest assignments are created with FPL windows and correct eligible cohorts", async () => {
+  const states = Array.from({ length: 14 }, (_, index) => ({
+    player_id: index + 1,
+    infection_status: index < 8 ? "INFECTED" : index === 8 ? "MUTATED" : "CLEAN"
+  }));
+  const calls = [];
+  const request = async path => {
+    if (path.startsWith("gameweeks?")) {
+      return [{ id: 19, gw_number: 16, chapter: "CHAPTER III — THE FOREST" }];
+    }
+    if (path.startsWith("forest_challenge_schedule?")) {
+      return [
+        { gw_number: 16, challenge_id: 3, opens_at: null, deadline_at: null },
+        { gw_number: 16, challenge_id: 6, opens_at: null, deadline_at: null }
+      ];
+    }
+    if (path.startsWith("forest_challenges?")) {
+      return [
+        { id: 3, challenge_type: "ALL_SURVIVORS", is_active: true },
+        { id: 6, challenge_type: "INFECTED_ONLY", is_active: true }
+      ];
+    }
+    if (path.startsWith("chapter_player_state?")) return states;
+    throw new Error("UNEXPECTED_QUERY " + path);
+  };
+  const rpc = async (name, payload) => {
+    calls.push({ name, payload });
+    return { assignment_id: calls.length, entries_created: payload.p_player_ids.length };
+  };
+
+  const result = await createAssignmentsFromSchedule(19, {
+    event_deadlines_stale: false,
+    event_deadlines: [
+      { gw: 16, deadline_time: "2026-12-12T13:30:00Z" },
+      { gw: 17, deadline_time: "2026-12-19T13:30:00Z" }
+    ]
+  }, { dbRequest: request, callRpc: rpc });
+
+  assert.equal(result.success, true);
+  assert.equal(result.summary.errors.length, 0);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].name, "forest_create_challenge_assignment");
+  assert.equal(calls[0].payload.p_player_ids.length, 14);
+  assert.equal(calls[1].payload.p_player_ids.length, 9);
+  assert.equal(calls[0].payload.p_opens_at, "2026-12-12T13:30:00Z");
+  assert.equal(calls[0].payload.p_deadline_at, "2026-12-19T13:30:00Z");
+  assert.equal(calls[1].payload.p_player_ids.includes(14), false);
+});
+
+test("latest valid treatment deadline chooses the latest non-null assignment deadline", () => {
+  const deadline = latestValidDeadline([
+    { deadline_at: null },
+    { deadline_at: "2026-12-12T13:30:00Z" },
+    { deadline_at: "2026-12-13T13:30:00Z" },
+    { deadline_at: "invalid" }
+  ]);
+  assert.equal(deadline.toISOString(), "2026-12-13T13:30:00.000Z");
+});
