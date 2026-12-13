@@ -471,16 +471,17 @@ async function createAssignmentsFromSchedule(gameweekId, live, dependencies = {}
   const gameweek = gameweeks[0];
   const gwNumber = Number(gameweek.gw_number);
   const deadlines = getEventDeadlineMap(live);
-  if (!deadlines.has(gwNumber)) throw new Error("FOREST_FPL_GAMEWEEK_DEADLINE_UNAVAILABLE");
-  if (gwNumber < 22 && !deadlines.has(gwNumber + 1)) {
-    throw new Error("FOREST_NEXT_FPL_GAMEWEEK_DEADLINE_UNAVAILABLE");
-  }
-
   const scheduleRows = await request(
     `forest_challenge_schedule?select=gw_number,challenge_id,opens_at,deadline_at&gw_number=eq.${gwNumber}&order=challenge_id.asc`
   );
   if (!Array.isArray(scheduleRows) || scheduleRows.length === 0) {
     throw new Error("FOREST_CHALLENGE_SCHEDULE_MISSING");
+  }
+  if (scheduleRows.some(row => !row.opens_at) && !deadlines.has(gwNumber)) {
+    throw new Error("FOREST_FPL_GAMEWEEK_DEADLINE_UNAVAILABLE");
+  }
+  if (gwNumber < 22 && scheduleRows.some(row => !row.deadline_at) && !deadlines.has(gwNumber + 1)) {
+    throw new Error("FOREST_NEXT_FPL_GAMEWEEK_DEADLINE_UNAVAILABLE");
   }
   const challengeIds = scheduleRows.map(row => Number(row.challenge_id));
   if (new Set(challengeIds).size !== challengeIds.length) {
