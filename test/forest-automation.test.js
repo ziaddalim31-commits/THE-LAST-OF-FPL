@@ -15,6 +15,7 @@ const {
   constantTimeEqual,
   isAuthorized,
   requireFinalLive,
+  buildSyntheticFinalLive,
   getLivePlayer,
   buildH2HResults,
   buildChallengeData,
@@ -48,6 +49,36 @@ test("FPL finality requires finished event, checked data, finished fixtures and 
   assert.throws(() => requireFinalLive({ ...payload, stale: true }, 15), /FPL_GAMEWEEK_NOT_FULLY_FINAL/);
   assert.throws(() => requireFinalLive({ ...payload, data_checked: false }, 15), /FPL_GAMEWEEK_NOT_FULLY_FINAL/);
   assert.throws(() => requireFinalLive({ ...payload, gw: 16 }, 15), /FPL_GAMEWEEK_MISMATCH/);
+});
+
+test("synthetic finality is restricted to GW15 using fully final GW14 data", () => {
+  const source = {
+    ok: true,
+    gw: 14,
+    status: "FINAL",
+    final: true,
+    data_checked: true,
+    fixtures_finished: true,
+    stale: false,
+    players: { "1": { fpl_entry_id: FPL_LINKS["1"], points: 42 } }
+  };
+  const simulated = buildSyntheticFinalLive(source, 15, 14);
+  assert.equal(simulated.gw, 15);
+  assert.equal(simulated.status, "TEST_SYNTHETIC_FINAL");
+  assert.equal(simulated.final, true);
+  assert.equal(simulated.players["1"].points, 42);
+  assert.deepEqual(simulated.simulation, {
+    enabled: true,
+    source_gw: 14,
+    target_gw: 15,
+    note: "Historical GW14 final data reused only for isolated TEST validation."
+  });
+  assert.throws(() => buildSyntheticFinalLive(source, 16, 14),
+    /FOREST_TEST_SIMULATION_GAMEWEEK_PAIR_INVALID/);
+  assert.throws(() => buildSyntheticFinalLive(source, 15, 13),
+    /FOREST_TEST_SIMULATION_GAMEWEEK_PAIR_INVALID/);
+  assert.throws(() => buildSyntheticFinalLive({ ...source, stale: true }, 15, 14),
+    /FPL_GAMEWEEK_NOT_FULLY_FINAL/);
 });
 
 test("live player scores must match the saved FPL entry mapping and be final", () => {
