@@ -1957,6 +1957,10 @@ function ensureLiveMeta() {
             ? `Last update ${stamp}`
             : `Updated ${stamp}`;
 
+    const autosubsNote = liveState.data && liveState.data.autosubs_ready
+        ? "Autosubs calculated after all gameweek fixtures finish"
+        : "Autosubs pending until all gameweek fixtures finish";
+
     meta.classList.toggle("is-stale", Boolean(liveState.stale) && !unavailable);
     meta.classList.toggle("is-error", unavailable);
     meta.innerHTML = unavailable
