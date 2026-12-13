@@ -685,7 +685,8 @@ module.exports = async function handler(req, res) {
     );
     if (!Array.isArray(states) || states.length !== 14) throw new Error("FOREST_COHORT_INCOMPLETE");
 
-
+    const liveResponse = await invokeLiveHandler(liveHandler, targetGw);
+    const live = requireFinalLive(liveResponse.payload, targetGw);
     const h2hResults = buildH2HResults(matches, live, states);
 
     await markGameweekCompleted(gameweek);
