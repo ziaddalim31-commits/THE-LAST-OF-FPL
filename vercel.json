@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node shared/assemble/assemble.js",
+  "buildCommand": "node --test test/forest-automation-orchestration.test.js && node shared/assemble/assemble.js",
   "outputDirectory": "public",
   "rewrites": [],
   "headers": [
