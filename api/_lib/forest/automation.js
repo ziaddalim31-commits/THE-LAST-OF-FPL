@@ -424,30 +424,131 @@ async function finalizeChapter(gameweek) {
   };
 }
 
-async function ensureNextGameweek(gameweek) {
-  if (Number(gameweek.gw_number) >= 22) return { status: "CHAPTER_COMPLETE" };
-  const next = await loadGameweek(Number(gameweek.gw_number) + 1);
+function getEventDeadlineMap(live) {
+  const map = new Map();
+  if (!live || live.event_deadlines_stale === true || !Array.isArray(live.event_deadlines)) return map;
+  for (const event of live.event_deadlines) {
+    const gw = Number(event && event.gw);
+    const time = event && event.deadline_time;
+    const parsed = new Date(time).getTime();
+    if (Number.isInteger(gw) && gw >= 1 && gw <= 38 && Number.isFinite(parsed)) {
+      map.set(gw, new Date(parsed).toISOString());
+    }
+  }
+  return map;
+}
 
+function eligiblePlayersForChallenge(challengeType, states) {
+  if (!Array.isArray(states) || states.length !== 14) {
+    throw new Error("FOREST_COHORT_COUNT_INVALID");
+  }
+  let eligible;
+  if (challengeType === "ALL_SURVIVORS") {
+    eligible = states;
+  } else if (challengeType === "INFECTED_ONLY") {
+    eligible = states.filter(row => ["INFECTED", "MUTATED"].includes(String(row.infection_status || "").toUpperCase()));
+  } else {
+    throw new Error("FOREST_CHALLENGE_TYPE_UNSUPPORTED");
+  }
+  const ids = eligible.map(row => Number(row.player_id)).sort((x, y) => x - y);
+  if (!ids.length || ids.some(id => !Number.isSafeInteger(id) || id <= 0) || new Set(ids).size !== ids.length) {
+    throw new Error("FOREST_CHALLENGE_ELIGIBILITY_INVALID");
+  }
+  return ids;
+}
+
+async function createAssignmentsFromSchedule(gameweekId, live, dependencies = {}) {
+  const request = dependencies.dbRequest || dbRequest;
+  const rpcCall = dependencies.callRpc || callRpc;
+  const gameweeks = await request(
+    `gameweeks?select=id,gw_number,chapter&id=eq.${Number(gameweekId)}`
+  );
+  if (!Array.isArray(gameweeks) || gameweeks.length !== 1 ||
+      gameweeks[0].chapter !== CHAPTER ||
+      Number(gameweeks[0].gw_number) < 15 || Number(gameweeks[0].gw_number) > 22) {
+    throw new Error("FOREST_ASSIGNMENT_TARGET_GAMEWEEK_INVALID");
+  }
+  const gameweek = gameweeks[0];
+  const gwNumber = Number(gameweek.gw_number);
+  const deadlines = getEventDeadlineMap(live);
+  if (!deadlines.has(gwNumber)) throw new Error("FOREST_FPL_GAMEWEEK_DEADLINE_UNAVAILABLE");
+  if (gwNumber < 22 && !deadlines.has(gwNumber + 1)) {
+    throw new Error("FOREST_NEXT_FPL_GAMEWEEK_DEADLINE_UNAVAILABLE");
+  }
+
+  const scheduleRows = await request(
+    `forest_challenge_schedule?select=gw_number,challenge_id,opens_at,deadline_at&gw_number=eq.${gwNumber}&order=challenge_id.asc`
+  );
+  if (!Array.isArray(scheduleRows) || scheduleRows.length === 0) {
+    throw new Error("FOREST_CHALLENGE_SCHEDULE_MISSING");
+  }
+  const challengeIds = scheduleRows.map(row => Number(row.challenge_id));
+  if (new Set(challengeIds).size !== challengeIds.length) {
+    throw new Error("FOREST_CHALLENGE_SCHEDULE_DUPLICATE");
+  }
+  const challenges = await request(
+    `forest_challenges?select=id,challenge_type,is_active&id=in.(${challengeIds.join(",")})`
+  );
+  if (!Array.isArray(challenges) || challenges.length !== challengeIds.length) {
+    throw new Error("FOREST_CHALLENGE_DEFINITION_MISSING");
+  }
+  const challengeById = new Map(challenges.map(row => [Number(row.id), row]));
+  const states = await request(
+    `chapter_player_state?select=player_id,infection_status&chapter_key=eq.${CHAPTER_KEY}&order=player_id.asc`
+  );
+  if (!Array.isArray(states) || states.length !== 14) throw new Error("FOREST_COHORT_INCOMPLETE");
+
+  const created = [];
+  for (const schedule of scheduleRows) {
+    const challengeId = Number(schedule.challenge_id);
+    const challenge = challengeById.get(challengeId);
+    if (!challenge || challenge.is_active !== true) throw new Error("FOREST_CHALLENGE_INACTIVE_OR_MISSING");
+    const playerIds = eligiblePlayersForChallenge(challenge.challenge_type, states);
+    const opensAt = schedule.opens_at || deadlines.get(gwNumber);
+    const deadlineAt = schedule.deadline_at || (gwNumber < 22 ? deadlines.get(gwNumber + 1) : null);
+    if (!opensAt || (deadlineAt && new Date(deadlineAt).getTime() <= new Date(opensAt).getTime())) {
+      throw new Error("FOREST_ASSIGNMENT_WINDOW_INVALID");
+    }
+    if (gwNumber < 22 && !deadlineAt) throw new Error("FOREST_ASSIGNMENT_DEADLINE_UNAVAILABLE");
+
+    const result = await rpcCall("forest_create_challenge_assignment", {
+      p_gameweek_id: Number(gameweek.id),
+      p_challenge_id: challengeId,
+      p_player_ids: playerIds,
+      p_opens_at: opensAt,
+      p_deadline_at: deadlineAt,
+      p_actor_user_id: null,
+      p_actor_label: ACTOR,
+      p_idempotency_key: `forest:auto:assignment:${gameweek.id}:${challengeId}`
+    });
+    created.push({
+      challenge_id: challengeId,
+      challenge_type: challenge.challenge_type,
+      eligible_players: playerIds.length,
+      database: result
+    });
+  }
+  return { success: true, summary: { errors: [], created } };
+}
+
+async function ensureNextGameweek(gameweek, live) {
+  if (Number(gameweek.gw_number) >= 22) return { status: "CHAPTER_COMPLETE" };
+
+  const previousFinalization = await dbRequest(
+    `chapter_gameweek_finalizations?select=status&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`
+  );
+  if (!Array.isArray(previousFinalization) || previousFinalization.length !== 1 ||
+      previousFinalization[0].status !== "SNAPSHOTTED") {
+    return { status: "WAITING_FOR_TREATMENT_WINDOW" };
+  }
+
+  const next = await loadGameweek(Number(gameweek.gw_number) + 1);
   const fixtureResult = await callRpc("forest_generate_h2h_fixtures", {
     p_gameweek_id: Number(next.id),
     p_actor_user_id: null,
     p_actor_label: ACTOR
   });
-
-  let assignmentResult = null;
-  try {
-    assignmentResult = await callRpc("forest_create_assignments_from_schedule", {
-      p_gameweek_id: Number(next.id),
-      p_actor_user_id: null,
-      p_actor_label: ACTOR
-    });
-  } catch (error) {
-    assignmentResult = {
-      unavailable: true,
-      error: error.message,
-      detail: error.detail || null
-    };
-  }
+  const assignmentResult = await createAssignmentsFromSchedule(Number(next.id), live);
 
   const expectedChallenges = await dbRequest(
     `forest_challenge_schedule?select=challenge_id&gw_number=eq.${Number(next.gw_number)}`
@@ -458,7 +559,7 @@ async function ensureNextGameweek(gameweek) {
   if (!hasCompleteScheduledAssignments(expectedChallenges, createdAssignments)) {
     throw new Error("FOREST_NEXT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
   }
-  if (!assignmentResult || assignmentResult.unavailable || assignmentResult.success !== true ||
+  if (!assignmentResult || assignmentResult.success !== true ||
       !assignmentResult.summary || !Array.isArray(assignmentResult.summary.errors) ||
       assignmentResult.summary.errors.length > 0) {
     throw new Error("FOREST_NEXT_GAMEWEEK_ASSIGNMENT_ERRORS");
@@ -495,10 +596,13 @@ async function closeEligibleTreatmentWindows(gameweeks) {
       continue;
     }
 
-    const nextSchedule = await dbRequest(
-      `forest_challenge_schedule?select=gw_number,deadline_at&gw_number=eq.${gwNumber + 1}`
+    const assignmentWindows = await dbRequest(
+      `forest_challenge_assignments?select=deadline_at&gameweek_id=eq.${Number(gameweek.id)}`
     );
-    const deadline = latestValidDeadline(nextSchedule);
+    const scheduledWindows = await dbRequest(
+      `forest_challenge_schedule?select=deadline_at&gw_number=eq.${gwNumber}`
+    );
+    const deadline = latestValidDeadline(assignmentWindows) || latestValidDeadline(scheduledWindows);
     if (!deadline || !Number.isFinite(deadline.getTime()) || Date.now() < deadline.getTime()) {
       outcomes.push({ gw_number: gwNumber, status: "TREATMENT_WINDOW_OPEN" });
       continue;
@@ -605,6 +709,31 @@ module.exports = async function handler(req, res) {
       const finalChapterNeedsPause = Number(row.gw_number) === 22 &&
         (!finalization || finalization.status !== "SNAPSHOTTED" ||
          (finalization.metadata || {}).chapter_status !== "PAUSED_WAITING_FOR_NEXT_CHAPTER_RULES");
+
+      const roundAlreadySettled = status === "COMPLETED" && finalization &&
+        Boolean(finalization.h2h_confirmed_at) &&
+        hasCompleteScheduledAssignments(scheduledChallenges, assignments) &&
+        assignments.length > 0 && assignments.every(item => Boolean(item.results_processed_at));
+      if (roundAlreadySettled && finalization.status !== "SNAPSHOTTED" && Number(row.gw_number) < 22) {
+        const next = forestGameweeks.find(item => Number(item.gw_number) === Number(row.gw_number) + 1);
+        if (next) {
+          const nextMatches = await dbRequest(`matches?select=id&gameweek_id=eq.${Number(next.id)}`);
+          if (!Array.isArray(nextMatches) || nextMatches.length !== 7) {
+            const currentWindows = await dbRequest(
+              `forest_challenge_assignments?select=deadline_at&gameweek_id=eq.${Number(row.id)}`
+            );
+            return send(res, 200, {
+              success: true,
+              status: "WAITING_FOR_TREATMENT_WINDOW",
+              gw_number: Number(row.gw_number),
+              treatment_deadline_at: latestValidDeadline(currentWindows)?.toISOString() || null,
+              treatment_windows: snapshots,
+              next_action: "WAIT_FOR_TREATMENT_DEADLINE_BEFORE_SNAPSHOT_AND_NEXT_FIXTURES"
+            });
+          }
+        }
+      }
+
       if (["PENDING", "IN_PROGRESS"].includes(status) ||
           !finalization || !finalization.h2h_confirmed_at ||
           !hasCompleteScheduledAssignments(scheduledChallenges, assignments) ||
@@ -720,7 +849,7 @@ module.exports = async function handler(req, res) {
     }
     const nextGameweek = Number(gameweek.gw_number) === 22
       ? await finalizeChapter(gameweek)
-      : await ensureNextGameweek(gameweek);
+      : await ensureNextGameweek(gameweek, live);
 
     return send(res, 200, {
       success: true,
@@ -758,6 +887,9 @@ module.exports._test = {
   buildChallengeData,
   hasCompleteScheduledAssignments,
   latestValidDeadline,
+  getEventDeadlineMap,
+  eligiblePlayersForChallenge,
+  createAssignmentsFromSchedule,
   buildFinalStandings,
   buildChallengeReviewNote,
   recordChallengeReview,
