@@ -18,6 +18,7 @@ delete process.env.ENABLE_FOREST_ADMIN;
 const dispatcher = require("../api/admin/forest/[...action]");
 
 const EXPECTED_ACTIONS = [
+  "automation",
   "administer-resource",
   "challenges",
   "close-treatment-window",
@@ -60,7 +61,7 @@ function makeStubRouter(calls) {
   return dispatcher.createForestRouter(routes);
 }
 
-test("route map contains exactly the 18 previous Forest actions", () => {
+test("route map preserves all 18 admin actions and adds the protected automation action", () => {
   assert.deepEqual(Object.keys(dispatcher.ROUTES).sort(), [...EXPECTED_ACTIONS].sort());
   for (const name of EXPECTED_ACTIONS) {
     assert.equal(typeof dispatcher.ROUTES[name], "function", name);
@@ -145,4 +146,21 @@ test("real dispatcher preserves Forest admin gate: 405 wrong method, 403 disable
   } finally {
     delete process.env.ENABLE_FOREST_ADMIN;
   }
+});
+
+test("automation route has its own POST and cron-secret gate", async () => {
+  delete process.env.ENABLE_FOREST_ADMIN;
+  process.env.FOREST_AUTOMATION_SECRET = "router-test-secret";
+
+  let res = makeRes();
+  await dispatcher({ method: "GET", url: "/api/admin/forest/automation", headers: {}, query: {}, body: {} }, res);
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.headers.Allow, "POST");
+
+  res = makeRes();
+  await dispatcher({ method: "POST", url: "/api/admin/forest/automation", headers: {}, query: {}, body: {} }, res);
+  assert.equal(res.statusCode, 401);
+  assert.equal(res.body.error, "AUTOMATION_AUTH_REQUIRED");
+
+  delete process.env.FOREST_AUTOMATION_SECRET;
 });
