@@ -570,14 +570,14 @@ test("renderMatchHistory: filters by selected gameweek", () => {
 
 test("API endpoint only accepts GET method", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const apiContent = fs.readFileSync(require("path").join(__dirname, "../api/forest-matches.js"), "utf8");
     assert.ok(apiContent.includes('req.method !== "GET"'), "API should check for GET method");
     assert.ok(apiContent.includes("METHOD_NOT_ALLOWED"), "API should return METHOD_NOT_ALLOWED for non-GET");
 });
 
 test("API uses secure environment selection via requireAppEnv", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const apiContent = fs.readFileSync(require("path").join(__dirname, "../api/forest-matches.js"), "utf8");
     assert.ok(apiContent.includes("requireAppEnv"), "API should use requireAppEnv for env selection");
     assert.ok(apiContent.includes("APP_ENV.url"), "API should use APP_ENV.url from requireAppEnv");
     assert.ok(apiContent.includes("APP_ENV.serviceRoleKey"), "API should use APP_ENV.serviceRoleKey from requireAppEnv");
@@ -585,14 +585,14 @@ test("API uses secure environment selection via requireAppEnv", () => {
 
 test("API filters to Chapter III gameweeks only (GW15-22)", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const apiContent = fs.readFileSync(require("path").join(__dirname, "../api/forest-matches.js"), "utf8");
     assert.ok(apiContent.includes("CHAPTER III — THE FOREST"), "API should filter by Chapter III");
     assert.ok(apiContent.includes("gte.15") && apiContent.includes("lte.22"), "API should filter GW15-22");
 });
 
 test("API response does not expose service role keys or admin metadata", () => {
     const fs = require("fs");
-    const apiContent = fs.readFileSync("C:/Users/LENOVO/Desktop/ZIAD/THE-LAST-OF-FPL ACTIVE/api/forest-matches.js", "utf8");
+    const apiContent = fs.readFileSync(require("path").join(__dirname, "../api/forest-matches.js"), "utf8");
     // Find the LAST return send(res, 200, { which is the main response
     let responseStart = -1;
     let pos = 0;
