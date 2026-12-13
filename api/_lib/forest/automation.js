@@ -94,28 +94,6 @@ function requireFinalLive(payload, gwNumber) {
   return payload;
 }
 
-function buildSyntheticFinalLive(sourcePayload, targetGw, sourceGw) {
-  if (Number(targetGw) !== 15 || Number(sourceGw) !== 14) {
-    throw new Error("FOREST_TEST_SIMULATION_GAMEWEEK_PAIR_INVALID");
-  }
-  const source = requireFinalLive(sourcePayload, sourceGw);
-  return {
-    ...source,
-    gw: Number(targetGw),
-    status: "TEST_SYNTHETIC_FINAL",
-    final: true,
-    data_checked: true,
-    fixtures_finished: true,
-    stale: false,
-    simulation: {
-      enabled: true,
-      source_gw: Number(sourceGw),
-      target_gw: Number(targetGw),
-      note: "Historical GW14 final data reused only for isolated TEST validation."
-    }
-  };
-}
-
 async function loadGameweek(gwNumber) {
   const rows = await dbRequest(
     `gameweeks?select=id,gw_number,chapter,status&gw_number=eq.${Number(gwNumber)}`
@@ -552,18 +530,6 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = parseBody(req);
-    const simulationMode = body.test_simulation === "GW15_FROM_GW14";
-    if (body.test_simulation !== undefined) {
-      if (APP_ENV.appEnv !== "test") {
-        return send(res, 403, { success: false, error: "TEST_SIMULATION_TEST_ENVIRONMENT_ONLY" });
-      }
-      if (!simulationMode) {
-        return send(res, 400, { success: false, error: "TEST_SIMULATION_MODE_INVALID" });
-      }
-      if (Number(body.gw_number) !== 15) {
-        return send(res, 400, { success: false, error: "TEST_SIMULATION_TARGET_MUST_BE_GW15" });
-      }
-    }
     const gameweeks = await dbRequest(
       `gameweeks?select=id,gw_number,chapter,status&gw_number=gte.15&gw_number=lte.22&order=gw_number.asc`
     );
@@ -611,7 +577,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    const snapshots = simulationMode ? [] : await closeEligibleTreatmentWindows(forestGameweeks);
+
     const finalizations = await dbRequest(
       `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at,metadata&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
     );
@@ -673,28 +639,7 @@ module.exports = async function handler(req, res) {
     }
 
     const targetGw = body.gw_number ? Number(body.gw_number) : Number(candidate.gw_number);
-    if (simulationMode && Number(candidate.gw_number) !== 15) {
-      throw new Error("FOREST_TEST_SIMULATION_CANDIDATE_MUST_BE_GW15");
-    }
     const gameweek = await loadGameweek(targetGw);
-    if (simulationMode) {
-      if (String(gameweek.status || "").toUpperCase() !== "PENDING") {
-        throw new Error("FOREST_TEST_SIMULATION_GW15_MUST_BE_PENDING");
-      }
-      const existingFinalizations = await dbRequest(
-        `chapter_gameweek_finalizations?select=gameweek_id,h2h_confirmed_at&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`
-      );
-      if (!Array.isArray(existingFinalizations) || existingFinalizations.length !== 0) {
-        throw new Error("FOREST_TEST_SIMULATION_GW15_ALREADY_FINALIZED");
-      }
-      const simulationAssignments = await dbRequest(
-        `forest_challenge_assignments?select=id,results_processed_at&gameweek_id=eq.${Number(gameweek.id)}`
-      );
-      if (!Array.isArray(simulationAssignments) || simulationAssignments.length !== 2 ||
-          simulationAssignments.some(item => item.results_processed_at)) {
-        throw new Error("FOREST_TEST_SIMULATION_ASSIGNMENTS_NOT_PRISTINE");
-      }
-    }
     if (!["PENDING", "IN_PROGRESS", "COMPLETED"].includes(String(gameweek.status || "").toUpperCase())) {
       throw new Error("FOREST_GAMEWEEK_STATUS_INVALID");
     }
@@ -739,11 +684,7 @@ module.exports = async function handler(req, res) {
     );
     if (!Array.isArray(states) || states.length !== 14) throw new Error("FOREST_COHORT_INCOMPLETE");
 
-    const liveSourceGw = simulationMode ? 14 : targetGw;
-    const liveResponse = await invokeLiveHandler(liveHandler, liveSourceGw);
-    const live = simulationMode
-      ? buildSyntheticFinalLive(liveResponse.payload, targetGw, liveSourceGw)
-      : requireFinalLive(liveResponse.payload, targetGw);
+
     const h2hResults = buildH2HResults(matches, live, states);
 
     await markGameweekCompleted(gameweek);
@@ -767,7 +708,6 @@ module.exports = async function handler(req, res) {
       return send(res, 200, {
         success: true,
         status: "REVIEW_REQUIRED",
-        simulation: live.simulation || null,
         error: "FOREST_CHALLENGE_REVIEW_REQUIRED",
         gw_number: targetGw,
         gameweek_id: Number(gameweek.id),
@@ -784,7 +724,6 @@ module.exports = async function handler(req, res) {
       success: true,
       gw_number: targetGw,
       gameweek_id: Number(gameweek.id),
-      simulation: live.simulation || null,
       fpl_finality: {
         final: live.final,
         data_checked: live.data_checked,
@@ -812,7 +751,6 @@ module.exports._test = {
   constantTimeEqual,
   isAuthorized,
   requireFinalLive,
-  buildSyntheticFinalLive,
   getLivePlayer,
   buildH2HResults,
   buildChallengeData,
