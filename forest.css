@@ -5327,3 +5327,299 @@ body.chapter-two #page-community .fp-challenge-unassigned-note {
         animation: none;
     }
 }
+
+
+/* --- LIVE STANDING: shares the existing LIVE SCORE snapshot --- */
+body.chapter-two #page-matchups .live-match-overview {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.28fr);
+    align-items: stretch;
+    gap: 12px;
+    margin: 16px 0 22px;
+}
+
+body.chapter-two #page-matchups .live-match-overview > .match-live-meta {
+    min-width: 0;
+    min-height: 100%;
+    margin: 0;
+    padding: 20px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    align-content: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+body.chapter-two #page-matchups .live-match-overview > .match-live-meta .live-note {
+    width: 100%;
+    margin-left: 0;
+    line-height: 1.65;
+}
+
+body.chapter-two #page-matchups .live-standing-panel {
+    min-width: 0;
+    padding: 17px 18px 13px;
+    border: 1px solid rgba(var(--forest-fern-rgb), 0.3);
+    border-left: 3px solid var(--forest-fern);
+    border-radius: var(--forest-radius);
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(var(--forest-fern-rgb), 0.11), transparent 48%),
+        linear-gradient(145deg, rgba(13, 24, 16, 0.97), rgba(7, 12, 8, 0.98));
+    box-shadow: 0 14px 34px rgba(2, 6, 3, 0.42);
+}
+
+body.chapter-two #page-matchups .live-standing-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+body.chapter-two #page-matchups .live-standing-kicker {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--forest-fern-bright);
+    font-family: var(--forest-font-ui);
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+body.chapter-two #page-matchups .live-standing-header h3 {
+    margin: 0;
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-size: clamp(1.25rem, 2vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: 0.045em;
+}
+
+body.chapter-two #page-matchups .live-standing-header-meta {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 9px;
+}
+
+body.chapter-two #page-matchups .live-standing-live,
+body.chapter-two #page-matchups .live-standing-gw {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border: 1px solid var(--forest-line);
+    border-radius: 2px;
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-ui);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+}
+
+body.chapter-two #page-matchups .live-standing-live {
+    border-color: rgba(var(--forest-danger-rgb), 0.42);
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .live-standing-live > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--forest-danger-bright);
+    box-shadow: 0 0 8px rgba(var(--forest-danger-rgb), 0.75);
+    animation: c2-live-pulse 2.4s ease-in-out infinite;
+}
+
+body.chapter-two #page-matchups .live-standing-panel.is-stale .live-standing-live {
+    border-color: var(--forest-line);
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .live-standing-panel.is-stale .live-standing-live > span {
+    background: var(--forest-fog-faint);
+    box-shadow: none;
+    animation: none;
+}
+
+body.chapter-two #page-matchups .live-standing-columns,
+body.chapter-two #page-matchups .live-standing-row {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 62px 72px;
+    align-items: center;
+    gap: 10px;
+}
+
+body.chapter-two #page-matchups .live-standing-columns {
+    padding: 0 9px 8px;
+    border-bottom: 1px solid rgba(var(--forest-fern-rgb), 0.2);
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-size: 0.51rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+}
+
+body.chapter-two #page-matchups .live-standing-columns span:nth-child(3),
+body.chapter-two #page-matchups .live-standing-columns span:nth-child(4) {
+    text-align: right;
+}
+
+body.chapter-two #page-matchups .live-standing-row {
+    min-height: 31px;
+    padding: 4px 9px;
+    border-bottom: 1px solid rgba(216, 228, 211, 0.055);
+    color: var(--forest-fog);
+    font-family: var(--forest-font-ui);
+    font-size: 0.72rem;
+}
+
+body.chapter-two #page-matchups .live-standing-row:last-child {
+    border-bottom: 0;
+}
+
+body.chapter-two #page-matchups .live-standing-rank {
+    color: var(--forest-fog-dim);
+    font-family: var(--forest-font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+body.chapter-two #page-matchups .live-standing-row:nth-child(-n+3) .live-standing-rank {
+    color: var(--forest-gold-bright);
+}
+
+body.chapter-two #page-matchups .live-standing-player {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+body.chapter-two #page-matchups .live-standing-avatar {
+    display: inline-grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+    border: 1px solid rgba(var(--forest-fern-rgb), 0.28);
+    border-radius: 50%;
+    background: rgba(var(--forest-fern-rgb), 0.1);
+    color: var(--forest-fern-bright);
+    font-size: 0.48rem;
+    font-weight: 800;
+}
+
+body.chapter-two #page-matchups .live-standing-name {
+    overflow: hidden;
+    color: var(--forest-fog);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+body.chapter-two #page-matchups .live-standing-points {
+    color: var(--forest-fog);
+    font-family: var(--forest-font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+body.chapter-two #page-matchups .live-standing-move {
+    display: inline-flex;
+    justify-content: flex-end;
+}
+
+body.chapter-two #page-matchups .live-standing-movement {
+    display: inline-flex;
+    min-width: 42px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+body.chapter-two #page-matchups .live-standing-movement.is-up {
+    color: var(--forest-fern-bright);
+}
+
+body.chapter-two #page-matchups .live-standing-movement.is-down {
+    color: var(--forest-danger-bright);
+}
+
+body.chapter-two #page-matchups .live-standing-movement.is-flat {
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .live-standing-row.is-unranked .live-standing-rank,
+body.chapter-two #page-matchups .live-standing-row.is-unranked .live-standing-points {
+    color: var(--forest-fog-faint);
+}
+
+body.chapter-two #page-matchups .live-standing-empty {
+    padding: 22px 10px;
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-ui);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+}
+
+body.chapter-two #page-matchups .live-standing-footnote {
+    margin: 10px 0 0;
+    color: var(--forest-fog-faint);
+    font-family: var(--forest-font-body);
+    font-size: 0.61rem;
+    line-height: 1.55;
+}
+
+@media (max-width: 860px) {
+    body.chapter-two #page-matchups .live-match-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.chapter-two #page-matchups .live-match-overview > .match-live-meta {
+        min-height: auto;
+        padding: 14px;
+    }
+}
+
+@media (max-width: 430px) {
+    body.chapter-two #page-matchups .live-standing-panel {
+        padding: 13px 10px 11px;
+    }
+
+    body.chapter-two #page-matchups .live-standing-columns,
+    body.chapter-two #page-matchups .live-standing-row {
+        grid-template-columns: 30px minmax(0, 1fr) 48px 54px;
+        gap: 6px;
+        padding-right: 5px;
+        padding-left: 5px;
+    }
+
+    body.chapter-two #page-matchups .live-standing-name {
+        font-size: 0.66rem;
+    }
+
+    body.chapter-two #page-matchups .live-standing-avatar {
+        width: 19px;
+        height: 19px;
+        flex-basis: 19px;
+    }
+
+    body.chapter-two #page-matchups .live-standing-movement {
+        min-width: 34px;
+        font-size: 0.66rem;
+    }
+
+    body.chapter-two #page-matchups .live-standing-footnote {
+        font-size: 0.56rem;
+    }
+}

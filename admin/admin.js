@@ -1470,6 +1470,18 @@ if (loadHistoryButton) loadHistoryButton.addEventListener("click", loadRoundHist
     const entries = Array.isArray(item.entries) ? item.entries : [];
     const assignmentId = a.assignment_id;
     const processed = Boolean(a.results_processed_at);
+    const auditResult = Array.isArray(a.results_payload)
+      ? a.results_payload.find((row) => row && row.evaluation_audit)
+      : null;
+    const evaluationAudit = auditResult ? auditResult.evaluation_audit : null;
+    const unresolvedCandidates = evaluationAudit && evaluationAudit.exception
+      ? evaluationAudit.exception.candidate_entry_ids || []
+      : [];
+    const auditNotice = evaluationAudit && evaluationAudit.competitive_resolution === "UNRESOLVED"
+      ? '<p class="workflow-warning"><strong>REVIEW REQUIRED:</strong> No unique competitive winner. +3 Competitive SP and winner-only bonuses were not awarded. Candidate entry IDs: ' + escapeHTML(unresolvedCandidates.join(", ") || "N/A") + '.</p>'
+      : (c.challenge_code === "THE_PENALTY_HUNTER" && !processed
+        ? '<p class="workflow-warning"><strong>MANUAL VERIFICATION:</strong> FPL public data cannot independently confirm a successful penalty scorer. Verify this challenge before processing.</p>'
+        : "");
     const specialParts = [];
     if (Number(c.reward_bonus_points) > 0) specialParts.push(`+${Number(c.reward_bonus_points)} Survival Points`);
     if (Number(c.reward_medkits) > 0) specialParts.push(`${Number(c.reward_medkits)} Medkit${Number(c.reward_medkits) === 1 ? "" : "s"}`);
@@ -1489,6 +1501,7 @@ if (loadHistoryButton) loadHistoryButton.addEventListener("click", loadRoundHist
         <p>Special Reward: ${escapeHTML(specialRewardText)}</p>
         <p><strong>Opens:</strong> ${escapeHTML(a.opens_at || "N/A")} | <strong>Deadline:</strong> ${escapeHTML(a.deadline_at || "N/A")}</p>
         <p><strong>Results Processed:</strong> ${processed ? "YES (already processed)" : "NO"}</p>
+        ${auditNotice}
         <p><strong>Entries:</strong> ${escapeHTML(item.entry_count ?? entries.length)}</p>
       </div>
       ${entries.length === 0 ? "<p>No entries loaded.</p>" : `

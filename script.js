@@ -21,6 +21,14 @@ const liveState = {
     inFlight: false
 };
 
+const liveStandingState = {
+    gameweek: null,
+    signature: null,
+    ranks: new Map(),
+    rows: [],
+    hasBaseline: false
+};
+
 // ---------------------------------------------------------
 // 1. RUNTIME STATE
 // Every player, gameweek, match and bye value comes from Supabase.
@@ -1833,6 +1841,135 @@ function renderMatchups() {
 // 7B. LIVE MATCH CENTRE — provisional scores (display only)
 // ---------------------------------------------------------
 
+function renderLiveStanding() {
+    const panel = document.getElementById("liveStandingPanel");
+    const body = document.getElementById("liveStandingBody");
+    const gameweekLabel = document.getElementById("liveStandingGw");
+    if (!panel || !body) return;
+
+    const selector = document.getElementById("matchCenterGwSelect");
+    if (selector && selector.value !== "current") {
+        panel.hidden = true;
+        return;
+    }
+    panel.hidden = false;
+
+    const showMessage = message => {
+        body.innerHTML = `<div class="live-standing-empty" role="status">${escapeHTML(message)}</div>`;
+    };
+
+    if (!currentGameweek) {
+        if (gameweekLabel) gameweekLabel.textContent = "GW —";
+        showMessage("Current gameweek is unavailable.");
+        return;
+    }
+
+    const gw = Number(currentGameweek.gw_number);
+    if (gameweekLabel) gameweekLabel.textContent = `GW${gw}`;
+
+    if (!liveState.data || !liveState.data.players) {
+        showMessage(liveState.error ? "LIVE SCORE is unavailable. Standing will appear when live data returns." : "Waiting for LIVE SCORE data…");
+        return;
+    }
+
+    if (Number(liveState.data.gw) !== gw) {
+        showMessage("Live data does not match the current gameweek.");
+        return;
+    }
+
+    const cohortReady =
+        forestPublicLoaded === true &&
+        forestPlayersById.size === 14 &&
+        forestOfficialCohortIds instanceof Set &&
+        forestOfficialCohortIds.size === 14 &&
+        [...forestPlayersById.keys()].every(id => forestOfficialCohortIds.has(id));
+
+    if (!cohortReady) {
+        showMessage("The official 14-player Chapter III roster is not available yet.");
+        return;
+    }
+
+    const cohort = [...forestPlayersById.values()].map(player => {
+        const id = String(player.player_id);
+        const rosterPlayer = getPlayerById(id);
+        return { id, name: player.name || (rosterPlayer && rosterPlayer.name) || `PLAYER ${id}` };
+    });
+
+    const liveStandingApi = window.TLFLiveStanding;
+    if (!liveStandingApi || typeof liveStandingApi.buildRows !== "function") {
+        showMessage("LIVE STANDING could not be initialized.");
+        return;
+    }
+
+    if (liveStandingState.gameweek !== gw) {
+        liveStandingState.gameweek = gw;
+        liveStandingState.signature = null;
+        liveStandingState.ranks = new Map();
+        liveStandingState.rows = [];
+        liveStandingState.hasBaseline = false;
+    }
+
+    const signature = JSON.stringify([
+        gw,
+        cohort.map(player => {
+            const record = liveState.data.players[player.id];
+            const points = record && record.points !== null && record.points !== undefined && record.points !== ""
+                ? Number(record.points)
+                : null;
+            return [player.id, Number.isFinite(points) ? points : null];
+        })
+    ]);
+
+    if (signature !== liveStandingState.signature) {
+        const result = liveStandingApi.buildRows(
+            cohort,
+            liveState.data.players,
+            liveStandingState.ranks,
+            liveStandingState.hasBaseline
+        );
+        liveStandingState.rows = result.rows;
+        liveStandingState.ranks = result.nextRanks;
+        liveStandingState.signature = signature;
+        liveStandingState.hasBaseline = true;
+    }
+
+    const rows = liveStandingState.rows;
+    if (!rows.length || rows.every(row => row.points === null)) {
+        showMessage("Live points are not available for the official player list yet.");
+        return;
+    }
+
+    body.innerHTML = rows.map(row => {
+        let movement = '<span class="live-standing-movement is-flat" aria-label="No previous position">—</span>';
+        if (row.movement > 0) {
+            movement = `<span class="live-standing-movement is-up" aria-label="Up ${row.movement} places"><span aria-hidden="true">↑</span><b>${row.movement}</b></span>`;
+        } else if (row.movement < 0) {
+            movement = `<span class="live-standing-movement is-down" aria-label="Down ${Math.abs(row.movement)} places"><span aria-hidden="true">↓</span><b>${Math.abs(row.movement)}</b></span>`;
+        }
+
+        const initials = typeof getInitials === "function" ? getInitials(row.name) : row.name.slice(0, 2);
+        return `
+            <div class="live-standing-row${row.rank === null ? " is-unranked" : ""}" role="row" data-player-id="${escapeHTML(row.id)}">
+                <span class="live-standing-rank" role="cell">${row.rank === null ? "—" : String(row.rank).padStart(2, "0")}</span>
+                <span class="live-standing-player" role="cell">
+                    <span class="live-standing-avatar" aria-hidden="true">${escapeHTML(initials)}</span>
+                    <span class="live-standing-name">${escapeHTML(row.name)}</span>
+                </span>
+                <strong class="live-standing-points" role="cell">${row.points === null ? "—" : escapeHTML(row.points)}</strong>
+                <span class="live-standing-move" role="cell">${movement}</span>
+            </div>
+        `;
+    }).join("");
+
+    panel.classList.toggle("is-stale", Boolean(liveState.stale));
+    const status = panel.querySelector(".live-standing-live");
+    if (status) {
+        status.innerHTML = liveState.stale
+            ? '<span aria-hidden="true"></span> STALE'
+            : '<span aria-hidden="true"></span> LIVE';
+    }
+}
+
 function ensureLiveMeta() {
     const page = document.getElementById("page-matchups");
     if (!page) return null;
@@ -1882,6 +2019,7 @@ function ensureLiveMeta() {
         <span class="live-note">Bench (incl. Bench Boost) &amp; Triple Captain bonus excluded · Captain ×2 · Hits deducted · Autosubs not calculated</span>
     `;
 
+    renderLiveStanding();
     return meta;
 }
 

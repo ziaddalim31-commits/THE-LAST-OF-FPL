@@ -795,6 +795,34 @@
                 </div>
             </section>
 
+            <section class="live-match-overview" aria-label="Live score and current gameweek standings">
+                <div class="match-live-meta" id="matchLiveMeta" role="status" aria-live="polite">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span class="live-label">LIVE SCORE</span>
+                    <span class="live-stamp">Waiting for live data</span>
+                    <span class="live-note">Provisional gameweek points · Captain ×2 · Transfer hits deducted</span>
+                </div>
+                <section class="live-standing-panel" id="liveStandingPanel" aria-labelledby="liveStandingTitle">
+                    <header class="live-standing-header">
+                        <div>
+                            <span class="live-standing-kicker">CURRENT GAMEWEEK // PROVISIONAL TABLE</span>
+                            <h3 id="liveStandingTitle">LIVE STANDING</h3>
+                        </div>
+                        <div class="live-standing-header-meta">
+                            <span class="live-standing-live"><span aria-hidden="true"></span> LIVE</span>
+                            <span id="liveStandingGw" class="live-standing-gw">GW —</span>
+                        </div>
+                    </header>
+                    <div class="live-standing-columns" aria-hidden="true">
+                        <span>RANK</span><span>SURVIVOR</span><span>GW PTS</span><span>MOVE</span>
+                    </div>
+                    <div id="liveStandingBody" class="live-standing-table" role="table" aria-label="Current gameweek live standings">
+                        <div class="live-standing-empty" role="status">Waiting for live points…</div>
+                    </div>
+                    <p class="live-standing-footnote">Same LIVE SCORE source · Tied points share the same rank · Movement compares the previous update</p>
+                </section>
+            </section>
+
             <div class="groups-layout" id="matchCenterMatches">
                 <div class="group-column">
                     <div class="grp-header grp-a">
@@ -1179,6 +1207,7 @@
 
 <!-- Main website JavaScript -->
 <script src="forest-ranking.js"></script>
+<script src="live-standing.js"></script>
 <script src="script.js"></script>
 
 <!-- P4 additive layer: Chapter III filters/sort + survivor profile.
