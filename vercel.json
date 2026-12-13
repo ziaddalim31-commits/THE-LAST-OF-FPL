@@ -63,10 +63,10 @@
   ],
   "functions": {
     "api/admin/forest/[...action].js": {
-      "maxDuration": 120
+      "maxDuration": 60
     },
     "api/live.js": {
-      "maxDuration": 120
+      "maxDuration": 60
     }
   }
 }
