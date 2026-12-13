@@ -792,16 +792,18 @@ module.exports = async function handler(req, res) {
       throw new Error("FOREST_H2H_FIXTURES_MISSING_OR_INVALID");
     }
 
+    const liveResponse = await invokeLiveHandler(liveHandler, targetGw);
+    const livePayload = liveResponse && liveResponse.payload;
+    if (!livePayload || livePayload.ok !== true) {
+      throw new Error(`FPL_LIVE_UNAVAILABLE_GW${targetGw}`);
+    }
+
     const currentAssignments = await dbRequest(
       `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${gameweek.id}`
     );
     const currentSchedule = scheduledChallengesByGameweek.get(Number(gameweek.gw_number)) || [];
     if (!hasCompleteScheduledAssignments(currentSchedule, currentAssignments)) {
-      await callRpc("forest_create_assignments_from_schedule", {
-        p_gameweek_id: Number(gameweek.id),
-        p_actor_user_id: null,
-        p_actor_label: ACTOR
-      });
+      await createAssignmentsFromSchedule(Number(gameweek.id), livePayload);
     }
     const verifiedCurrentAssignments = await dbRequest(
       `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${gameweek.id}`
@@ -815,8 +817,7 @@ module.exports = async function handler(req, res) {
     );
     if (!Array.isArray(states) || states.length !== 14) throw new Error("FOREST_COHORT_INCOMPLETE");
 
-    const liveResponse = await invokeLiveHandler(liveHandler, targetGw);
-    const live = requireFinalLive(liveResponse.payload, targetGw);
+    const live = requireFinalLive(livePayload, targetGw);
     const h2hResults = buildH2HResults(matches, live, states);
 
     await markGameweekCompleted(gameweek);
