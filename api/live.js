@@ -606,9 +606,17 @@ module.exports = async function handler(req, res) {
         };
     }
 
+    const eventDeadlines = eventsResult.ok && !eventsResult.stale
+        ? eventsResult.data
+            .filter(item => Number.isInteger(Number(item.id)) && item.deadline_time)
+            .map(item => ({ gw: Number(item.id), deadline_time: item.deadline_time }))
+        : [];
+
     send(res, 200, {
         ok: true,
         phase: "1A",
+        event_deadlines: eventDeadlines,
+        event_deadlines_stale: !eventsResult.ok || Boolean(eventsResult.stale),
         gw,
         status,
         final,
