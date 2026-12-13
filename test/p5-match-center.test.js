@@ -584,7 +584,7 @@ test("API uses secure environment selection via requireAppEnv", () => {
     const apiContent = fs.readFileSync(apiPath, "utf8");
     assert.ok(apiContent.includes("requireAppEnv"), "API should use requireAppEnv for env selection");
     assert.ok(apiContent.includes("APP_ENV.url"), "API should use APP_ENV.url from requireAppEnv");
-    assert.ok(apiContent.includes("APP_ENV.serviceRoleKey"), "API should use APP_ENV.serviceRoleKey from requireAppEnv");
+    assert.ok(apiContent.includes("APP_ENV.publishableKey"), "Public Forest matches API should use APP_ENV.publishableKey from requireAppEnv");
 });
 
 test("API filters to Chapter III gameweeks only (GW15-22)", () => {
@@ -593,7 +593,7 @@ test("API filters to Chapter III gameweeks only (GW15-22)", () => {
     const apiPath = path.resolve(__dirname, "../api/forest-matches.js");
     const apiContent = fs.readFileSync(apiPath, "utf8");
     assert.ok(apiContent.includes("CHAPTER III — THE FOREST"), "API should filter by Chapter III");
-    assert.ok(apiContent.includes("gte.15") && apiContent.includes("lte.22"), "API should filter GW15-22");
+    assert.ok(apiContent.includes("number < 15") && apiContent.includes("number > 22"), "API should filter GW15-22 in JavaScript after fetching the chapter rows");
 });
 
 test("API response does not expose service role keys or admin metadata", () => {
