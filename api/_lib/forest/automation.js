@@ -536,6 +536,7 @@ module.exports = async function handler(req, res) {
     const forestGameweeks = (Array.isArray(gameweeks) ? gameweeks : [])
       .filter(row => row.chapter === CHAPTER);
     if (forestGameweeks.length !== 8) throw new Error("FOREST_GAMEWEEK_SCHEDULE_INCOMPLETE");
+    const snapshots = await closeEligibleTreatmentWindows(forestGameweeks);
 
     const chapterFinalization = await dbRequest(
       `chapter_gameweek_finalizations?select=gameweek_id,status,h2h_confirmed_at,metadata&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(forestGameweeks.find(row => Number(row.gw_number) === 22)?.id)}`
