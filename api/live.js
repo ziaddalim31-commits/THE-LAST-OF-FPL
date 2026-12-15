@@ -114,6 +114,7 @@ async function getElementTypes(deadline) {
             ok: true,
             types: cache.elementTypes.data.types,
             names: cache.elementTypes.data.names,
+            photos: cache.elementTypes.data.photos,
             stale: false
         };
     }
@@ -124,6 +125,7 @@ async function getElementTypes(deadline) {
                 ok: true,
                 types: cache.elementTypes.data.types,
                 names: cache.elementTypes.data.names,
+                photos: cache.elementTypes.data.photos,
                 stale: true
             };
         }
@@ -131,6 +133,7 @@ async function getElementTypes(deadline) {
     }
     const types = new Map();
     const names = new Map();
+    const photos = new Map();
     for (const player of result.data.elements || []) {
         const id = Number(player.id);
         const type = Number(player.element_type);
@@ -138,11 +141,15 @@ async function getElementTypes(deadline) {
             types.set(id, type);
             const name = String(player.web_name || [player.first_name, player.second_name].filter(Boolean).join(" ")).trim();
             if (name) names.set(id, name);
+            const code = Number(player.code);
+            if (Number.isInteger(code) && code > 0) {
+                photos.set(id, `https://resources.premierleague.com/premierleague/photos/players/110x140/p${code}.png`);
+            }
         }
     }
     if (!types.size) return { ok: false, error: "element_types_unavailable" };
-    cache.elementTypes = { at: now, data: { types, names } };
-    return { ok: true, types, names, stale: false };
+    cache.elementTypes = { at: now, data: { types, names, photos } };
+    return { ok: true, types, names, photos, stale: false };
 }
 
 async function getFixtures(gw, deadline) {
@@ -549,6 +556,7 @@ module.exports = async function handler(req, res) {
         const challengeLiveElements = {};
         const challengeElementTypes = {};
         const challengeElementNames = {};
+        const challengeElementPhotos = {};
         const challengePicks = [];
         const sourcePicks = Array.isArray(picksResult.data.picks) ? picksResult.data.picks : [];
 
@@ -562,6 +570,9 @@ module.exports = async function handler(req, res) {
                 challengeElementTypes[String(elementId)] = elementType;
                 challengeElementNames[String(elementId)] = elementTypesResult.names instanceof Map
                     ? (elementTypesResult.names.get(elementId) || null)
+                    : null;
+                challengeElementPhotos[String(elementId)] = elementTypesResult.photos instanceof Map
+                    ? (elementTypesResult.photos.get(elementId) || null)
                     : null;
                 challengePicks.push({ ...pick, element_type: elementType });
             }
@@ -580,7 +591,8 @@ module.exports = async function handler(req, res) {
                 picksPayload: { ...picksResult.data, picks: challengePicks },
                 liveElements: challengeLiveElements,
                 elementTypes: challengeElementTypes,
-                elementNames: challengeElementNames
+                elementNames: challengeElementNames,
+                elementPhotos: challengeElementPhotos
             } : null,
             challenge_data_error: challengeDataComplete ? null : "challenge_player_data_incomplete",
             stale: Boolean(picksResult.stale),
