@@ -164,11 +164,12 @@ function challengeAchievement(code, team, penaltyScorerElementIds) {
   }
 }
 
-function buildAchievementEvidence(code, team, penaltyScorerElementIds) {
+function buildAchievementEvidence(code, team, penaltyScorerElementIds, elementPhotos) {
   const positionNames = { 1: "GKP", 2: "DEF", 3: "MID", 4: "FWD" };
   const toPlayer = player => ({
     element_id: player.elementId,
     name: player.name || `FPL player #${player.elementId}`,
+    photo_url: elementPhotos && elementPhotos[String(player.elementId)] || null,
     position: positionNames[player.typeId] || "—",
     points: player.stats.totalPoints,
     goals: player.stats.goals,
@@ -270,7 +271,7 @@ function resolveCompetitiveWinner(achievers) {
   return { winnerEntryId: top.entryId, exception: null };
 }
 
-function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, liveElements, elementTypes, elementNames, penaltyScorerElementIds, penaltySourceVerified }) {
+function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, liveElements, elementTypes, elementNames, elementPhotos, penaltyScorerElementIds, penaltySourceVerified }) {
   const code = String(challengeCode || "").trim().toUpperCase();
   if (!CHALLENGES.has(code)) throw new Error("FOREST_CHALLENGE_CODE_UNSUPPORTED");
   if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
@@ -307,7 +308,7 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
       entry_id: item.entryId,
       player_id: item.playerId,
       achieved,
-      achievement_evidence: achieved ? buildAchievementEvidence(code, item, penaltyScorerElementIds) : null,
+      achievement_evidence: achieved ? buildAchievementEvidence(code, item, penaltyScorerElementIds, elementPhotos) : null,
       competitive_win: false
     };
   });
@@ -320,7 +321,7 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
         entry_id: item.entryId,
         player_id: item.playerId,
         achieved,
-        achievement_evidence: achieved ? buildAchievementEvidence(code, item, penaltyScorerElementIds) : null,
+        achievement_evidence: achieved ? buildAchievementEvidence(code, item, penaltyScorerElementIds, elementPhotos) : null,
         competitive_win: false
       };
     });
