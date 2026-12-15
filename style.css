@@ -5059,3 +5059,23 @@ body.apocalypse-theme::after {
         text-align: left;
     }
 }
+
+
+/* Preview-only Forest evidence example card */
+.fp-challenge-card--demo {
+    border-color: rgba(195, 212, 148, 0.42);
+    background:
+        radial-gradient(ellipse at 100% 0%, rgba(141, 157, 99, 0.12), transparent 60%),
+        linear-gradient(160deg, rgba(15, 20, 13, 0.96), rgba(6, 9, 6, 0.98));
+}
+.fp-challenge-evidence--demo {
+    border-style: dashed;
+    border-color: rgba(195, 212, 148, 0.42);
+}
+.fp-challenge-evidence--demo small {
+    display: block;
+    margin-top: 9px;
+    color: var(--inf-moss-bright, #c3d494);
+    font: 700 0.58rem/1.45 var(--font-ui);
+    letter-spacing: 0.03em;
+}
