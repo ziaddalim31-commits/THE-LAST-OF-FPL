@@ -10,7 +10,7 @@
 // Set LIVE_ENABLED to true once the /api/live proxy is verified.
 // ---------------------------------------------------------
 const LIVE_ENABLED = true;
-const LIVE_REFRESH_MS = 60000;
+const LIVE_REFRESH_MS = 30000;
 
 const liveState = {
     data: null,
@@ -2122,7 +2122,7 @@ function startLiveScores() {
 // ---------------------------------------------------------
 
 const TEAM_LINEUP_ENDPOINT = "/api/team";
-const TEAM_LINEUP_TIMEOUT_MS = 12000;
+const TEAM_LINEUP_TIMEOUT_MS = 10000;
 const TEAM_LINEUP_SILHOUETTE = `<svg class="tlv-silhouette" viewBox="0 0 64 76" aria-hidden="true" focusable="false"><path class="tlv-sil-head" d="M32 7c6.1 0 11 4.9 11 11s-4.9 11-11 11-11-4.9-11-11S25.9 7 32 7Z"/><path class="tlv-sil-body" d="M32 32c-9.6 0-17.2 5.9-19.5 15.2L9.1 70h11.2l3.2-14.4h17l3.2 14.4h11.2l-3.4-22.8C49.2 37.9 41.6 32 32 32Z"/><path class="tlv-sil-shirt" d="M24.6 35.4 32 40.2l7.4-4.8 5.3 2.6-3.5 6.4L32 48.9l-9.2-4.5-3.5-6.4 5.3-2.6Z"/></svg>`;
 
 const TEAM_LINEUP_CHIPS = {
@@ -2287,6 +2287,38 @@ function attachLineupPhoto(portrait, record, eager) {
     img.src = sources[0];
 }
 
+function attachLineupKit(portrait, record, eager) {
+    const club = record && record.club && typeof record.club === "object" ? record.club : {};
+    const source = club.kit_url ? String(club.kit_url) : "";
+    portrait.classList.add("is-kit");
+    portrait.dataset.photoState = source ? "loading" : "fallback";
+
+    if (!source) {
+        const badge = createLineupBadge(club, "tlv-kit-fallback-badge");
+        if (badge) portrait.appendChild(badge);
+        return;
+    }
+
+    const img = document.createElement("img");
+    img.className = "tlv-pcard-kit";
+    img.alt = club.name ? String(club.name) + " 2026/27 shirt" : "2026/27 club shirt";
+    img.decoding = "async";
+    img.loading = eager ? "eager" : "lazy";
+    img.draggable = false;
+    img.addEventListener("load", () => {
+        portrait.classList.add("has-kit");
+        portrait.dataset.photoState = "loaded";
+    }, { once: true });
+    img.addEventListener("error", () => {
+        img.remove();
+        portrait.dataset.photoState = "fallback";
+        const badge = createLineupBadge(club, "tlv-kit-fallback-badge");
+        if (badge) portrait.appendChild(badge);
+    }, { once: true });
+    portrait.appendChild(img);
+    img.src = source;
+}
+
 function buildLineupPitchCard(player, options) {
     const record = player && typeof player === "object" ? player : {};
     const club = record.club && typeof record.club === "object" ? record.club : {};
@@ -2297,7 +2329,7 @@ function buildLineupPitchCard(player, options) {
 
     const portrait = makeLineupElement("div", "tlv-pcard-photo");
     portrait.innerHTML = TEAM_LINEUP_SILHOUETTE;
-    attachLineupPhoto(portrait, record, !isBench);
+    attachLineupKit(portrait, record, !isBench);
     card.appendChild(portrait);
 
     const plate = makeLineupElement("div", "tlv-pcard-plate");
@@ -2681,10 +2713,7 @@ function handleLineupTriggerClick(event) {
     const trigger = target ? target.closest(".match-name-trigger") : null;
     if (!trigger) return;
 
-    const matchPlayer = trigger.closest(".match-player[data-player-id]");
-    if (!matchPlayer) return;
-
-    const playerId = Number(matchPlayer.dataset.playerId);
+    const playerId = Number(trigger.dataset.lineupPlayer);
     if (!Number.isInteger(playerId) || playerId < 1 || playerId > 24) return;
 
     event.preventDefault();
@@ -2782,7 +2811,9 @@ function initTeamLineupViewer() {
         }
     });
 
-    matchups.addEventListener("click", handleLineupTriggerClick);
+    // Capture phase keeps the delegated trigger reliable even if an inner
+    // match-card control stops bubbling before the page handler sees it.
+    matchups.addEventListener("click", handleLineupTriggerClick, true);
 
     teamLineupState.initialized = true;
     console.log("Team lineup viewer ready.");
