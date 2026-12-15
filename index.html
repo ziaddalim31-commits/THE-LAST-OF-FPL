@@ -2019,7 +2019,10 @@
                             if (Number(p.clean_sheets) > 0) stats.push(esc(p.clean_sheets) + " CS");
                             if (Number(p.multiplier) > 1) stats.push("×" + esc(p.multiplier));
                             if (p.weighted_points !== null && p.weighted_points !== undefined) stats.push(esc(p.weighted_points) + " weighted");
-                            return '<li><bdi>' + esc(p.name || ("FPL #" + p.element_id)) + '</bdi><span>' + stats.join(" · ") + '</span></li>';
+                            var photo = p.photo_url
+                                ? '<img class="fp-challenge-player-photo" src="' + esc(p.photo_url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">'
+                                : '<span class="fp-challenge-player-photo fp-challenge-player-photo--fallback" aria-hidden="true">FPL</span>';
+                            return '<li class="fp-challenge-player-row">' + photo + '<div class="fp-challenge-player-copy"><bdi>' + esc(p.name || ("FPL #" + p.element_id)) + '</bdi><span>' + stats.join(" · ") + '</span></div></li>';
                         }).join("");
                         return '<div class="fp-challenge-evidence"><div class="fp-challenge-evidence-head"><strong>' +
                             esc(achieverName) + '</strong><span>WHY ACHIEVED</span></div><p>' +
