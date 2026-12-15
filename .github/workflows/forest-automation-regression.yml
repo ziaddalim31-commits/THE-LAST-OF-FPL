@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/forest-automation-full-cycle-2026-12-13-v2
+      - feat/live-score-kits-challenges-deadline-2026-12-15
   pull_request:
     branches:
       - release/live-standing-only-2026-12-12
@@ -19,4 +20,4 @@ jobs:
         with:
           node-version: 24
       - name: Run Forest automation regression tests
-        run: node --test test/forest-automation-orchestration.test.js
+        run: node --test test
