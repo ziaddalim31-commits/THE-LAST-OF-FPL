@@ -32,6 +32,7 @@ function enrichChallengeEntries(entries, playerMap, assignment) {
       entry_status: entry.entry_status,
       achieved: typeof entry.achieved === "boolean" ? entry.achieved : (proposed?.achieved === true),
       competitive_win: typeof entry.competitive_win === "boolean" ? entry.competitive_win : (proposed?.competitive_win === true),
+      achievement_evidence: proposed?.achievement_evidence || null,
       result_recorded_at: entry.result_recorded_at,
       result_recorded_by: entry.result_recorded_by
     };
