@@ -2129,6 +2129,9 @@ async function loadLiveScores() {
         } else {
             ensureLiveMeta();
         }
+        window.dispatchEvent(new CustomEvent("fpl-live-updated", {
+            detail: liveState.data ? Object.assign({}, liveState.data, { stale: true }) : null
+        }));
     } finally {
         clearTimeout(timer);
         liveState.inFlight = false;
