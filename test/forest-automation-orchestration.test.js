@@ -115,6 +115,7 @@ function makeTeam() {
   const liveElements = {};
   const elementTypes = {};
   const elementNames = {};
+  const elementPhotos = {};
   const types = [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 1, 2, 3, 4];
   for (let index = 0; index < 15; index++) {
     const id = index + 1;
@@ -138,12 +139,14 @@ function makeTeam() {
     };
     elementTypes[String(id)] = types[index];
     elementNames[String(id)] = `Player ${id}`;
+    elementPhotos[String(id)] = `https://resources.premierleague.com/premierleague/photos/players/110x140/p${1000 + id}.png`;
   }
   return {
     teamsByPlayerId: { "7": { picksPayload: { picks, entry_history: { event_transfers_cost: 0 } } } },
     liveElements,
     elementTypes,
-    elementNames
+    elementNames,
+    elementPhotos
   };
 }
 
@@ -163,6 +166,10 @@ test("challenge achievements include named, stat-backed player evidence", () => 
   );
   assert.equal(result.results[0].achievement_evidence.players[0].points, 12);
   assert.equal(result.results[0].achievement_evidence.players[0].weighted_points, 24);
+  assert.equal(
+    result.results[0].achievement_evidence.players[0].photo_url,
+    "https://resources.premierleague.com/premierleague/photos/players/110x140/p1010.png"
+  );
   assert.match(result.results[0].achievement_evidence.summary_ar, /10 نقاط/);
 });
 
