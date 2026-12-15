@@ -13,7 +13,7 @@ const PHOTO_BASE = "https://resources.premierleague.com/premierleague/photos/pla
 const BADGE_BASE = "https://resources.premierleague.com/premierleague/badges/50";
 
 const BOOTSTRAP_TTL_MS = 12 * 60 * 1000;
-const PICKS_TTL_MS = 15 * 60 * 1000;
+const PICKS_TTL_MS = 60 * 1000;
 const LIVE_TTL_MS = 45 * 1000;
 const ENTRY_TTL_MS = 30 * 60 * 1000;
 const STATUS_TTL_MS = 10 * 60 * 1000;
@@ -22,7 +22,7 @@ const FETCH_TIMEOUT_MS = 6000;
 const TOTAL_BUDGET_MS = 8500;
 const MAX_GW_FALLBACK = 3;
 
-const RESPONSE_CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
+const RESPONSE_CACHE_CONTROL = "public, s-maxage=10, stale-while-revalidate=20";
 
 const USER_AGENT =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36";
@@ -249,7 +249,11 @@ function buildPlayer(pick, bootstrap, liveElements) {
                 id: team.id,
                 name: team.name,
                 short_name: team.short_name,
-                badge_url: team.code ? `${BADGE_BASE}/t${team.code}.png` : null
+                badge_url: team.code ? `${BADGE_BASE}/t${team.code}.png` : null,
+                kit_url: team.short_name
+                    ? `https://www.fpl-analyzer.com/kits/${encodeURIComponent(team.short_name)}.svg`
+                    : null,
+                kit_season: "2026/27"
             }
             : null,
         photo_url: element && element.code ? `${PHOTO_BASE}/p${element.code}.png` : null,
