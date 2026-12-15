@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 24
       - name: Run Forest automation regression tests
-        run: node --test test
+        run: node --test test/*.test.js
