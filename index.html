@@ -1763,6 +1763,92 @@
         liveFeedItems.unshift({key:key,title:title,body:body,tone:tone||"fern",meta:meta||"THE FOREST PRESS · تحديث مباشر"});
         liveFeedItems=liveFeedItems.slice(0,12);
     }
+    var preMatchGameweek = null;
+    function renderPreMatchCoverage() {
+        var gw = gwNum(window.currentGameweek);
+        var matches = Array.isArray(window.currentMatches) ? window.currentMatches : [];
+        if (!gw || !matches.length) return;
+        var roundState = String((window.currentGameweek && window.currentGameweek.status) || "").toUpperCase();
+        var hasStarted = ["LIVE","IN_PROGRESS","IN PROGRESS","COMPLETED","FINISHED"].includes(roundState) ||
+            matches.some(function (match) {
+                return ["LIVE","IN_PROGRESS","IN PROGRESS","COMPLETED","FINISHED"].includes(String(match.status || "").toUpperCase());
+            });
+        if (hasStarted) return;
+        var ranking = typeof window.getForestRankingEntries === "function" ? window.getForestRankingEntries() : null;
+        if (!Array.isArray(ranking) || ranking.length !== 14) return;
+
+        if (preMatchGameweek !== gw) {
+            preMatchGameweek = gw;
+            liveGameweek = gw;
+            previousLivePoints = null;
+            previousMatchLeads = {};
+            liveFeedItems = [];
+        }
+        var byId = new Map(ranking.map(function (entry) { return [String(entry.id), entry]; }));
+        var upcoming = matches.filter(function (match) {
+            return !["CANCELLED","COMPLETED","FINISHED","LIVE","IN_PROGRESS","IN PROGRESS"].includes(String(match.status || "").toUpperCase());
+        });
+        var storiesBefore = liveFeedItems.length;
+        var featured = [];
+
+        upcoming.forEach(function (match, index) {
+            var a = byId.get(String(match.player_a_id));
+            var b = byId.get(String(match.player_b_id));
+            if (!a || !b) return;
+            var close = Math.abs(Number(a.survival_points) - Number(b.survival_points));
+            var title = "", tone = "gold", body = "";
+            if (a.rank <= 3 && b.rank <= 3) {
+                title = "قمة الغابة: صراع بين مراكز المقدمة";
+                tone = "ember";
+                body = a.name + " (#" + a.rank + ") يواجه " + b.name + " (#" + b.rank + "). مواجهة تجمع لاعبين من المراكز الثلاثة الأولى في ترتيب Survival Points.";
+            } else if (a.rank === 1 || b.rank === 1) {
+                var leader = a.rank === 1 ? a : b, challenger = leader === a ? b : a;
+                title = "الصدارة تحت الاختبار: " + leader.name;
+                tone = "ember";
+                body = "المتصدر الحالي #" + leader.rank + "، " + leader.name + "، يواجه " + challenger.name + " صاحب المركز #" + challenger.rank + ". هل يحافظ على موقعه؟";
+            } else if (close <= 2) {
+                title = "فارق ضئيل… ومواجهة مفتوحة";
+                body = a.name + " (#" + a.rank + ") يصطدم بـ " + b.name + " (#" + b.rank + "). الفارق بينهما " + close + " من Survival Points قبل انطلاق الجولة.";
+            } else if (String(a.infection_status || "").toUpperCase() === "INFECTED" || String(b.infection_status || "").toUpperCase() === "INFECTED") {
+                var infected = String(a.infection_status || "").toUpperCase() === "INFECTED" ? a : b;
+                var rival = infected === a ? b : a;
+                title = "اختبار العدوى: " + infected.name يدخل المواجهة";
+                tone = "fern";
+                body = infected.name + " (INFECTED · #" + infected.rank + ") يواجه " + rival.name + " (#" + rival.rank + "). مواجهة قبل الجولة، والنتيجة لم تُحسم بعد.";
+            } else {
+                title = "ملف مواجهة: " + a.name + " ضد " + b.name;
+                body = "ترتيب ما قبل الجولة: " + a.name + " (#" + a.rank + " · " + a.survival_points + " SP) أمام " + b.name + " (#" + b.rank + " · " + b.survival_points + " SP).";
+            }
+            featured.push({title:title,body:body,tone:tone,match:match,index:index});
+        });
+
+        featured.sort(function (x,y) {
+            var score = function (item) {
+                if (item.title.indexOf("قمة الغابة") === 0) return 0;
+                if (item.title.indexOf("الصدارة") === 0) return 1;
+                if (item.title.indexOf("فارق ضئيل") === 0) return 2;
+                if (item.title.indexOf("اختبار العدوى") === 0) return 3;
+                return 4;
+            };
+            return score(x) - score(y);
+        });
+        featured.slice(0, 6).forEach(function (item) {
+            var match = item.match;
+            var key = "preview:" + gw + ":" + String(match.id || [match.player_a_id,match.player_b_id].sort().join("-"));
+            addLiveStory(item.title,item.body,item.tone,"قبل الجولة GW"+gw+" · تحليل THE FOREST · لا توجد نتيجة بعد",key);
+        });
+
+        if (!featured.length) {
+            var first = ranking[0], second = ranking[1];
+            if (first && second) {
+                addLiveStory("ترقب في قمة ترتيب الغابة",
+                    first.name + " يتصدر بـ " + first.survival_points + " SP، ويلاحقه " + second.name + " بـ " + second.survival_points + " SP. الفارق الحالي " + Math.abs(first.survival_points-second.survival_points) + " نقطة نجاة.",
+                    "gold","قبل الجولة GW"+gw+" · ترتيب رسمي · تحليل تمهيدي","preview-race:"+gw);
+            }
+        }
+        if (liveFeedItems.length > storiesBefore) renderLiveFeed();
+    }
+
     function renderLiveFeed() {
         var feed=$("fpLiveFeed"); if(!feed)return;
         if(!liveFeedItems.length){feed.innerHTML='<p class="fp-empty">لا توجد تغيّرات جديدة في النقاط حتى الآن. ستظهر التغطية هنا فور تسجيل أي تطور.</p>';return;}
@@ -1824,6 +1910,7 @@
         var curNum = gwNum(cur);
         var latestNum = gwNum(window.latestCompletedGameweek) || gwNum(window.gwPointsGameweek);
         var matches = Array.isArray(window.currentMatches) ? window.currentMatches : [];
+        renderPreMatchCoverage();
         var participants = {};
         matches.forEach(function (m) {
             if (m.player_a_id != null) participants[String(m.player_a_id)] = true;
@@ -1989,6 +2076,7 @@
         }
 
         renderChallenges();
+        renderLiveFeed();
     }
 
     // P26 + P6: challenge cards render from the validated public Forest
