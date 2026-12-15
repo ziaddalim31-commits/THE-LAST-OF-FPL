@@ -4983,3 +4983,79 @@ body.apocalypse-theme::after {
         margin-top: 10px;
     }
 }
+
+
+/* Verifiable Forest challenge achievement evidence */
+.fp-challenge-evidence-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 12px;
+}
+.fp-challenge-evidence {
+    padding: 11px 13px;
+    border: 1px solid rgba(195, 212, 148, 0.2);
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(141, 157, 99, 0.09), rgba(7, 10, 7, 0.72));
+}
+.fp-challenge-evidence-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.fp-challenge-evidence-head strong,
+.fp-challenge-evidence--legacy strong {
+    color: var(--bone, #eee8d8);
+    font: 700 0.82rem/1.35 var(--font-ui);
+}
+.fp-challenge-evidence-head span {
+    color: var(--inf-moss-bright, #c3d494);
+    font: 800 0.52rem/1 var(--font-ui);
+    letter-spacing: 0.12em;
+}
+.fp-challenge-evidence p {
+    margin: 6px 0 8px;
+    color: var(--muted, #a6a69b);
+    font: 600 0.68rem/1.55 var(--font-ui);
+}
+.fp-challenge-evidence ul {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.fp-challenge-evidence li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(233, 228, 215, 0.08);
+}
+.fp-challenge-evidence li bdi {
+    color: var(--bone, #eee8d8);
+    font: 700 0.7rem/1.4 var(--font-ui);
+}
+.fp-challenge-evidence li span {
+    color: var(--inf-moss-bright, #c3d494);
+    font: 700 0.58rem/1.4 var(--font-ui);
+    text-align: right;
+}
+.fp-challenge-evidence--legacy {
+    border-color: rgba(233, 228, 215, 0.1);
+    background: rgba(8, 10, 8, 0.42);
+}
+.fp-challenge-evidence--legacy p {
+    margin-bottom: 0;
+}
+@media (max-width: 520px) {
+    .fp-challenge-evidence li {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .fp-challenge-evidence li span {
+        text-align: left;
+    }
+}
