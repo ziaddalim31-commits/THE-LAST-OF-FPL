@@ -166,6 +166,8 @@ function buildChallengeData(entries, live) {
   const teamsByPlayerId = {};
   const liveElements = {};
   const elementTypes = {};
+  const elementNames = {};
+  const elementPhotos = {};
 
   for (const entry of entries) {
     const playerId = String(entry.player_id);
@@ -177,12 +179,16 @@ function buildChallengeData(entries, live) {
     teamsByPlayerId[playerId] = { picksPayload: data.picksPayload };
     Object.assign(liveElements, data.liveElements);
     Object.assign(elementTypes, data.elementTypes);
+    Object.assign(elementNames, data.elementNames || {});
+    Object.assign(elementPhotos, data.elementPhotos || {});
   }
   const penaltySource = live.penalty_source || {};
   return {
     teamsByPlayerId,
     liveElements,
     elementTypes,
+    elementNames,
+    elementPhotos,
     penaltyScorerElementIds: Array.isArray(penaltySource.penalty_scorer_element_ids)
       ? penaltySource.penalty_scorer_element_ids
       : null,

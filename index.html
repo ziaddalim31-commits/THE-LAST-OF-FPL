@@ -451,6 +451,12 @@
                 <p class="fp-breaking-text" id="fpBreakingText"></p>
             </div>
 
+            <section class="fp-live-desk" aria-labelledby="fpLiveTitle">
+                <div class="fp-live-desk-head"><div><span class="fp-live-kicker">CHAPTER III // FIELD INTELLIGENCE</span><h2 id="fpLiveTitle">نبض الغابة — تغطية المواجهات</h2><p>تحديثات ميدانية من نقاط FPL الحية ومواجهات البطولة.</p></div><span class="fp-live-state" id="fpLiveStatus" data-state="waiting"><i aria-hidden="true"></i> في انتظار البث</span></div>
+                <div class="fp-live-feed" id="fpLiveFeed" aria-live="polite" aria-relevant="additions text"><p class="fp-empty">ستظهر التطورات هنا تلقائياً أثناء الجولة، فور وصول تحديث جديد من مصدر FPL.</p></div>
+                <div class="fp-live-foot" id="fpLiveUpdated">المصدر: Fantasy Premier League · تحديث تلقائي</div>
+            </section>
+
             <section class="fp-feature" aria-labelledby="fpFeatureTitle">
                 <div class="fp-feature-media" aria-hidden="true">
                     <span class="fp-feature-mark">EMP<span>ER</span>ORES</span>
@@ -793,6 +799,11 @@
                     </select>
                     <span class="gw-selector-note" id="gwSelectorNote" aria-live="polite"></span>
                 </div>
+                <aside class="fpl-deadline-card" aria-live="polite" aria-atomic="true">
+                    <span class="fpl-deadline-kicker">NEXT FPL DEADLINE</span>
+                    <strong class="fpl-deadline-countdown" id="fplDeadlineCountdown">--d --h --m --s</strong>
+                    <span class="fpl-deadline-detail" id="fplDeadlineDetail">Waiting for official FPL deadline data</span>
+                </aside>
             </section>
 
             <div class="groups-layout" id="matchCenterMatches">
@@ -1738,12 +1749,168 @@
         return parts.length ? parts.join(" · ") : "لا مكافآت مسجلة لهذا التحدي";
     }
 
+    var liveFeedItems = [], previousLivePoints = null, previousMatchLeads = {}, liveGameweek = null;
+    function livePlayerName(id) {
+        var player = roster().find(function (item) { return String(item.id) === String(id); });
+        return player && player.name ? player.name : "ناجٍ غير معروف";
+    }
+    function livePoints(record) {
+        if (!record || record.points === null || record.points === undefined || record.error) return null;
+        var value = Number(record.points); return Number.isFinite(value) ? value : null;
+    }
+    function addLiveStory(title, body, tone, meta, key) {
+        if (!key || liveFeedItems.some(function (item) { return item.key === key; })) return;
+        liveFeedItems.unshift({key:key,title:title,body:body,tone:tone||"fern",meta:meta||"THE FOREST PRESS · تحديث مباشر"});
+        liveFeedItems=liveFeedItems.slice(0,12);
+    }
+    var preMatchGameweek = null;
+    function renderPreMatchCoverage() {
+        var gw = gwNum(window.currentGameweek);
+        var matches = Array.isArray(window.currentMatches) ? window.currentMatches : [];
+        if (!gw || !matches.length) return;
+        var roundState = String((window.currentGameweek && window.currentGameweek.status) || "").toUpperCase();
+        var hasStarted = ["LIVE","IN_PROGRESS","IN PROGRESS","COMPLETED","FINISHED"].includes(roundState) ||
+            matches.some(function (match) {
+                return ["LIVE","IN_PROGRESS","IN PROGRESS","COMPLETED","FINISHED"].includes(String(match.status || "").toUpperCase());
+            });
+        if (hasStarted) return;
+        var ranking = typeof window.getForestRankingEntries === "function" ? window.getForestRankingEntries() : null;
+        if (!Array.isArray(ranking) || ranking.length !== 14) return;
+
+        if (preMatchGameweek !== gw) {
+            preMatchGameweek = gw;
+            liveGameweek = gw;
+            previousLivePoints = null;
+            previousMatchLeads = {};
+            liveFeedItems = [];
+        }
+        var byId = new Map(ranking.map(function (entry) { return [String(entry.id), entry]; }));
+        var upcoming = matches.filter(function (match) {
+            return !["CANCELLED","COMPLETED","FINISHED","LIVE","IN_PROGRESS","IN PROGRESS"].includes(String(match.status || "").toUpperCase());
+        });
+        var storiesBefore = liveFeedItems.length;
+        var featured = [];
+
+        upcoming.forEach(function (match, index) {
+            var a = byId.get(String(match.player_a_id));
+            var b = byId.get(String(match.player_b_id));
+            if (!a || !b) return;
+            var close = Math.abs(Number(a.survival_points) - Number(b.survival_points));
+            var title = "", tone = "gold", body = "";
+            if (a.rank <= 3 && b.rank <= 3) {
+                title = "قمة الغابة: صراع بين مراكز المقدمة";
+                tone = "ember";
+                body = a.name + " (#" + a.rank + ") يواجه " + b.name + " (#" + b.rank + "). مواجهة تجمع لاعبين من المراكز الثلاثة الأولى في ترتيب Survival Points.";
+            } else if (a.rank === 1 || b.rank === 1) {
+                var leader = a.rank === 1 ? a : b, challenger = leader === a ? b : a;
+                title = "الصدارة تحت الاختبار: " + leader.name;
+                tone = "ember";
+                body = "المتصدر الحالي #" + leader.rank + "، " + leader.name + "، يواجه " + challenger.name + " صاحب المركز #" + challenger.rank + ". هل يحافظ على موقعه؟";
+            } else if (close <= 2) {
+                title = "فارق ضئيل… ومواجهة مفتوحة";
+                body = a.name + " (#" + a.rank + ") يصطدم بـ " + b.name + " (#" + b.rank + "). الفارق بينهما " + close + " من Survival Points قبل انطلاق الجولة.";
+            } else if (String(a.infection_status || "").toUpperCase() === "INFECTED" || String(b.infection_status || "").toUpperCase() === "INFECTED") {
+                var infected = String(a.infection_status || "").toUpperCase() === "INFECTED" ? a : b;
+                var rival = infected === a ? b : a;
+                title = "اختبار العدوى: " + infected.name + " يدخل المواجهة";
+                tone = "fern";
+                body = infected.name + " (INFECTED · #" + infected.rank + ") يواجه " + rival.name + " (#" + rival.rank + "). مواجهة قبل الجولة، والنتيجة لم تُحسم بعد.";
+            } else {
+                title = "ملف مواجهة: " + a.name + " ضد " + b.name;
+                body = "ترتيب ما قبل الجولة: " + a.name + " (#" + a.rank + " · " + a.survival_points + " SP) أمام " + b.name + " (#" + b.rank + " · " + b.survival_points + " SP).";
+            }
+            featured.push({title:title,body:body,tone:tone,match:match,index:index});
+        });
+
+        featured.sort(function (x,y) {
+            var score = function (item) {
+                if (item.title.indexOf("قمة الغابة") === 0) return 0;
+                if (item.title.indexOf("الصدارة") === 0) return 1;
+                if (item.title.indexOf("فارق ضئيل") === 0) return 2;
+                if (item.title.indexOf("اختبار العدوى") === 0) return 3;
+                return 4;
+            };
+            return score(x) - score(y);
+        });
+        featured.slice(0, 6).forEach(function (item) {
+            var match = item.match;
+            var key = "preview:" + gw + ":" + String(match.id || [match.player_a_id,match.player_b_id].sort().join("-"));
+            addLiveStory(item.title,item.body,item.tone,"قبل الجولة GW"+gw+" · تحليل THE FOREST · لا توجد نتيجة بعد",key);
+        });
+
+        if (!featured.length) {
+            var first = ranking[0], second = ranking[1];
+            if (first && second) {
+                addLiveStory("ترقب في قمة ترتيب الغابة",
+                    first.name + " يتصدر بـ " + first.survival_points + " SP، ويلاحقه " + second.name + " بـ " + second.survival_points + " SP. الفارق الحالي " + Math.abs(first.survival_points-second.survival_points) + " نقطة نجاة.",
+                    "gold","قبل الجولة GW"+gw+" · ترتيب رسمي · تحليل تمهيدي","preview-race:"+gw);
+            }
+        }
+        if (liveFeedItems.length > storiesBefore) renderLiveFeed();
+    }
+
+    function renderLiveFeed() {
+        var feed=$("fpLiveFeed"); if(!feed)return;
+        if(!liveFeedItems.length){feed.innerHTML='<p class="fp-empty">لا توجد تغيّرات جديدة في النقاط حتى الآن. ستظهر التغطية هنا فور تسجيل أي تطور.</p>';return;}
+        feed.innerHTML=liveFeedItems.map(function(item,index){
+            return '<article class="fp-live-story fp-live-story--'+esc(item.tone)+(index===0?' is-latest':'')+'"><span class="fp-live-story-index">'+(index===0?'LIVE':String(liveFeedItems.length-index).padStart(2,"0"))+'</span><div class="fp-live-story-copy"><h3>'+esc(item.title)+'</h3><p>'+esc(item.body)+'</p><small>'+esc(item.meta)+'</small></div></article>';
+        }).join("");
+    }
+    function renderLiveDesk(payload) {
+        var status=$("fpLiveStatus"),updated=$("fpLiveUpdated");
+        if(!payload||payload.ok!==true||!payload.players){
+            if(status){status.dataset.state="waiting";status.innerHTML='<i aria-hidden="true"></i> البث غير متاح';}
+            if(updated)updated.textContent="تعذّر جلب تحديث FPL حالياً — ستتم إعادة المحاولة تلقائياً.";
+            renderLiveFeed();return;
+        }
+        var gw=Number(payload.gw);
+        if(liveGameweek!==gw){liveGameweek=gw;previousLivePoints=null;previousMatchLeads={};liveFeedItems=[];}
+        var state=String(payload.status||"UNKNOWN").toUpperCase(),isLive=state==="LIVE"||state==="CHECKING";
+        if(status){status.dataset.state=payload.stale?"stale":(isLive?"live":(state==="FINAL"?"final":"waiting"));status.innerHTML='<i aria-hidden="true"></i> '+(payload.stale?"بيانات قديمة مؤقتاً":isLive?"تغطية مباشرة · GW"+gw:state==="FINAL"?"اكتملت بيانات FPL · GW"+gw:"GW"+gw+" · بانتظار انطلاق المباريات");}
+        if(updated){var stamp=payload.updated_at?new Date(payload.updated_at):new Date();updated.textContent="آخر استجابة من FPL: "+stamp.toLocaleTimeString("ar-MA",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+(payload.stale?" · بيانات مخزنة مؤقتاً":" · تحديث آلي كل 30 ثانية تقريباً");}
+        var playersLive=payload.players,currentPoints={};
+        Object.keys(playersLive).forEach(function(id){var pts=livePoints(playersLive[id]);if(pts!==null)currentPoints[String(id)]=pts;});
+        var previous=previousLivePoints,changes=0;
+        if(previous)Object.keys(currentPoints).forEach(function(id){
+            if(!Object.prototype.hasOwnProperty.call(previous,id))return;
+            var delta=currentPoints[id]-previous[id];if(!delta)return;
+            var name=livePlayerName(id),up=delta>0;
+            addLiveStory(up?"تحرّك جديد داخل الغابة: "+name:"مراجعة في رصيد "+name,
+                up?name+" يضيف "+delta+" نقطة إلى رصيده الحي، ليصل إلى "+currentPoints[id]+" نقطة.":"تم تعديل رصيد "+name+" بمقدار "+delta+" نقطة؛ الرصيد الحالي "+currentPoints[id]+".",
+                up?"fern":"ember","GW"+gw+" · نقاط FPL مؤقتة · "+(payload.stale?"بيانات مخزنة":"تحديث جديد"),"pts:"+gw+":"+id+":"+currentPoints[id]);changes++;
+        });
+        var matches=Array.isArray(window.currentMatches)?window.currentMatches:[];
+        matches.forEach(function(match,index){
+            var aId=String(match.player_a_id),bId=String(match.player_b_id),a=currentPoints[aId],b=currentPoints[bId];
+            if(!Number.isFinite(a)||!Number.isFinite(b))return;
+            var key=String(match.id||[aId,bId].sort().join("-")),lead=a===b?"DRAW":(a>b?aId:bId),prior=previousMatchLeads[key];
+            if(prior&&prior.lead!==lead){
+                var aName=livePlayerName(aId),bName=livePlayerName(bId),draw=lead==="DRAW";
+                addLiveStory(draw?"تعادل يربك حسابات المواجهة":livePlayerName(lead)+" ينتزع التقدم!",
+                    aName+" ("+a+") — "+bName+" ("+b+"). "+(draw?"عاد التعادل ليشعل المواجهة من جديد.":"تغيّر صاحب الأفضلية وفق النقاط الحية الحالية."),
+                    "ember","المواجهة "+(index+1)+" · GW"+gw+" · مؤقت","lead:"+gw+":"+key+":"+lead+":"+a+":"+b);changes++;
+            }else if(!prior){
+                var initialLead = lead === "DRAW" ? "التعادل قائم حتى الآن" : "الأفضلية الحالية لـ " + livePlayerName(lead);
+                addLiveStory("تقرير ميداني: "+livePlayerName(aId)+" ضد "+livePlayerName(bId),
+                    livePlayerName(aId)+" ("+a+") مقابل "+livePlayerName(bId)+" ("+b+"). "+initialLead+".",
+                    "gold","المواجهة "+(index+1)+" · GW"+gw+" · نقاط مؤقتة","start:"+gw+":"+key);
+            }
+            previousMatchLeads[key]={lead:lead,a:a,b:b};
+        });
+        previousLivePoints=currentPoints;
+        if(!liveFeedItems.length&&isLive)addLiveStory("بدأت المراقبة الميدانية لمواجهات الغابة","نقاط FPL بدأت بالوصول. ستُسجّل الصحيفة تغيّر الأرصدة وانقلاب التقدم عند رصدهما.","gold","GW"+gw+" · بث FPL مباشر","monitor:"+gw);
+        if(changes>0&&$("fpBreakingText"))$("fpBreakingText").textContent="عاجل من الغابة: رُصد "+changes+" تطور جديد في نقاط اللاعبين أو ميزان المواجهات خلال هذا التحديث.";
+        else if(isLive&&$("fpBreakingText"))$("fpBreakingText").textContent="تغطية مباشرة من الغابة: تُراقَب الآن "+matches.length+" مواجهات. الأرقام مؤقتة وتتغير مع تحديث بيانات FPL.";
+        renderLiveFeed();
+    }
+
     function render() {
         var players = roster();
         var cur = window.currentGameweek || null;
         var curNum = gwNum(cur);
         var latestNum = gwNum(window.latestCompletedGameweek) || gwNum(window.gwPointsGameweek);
         var matches = Array.isArray(window.currentMatches) ? window.currentMatches : [];
+        renderPreMatchCoverage();
         var participants = {};
         matches.forEach(function (m) {
             if (m.player_a_id != null) participants[String(m.player_a_id)] = true;
@@ -1909,6 +2076,7 @@
         }
 
         renderChallenges();
+        renderLiveFeed();
     }
 
     // P26 + P6: challenge cards render from the validated public Forest
@@ -1986,6 +2154,7 @@
                 var statusBadge = '<span class="fp-challenge-status-badge ' + (statusClass[status] || "") + '">' + esc(statusTextAr[status] || status) + '</span>';
 
                 var resultHtml = "";
+                var evidenceHtml = "";
                 if (status === "COMPLETED") {
                     resultHtml = results.length === 0
                         ? '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>'
@@ -1996,6 +2165,32 @@
                 } else {
                     // SCHEDULED or ACTIVE without processed results
                     resultHtml = '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>';
+                }
+
+                if (status === "COMPLETED" && achieved.length) {
+                    evidenceHtml = achieved.map(function (r) {
+                        var evidence = r.achievement_evidence || null;
+                        var achieverName = r.player_name || nameById[String(r.player_id)] || "لاعب";
+                        if (!evidence || !Array.isArray(evidence.players) || !evidence.players.length) {
+                            return '<div class="fp-challenge-evidence fp-challenge-evidence--legacy"><strong>' + esc(achieverName) +
+                                '</strong><p>الدليل التفصيلي غير متوفر لهذه النتيجة السابقة.</p></div>';
+                        }
+                        var playerRows = evidence.players.map(function (p) {
+                            var stats = [esc(p.position || "—"), esc(p.points) + " PTS"];
+                            if (Number(p.goals) > 0) stats.push(esc(p.goals) + " G");
+                            if (Number(p.assists) > 0) stats.push(esc(p.assists) + " A");
+                            if (Number(p.clean_sheets) > 0) stats.push(esc(p.clean_sheets) + " CS");
+                            if (Number(p.multiplier) > 1) stats.push("×" + esc(p.multiplier));
+                            if (p.weighted_points !== null && p.weighted_points !== undefined) stats.push(esc(p.weighted_points) + " weighted");
+                            var photo = p.photo_url
+                                ? '<img class="fp-challenge-player-photo" src="' + esc(p.photo_url) + '" alt="" loading="lazy" decoding="async" onerror="this.hidden=true">'
+                                : '<span class="fp-challenge-player-photo fp-challenge-player-photo--fallback" aria-hidden="true">FPL</span>';
+                            return '<li class="fp-challenge-player-row">' + photo + '<div class="fp-challenge-player-copy"><bdi>' + esc(p.name || ("FPL #" + p.element_id)) + '</bdi><span>' + stats.join(" · ") + '</span></div></li>';
+                        }).join("");
+                        return '<div class="fp-challenge-evidence"><div class="fp-challenge-evidence-head"><strong>' +
+                            esc(achieverName) + '</strong><span>WHY ACHIEVED</span></div><p>' +
+                            esc(evidence.summary_ar || "تم استيفاء شرط التحدي.") + '</p><ul>' + playerRows + '</ul></div>';
+                    }).join("");
                 }
 
                 var deadlineTxt = "";
@@ -2015,12 +2210,37 @@
                 if (desc) htmlParts.push('<p class="fp-challenge-desc">' + desc + '</p>');
                 htmlParts.push('<p class="fp-challenge-rewards"><span>المكافآت</span><strong dir="ltr">' + esc(rewardsText(ch)) + '</strong></p>');
                 htmlParts.push('<p class="fp-challenge-results">' + resultHtml + '</p>');
+                if (evidenceHtml) htmlParts.push('<div class="fp-challenge-evidence-list">' + evidenceHtml + '</div>');
                 htmlParts.push('</article>');
             });
             htmlParts.push('</div>');
         });
 
         list.innerHTML = htmlParts.join("");
+
+        // Preview-only visual fixture: never sent to the API or written to Supabase.
+        if (window.location.hostname === "the-last-of-fpl-git-feat-live-score-kit-a8fd39-ziaddalim31-6097.vercel.app") {
+            var demoCard = document.createElement("article");
+            demoCard.className = "fp-challenge-card fp-challenge-card--demo";
+            demoCard.innerHTML =
+                '<div class="fp-challenge-head">' +
+                    '<span class="fp-challenge-gw" dir="ltr">GW DEMO</span>' +
+                    '<span class="fp-challenge-status-badge fp-status-completed">EXAMPLE ONLY</span>' +
+                    '<span class="fp-challenge-type">تحدي تجريبي</span>' +
+                '</div>' +
+                '<h4 class="fp-challenge-title">THE PLAYMAKER — مثال توضيحي</h4>' +
+                '<p class="fp-challenge-desc">هذه بطاقة تجريبية لشرح شكل الدليل فقط، وليست نتيجة رسمية من البطولة أو من FPL.</p>' +
+                '<div class="fp-challenge-evidence-list">' +
+                    '<div class="fp-challenge-evidence fp-challenge-evidence--demo">' +
+                        '<div class="fp-challenge-evidence-head"><strong>EXAMPLE SURVIVOR</strong><span>DEMO · WHY ACHIEVED</span></div>' +
+                        '<p>مثال افتراضي: اللاعب الأساسي قدّم تمريرة حاسمة واحدة، لذلك استوفى شرط تحدي صانع اللعب.</p>' +
+                        '<ul><li><bdi>Example FPL Player</bdi><span>MID · 12 PTS · 1 A · ×1 · 12 weighted</span></li></ul>' +
+                        '<small>كل الأسماء والأرقام في هذه البطاقة توضيحية فقط.</small>' +
+                    '</div>' +
+                '</div>';
+            list.appendChild(demoCard);
+        }
+
         if (meta) meta.textContent = "تحديات الفصل الثالث من السجل الحي الرسمي — تُعرض النتائج فقط عند تسجيلها فعلياً.";
     }
 
@@ -2093,6 +2313,7 @@
     // P26: re-render Press once the public Forest load settles so live
     // Chapter III facts bind without a manual refresh.
     window.addEventListener("forest-public-settled", function () { render(); });
+    window.addEventListener("fpl-live-updated", function (event) { renderLiveDesk(event && event.detail ? event.detail : null); });
 
     var tries = 0;
     var timer = setInterval(function () {

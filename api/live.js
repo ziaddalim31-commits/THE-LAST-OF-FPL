@@ -12,8 +12,8 @@ const { getPenaltyScorerElementIds } = require("./_lib/forest/penalty-events");
 const GW_MIN = 1;
 const GW_MAX = 38;
 const FPL_BASE = "https://fantasy.premierleague.com/api";
-const LIVE_TTL_MS = 45 * 1000;
-const PICKS_TTL_MS = 15 * 60 * 1000;
+const LIVE_TTL_MS = 20 * 1000;
+const PICKS_TTL_MS = 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
 const ELEMENT_TYPES_TTL_MS = 10 * 60 * 1000;
 const BOOTSTRAP_TTL_MS = 60 * 60 * 1000;
@@ -110,23 +110,46 @@ function chooseCurrentEvent(events) {
 async function getElementTypes(deadline) {
     const now = Date.now();
     if (cache.elementTypes.data && now - cache.elementTypes.at < ELEMENT_TYPES_TTL_MS) {
-        return { ok: true, types: cache.elementTypes.data, stale: false };
+        return {
+            ok: true,
+            types: cache.elementTypes.data.types,
+            names: cache.elementTypes.data.names,
+            photos: cache.elementTypes.data.photos,
+            stale: false
+        };
     }
     const result = await fplFetch("/bootstrap-static/", deadline);
     if (!result.ok) {
-        if (cache.elementTypes.data) return { ok: true, types: cache.elementTypes.data, stale: true };
+        if (cache.elementTypes.data) {
+            return {
+                ok: true,
+                types: cache.elementTypes.data.types,
+                names: cache.elementTypes.data.names,
+                photos: cache.elementTypes.data.photos,
+                stale: true
+            };
+        }
         return result;
     }
     const types = new Map();
+    const names = new Map();
+    const photos = new Map();
     for (const player of result.data.elements || []) {
+        const id = Number(player.id);
         const type = Number(player.element_type);
-        if (Number.isInteger(Number(player.id)) && type >= 1 && type <= 4) {
-            types.set(Number(player.id), type);
+        if (Number.isInteger(id) && id > 0 && type >= 1 && type <= 4) {
+            types.set(id, type);
+            const name = String(player.web_name || [player.first_name, player.second_name].filter(Boolean).join(" ")).trim();
+            if (name) names.set(id, name);
+            const code = Number(player.code);
+            if (Number.isInteger(code) && code > 0) {
+                photos.set(id, `https://resources.premierleague.com/premierleague/photos/players/110x140/p${code}.png`);
+            }
         }
     }
     if (!types.size) return { ok: false, error: "element_types_unavailable" };
-    cache.elementTypes = { at: now, data: types };
-    return { ok: true, types, stale: false };
+    cache.elementTypes = { at: now, data: { types, names, photos } };
+    return { ok: true, types, names, photos, stale: false };
 }
 
 async function getFixtures(gw, deadline) {
@@ -532,6 +555,8 @@ module.exports = async function handler(req, res) {
         const score = scoreEntry(picksResult.data, liveResult.elements, elementTypesResult.types, autosubsReady);
         const challengeLiveElements = {};
         const challengeElementTypes = {};
+        const challengeElementNames = {};
+        const challengeElementPhotos = {};
         const challengePicks = [];
         const sourcePicks = Array.isArray(picksResult.data.picks) ? picksResult.data.picks : [];
 
@@ -543,6 +568,12 @@ module.exports = async function handler(req, res) {
                 if (!liveElement || !liveElement.stats || !Number.isInteger(elementType)) continue;
                 challengeLiveElements[String(elementId)] = { stats: liveElement.stats };
                 challengeElementTypes[String(elementId)] = elementType;
+                challengeElementNames[String(elementId)] = elementTypesResult.names instanceof Map
+                    ? (elementTypesResult.names.get(elementId) || null)
+                    : null;
+                challengeElementPhotos[String(elementId)] = elementTypesResult.photos instanceof Map
+                    ? (elementTypesResult.photos.get(elementId) || null)
+                    : null;
                 challengePicks.push({ ...pick, element_type: elementType });
             }
         }
@@ -559,7 +590,9 @@ module.exports = async function handler(req, res) {
             challenge_data: challengeDataComplete ? {
                 picksPayload: { ...picksResult.data, picks: challengePicks },
                 liveElements: challengeLiveElements,
-                elementTypes: challengeElementTypes
+                elementTypes: challengeElementTypes,
+                elementNames: challengeElementNames,
+                elementPhotos: challengeElementPhotos
             } : null,
             challenge_data_error: challengeDataComplete ? null : "challenge_player_data_incomplete",
             stale: Boolean(picksResult.stale),
@@ -646,5 +679,5 @@ module.exports = async function handler(req, res) {
                     : [])),
             ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."])
         ]
-    }, "public, s-maxage=30, stale-while-revalidate=60");
+    }, "public, s-maxage=10, stale-while-revalidate=20");
 };

@@ -37,6 +37,11 @@ function readElementTypeByElement(elementTypes, elementId) {
   return (elementTypes && elementTypes[String(elementId)]) ?? null;
 }
 
+function readElementName(elementNames, elementId) {
+  if (elementNames instanceof Map) return elementNames.get(Number(elementId)) || null;
+  return (elementNames && elementNames[String(elementId)]) || null;
+}
+
 function getPlayerStats(liveElements, elementId) {
   const element = readElement(liveElements, elementId);
   if (!element || !element.stats) throw new Error("FOREST_CHALLENGE_LIVE_ELEMENT_MISSING");
@@ -52,7 +57,7 @@ function getPlayerStats(liveElements, elementId) {
   return { totalPoints, goals, assists, cleanSheets };
 }
 
-function evaluateTeam(team, liveElements, elementTypes) {
+function evaluateTeam(team, liveElements, elementTypes, elementNames) {
   const picks = team && team.picksPayload && team.picksPayload.picks;
   if (!Array.isArray(picks) || picks.length !== 15) {
     throw new Error("FOREST_CHALLENGE_PICKS_INCOMPLETE");
@@ -76,6 +81,7 @@ function evaluateTeam(team, liveElements, elementTypes) {
 
     const item = {
       elementId,
+      name: readElementName(elementNames, elementId),
       position,
       typeId,
       stats,
@@ -158,6 +164,81 @@ function challengeAchievement(code, team, penaltyScorerElementIds) {
   }
 }
 
+function buildAchievementEvidence(code, team, penaltyScorerElementIds, elementPhotos) {
+  const positionNames = { 1: "GKP", 2: "DEF", 3: "MID", 4: "FWD" };
+  const toPlayer = player => ({
+    element_id: player.elementId,
+    name: player.name || `FPL player #${player.elementId}`,
+    photo_url: elementPhotos && elementPhotos[String(player.elementId)] || null,
+    position: positionNames[player.typeId] || "—",
+    points: player.stats.totalPoints,
+    goals: player.stats.goals,
+    assists: player.stats.assists,
+    clean_sheets: player.stats.cleanSheets,
+    multiplier: player.multiplier,
+    weighted_points: player.stats.totalPoints * (player.multiplier || 1)
+  });
+  const starters = team.starters;
+  const bench = team.bench;
+  const select = predicate => starters.filter(predicate);
+  const result = (summary, players) => ({ summary_ar: summary, players: players.map(toPlayer) });
+
+  switch (code) {
+    case "THE_PERFECT_HUNT": {
+      const players = select(p => p.stats.totalPoints >= 10);
+      return players.length ? result("لاعب أساسي واحد على الأقل حصل على 10 نقاط أو أكثر", players) : null;
+    }
+    case "INFECTED_HUNT": {
+      const players = select(p => p.stats.totalPoints >= 12);
+      return players.length ? result("لاعب أساسي واحد على الأقل حصل على 12 نقطة أو أكثر", players) : null;
+    }
+    case "THE_INFECTED_ASSIST": {
+      const vice = starters.find(p => p.isViceCaptain);
+      return vice && (vice.stats.goals > 0 || vice.stats.assists > 0)
+        ? result("نائب القائد سجّل هدفاً أو قدّم تمريرة حاسمة", [vice]) : null;
+    }
+    case "THE_DOUBLE_CLEANSE": {
+      const players = select(p => (p.typeId === 1 || p.typeId === 2) && p.stats.cleanSheets > 0);
+      return players.some(p => p.typeId === 1) && players.some(p => p.typeId === 2)
+        ? result("حارس المرمى ومدافع أساسي على الأقل حققا شباكاً نظيفة", players) : null;
+    }
+    case "THE_PLAYMAKER": {
+      const players = select(p => p.stats.assists > 0);
+      return players.length ? result("لاعب أساسي واحد على الأقل قدّم تمريرة حاسمة", players) : null;
+    }
+    case "THE_CAPTAINS_DOMINANCE": {
+      const captain = starters.find(p => p.isCaptain);
+      return captain && captain.stats.totalPoints >= 14
+        ? result("القائد حصل على 14 نقطة أو أكثر", [captain]) : null;
+    }
+    case "THE_BENCH_OF_LEGENDS":
+      return bench.length === 4 && bench.every(p => p.stats.totalPoints >= 7)
+        ? result("اللاعبون الأربعة في الاحتياط حصل كل واحد منهم على 7 نقاط أو أكثر", bench) : null;
+    case "THE_BLOODLINE": {
+      const players = select(p => p.typeId === 2 && (p.stats.goals > 0 || p.stats.assists > 0));
+      return players.length ? result("مدافع أساسي سجّل هدفاً أو قدّم تمريرة حاسمة", players) : null;
+    }
+    case "THE_LAST_STAND": {
+      const total = starters.reduce((sum, p) => sum + p.stats.totalPoints * (p.multiplier || 1), 0);
+      return total >= 70
+        ? result(`مجموع نقاط الأساسيين بعد المضاعفات بلغ ${total} نقطة (الشرط 70)`, starters) : null;
+    }
+    case "THE_PENALTY_HUNTER": {
+      const scorers = new Set((penaltyScorerElementIds || []).map(Number));
+      const players = select(p => scorers.has(Number(p.elementId)));
+      return players.length ? result("لاعب أساسي مسجل في قائمة مسجلي ركلات الجزاء المؤكدة من FPL", players) : null;
+    }
+    case "THE_DOUBLE_IMPACT": {
+      const players = select(p => p.stats.totalPoints >= 15);
+      return players.length ? result("لاعب أساسي واحد على الأقل حصل على 15 نقطة أو أكثر", players) : null;
+    }
+    case "THE_FINAL_PREDATOR":
+      return result(`الفريق تعادل في أعلى مجموع نقاط البطولة: ${team.tournamentPoints} نقطة بعد خصم ضربات الانتقالات`, starters);
+    default:
+      return null;
+  }
+}
+
 function resolveCompetitiveWinner(achievers) {
   if (achievers.length === 0) return { winnerEntryId: null, exception: null };
   const sorted = achievers.slice().sort((a, b) =>
@@ -190,7 +271,7 @@ function resolveCompetitiveWinner(achievers) {
   return { winnerEntryId: top.entryId, exception: null };
 }
 
-function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, liveElements, elementTypes, penaltyScorerElementIds, penaltySourceVerified }) {
+function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, liveElements, elementTypes, elementNames, elementPhotos, penaltyScorerElementIds, penaltySourceVerified }) {
   const code = String(challengeCode || "").trim().toUpperCase();
   if (!CHALLENGES.has(code)) throw new Error("FOREST_CHALLENGE_CODE_UNSUPPORTED");
   if (!Array.isArray(entries) || entries.length === 0) throw new Error("FOREST_CHALLENGE_ENTRIES_MISSING");
@@ -217,25 +298,33 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
   const evaluated = entries.map(entry => {
     const team = teamsByPlayerId[String(entry.player_id)];
     if (!team) throw new Error("FOREST_CHALLENGE_TEAM_MISSING");
-    const metrics = evaluateTeam(team, liveElements, elementTypes);
+    const metrics = evaluateTeam(team, liveElements, elementTypes, elementNames);
     return { entryId: Number(entry.id), playerId: Number(entry.player_id), ...metrics };
   });
 
-  let results = evaluated.map(item => ({
-    entry_id: item.entryId,
-    player_id: item.playerId,
-    achieved: challengeAchievement(code, item, penaltyScorerElementIds),
-    competitive_win: false
-  }));
+  let results = evaluated.map(item => {
+    const achieved = challengeAchievement(code, item, penaltyScorerElementIds);
+    return {
+      entry_id: item.entryId,
+      player_id: item.playerId,
+      achieved,
+      achievement_evidence: achieved ? buildAchievementEvidence(code, item, penaltyScorerElementIds, elementPhotos) : null,
+      competitive_win: false
+    };
+  });
 
   if (code === "THE_FINAL_PREDATOR") {
     const highest = Math.max(...evaluated.map(item => item.tournamentPoints));
-    results = evaluated.map(item => ({
-      entry_id: item.entryId,
-      player_id: item.playerId,
-      achieved: item.tournamentPoints === highest,
-      competitive_win: false
-    }));
+    results = evaluated.map(item => {
+      const achieved = item.tournamentPoints === highest;
+      return {
+        entry_id: item.entryId,
+        player_id: item.playerId,
+        achieved,
+        achievement_evidence: achieved ? buildAchievementEvidence(code, item, penaltyScorerElementIds, elementPhotos) : null,
+        competitive_win: false
+      };
+    });
   }
 
   const achievedIds = new Set(results.filter(item => item.achieved).map(item => item.entry_id));
@@ -273,6 +362,7 @@ function evaluateChallengeAssignment({ challengeCode, entries, teamsByPlayerId, 
 
 module.exports = {
   evaluateTeam,
+  buildAchievementEvidence,
   evaluateChallengeAssignment,
   resolveCompetitiveWinner
 };

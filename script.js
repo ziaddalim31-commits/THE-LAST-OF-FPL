@@ -10,7 +10,8 @@
 // Set LIVE_ENABLED to true once the /api/live proxy is verified.
 // ---------------------------------------------------------
 const LIVE_ENABLED = true;
-const LIVE_REFRESH_MS = 60000;
+const LIVE_REFRESH_MS = 30000;
+let liveDeadlineTimer = null;
 
 const liveState = {
     data: null,
@@ -660,6 +661,28 @@ function getCurrentGwNumber() {
     return currentGameweek ? Number(currentGameweek.gw_number) : null;
 }
 
+// Match Center is scoped to THE FOREST API payload, not the legacy global
+// gameweek registry (which can contain other chapters). Always resolve
+// "Current Gameweek" to the earliest pending Forest round; only fall back
+// to the latest completed Forest round when no pending round remains.
+function getCurrentForestMatchGameweek() {
+    const gameweeks = Array.isArray(forestMatchesData?.gameweeks)
+        ? forestMatchesData.gameweeks
+        : [];
+
+    const pending = gameweeks
+        .filter(gameweek => String(gameweek.status || "").toUpperCase() === "PENDING")
+        .sort((a, b) => Number(a.gw_number) - Number(b.gw_number));
+
+    if (pending.length) return pending[0];
+
+    const completed = gameweeks
+        .filter(gameweek => ["COMPLETED", "FINISHED"].includes(String(gameweek.status || "").toUpperCase()))
+        .sort((a, b) => Number(b.gw_number) - Number(a.gw_number));
+
+    return completed[0] || null;
+}
+
 function getSelectedMatchCenterGw() {
     const select = document.getElementById("matchCenterGwSelect");
     if (!select) return "current";
@@ -683,10 +706,32 @@ function renderMatchCenter() {
         return;
     }
 
-    const selectedGw = getSelectedMatchCenterGw();
-    const currentGwNum = getCurrentGwNumber();
+    let selectedGw = getSelectedMatchCenterGw();
+    const currentForestGameweek = getCurrentForestMatchGameweek();
+    const currentGwNum = currentForestGameweek ? Number(currentForestGameweek.gw_number) : null;
+    const gameweekSelect = document.getElementById("matchCenterGwSelect");
+
+    // Future Forest rounds stay unavailable until the preceding round is
+    // completed. This prevents pre-generated/stale fixtures from appearing
+    // selectable as upcoming official matchups.
+    if (gameweekSelect && currentGwNum) {
+        Array.from(gameweekSelect.options).forEach(option => {
+            const optionGw = Number(option.value);
+            if (Number.isInteger(optionGw)) {
+                option.disabled = optionGw > currentGwNum;
+            }
+        });
+
+        if (selectedGw !== "current" && Number(selectedGw) > currentGwNum) {
+            gameweekSelect.value = "current";
+            selectedGw = "current";
+        }
+    }
+
     const targetGwNum = selectedGw === "current" ? currentGwNum : Number(selectedGw);
-    const gwData = targetGwNum ? findGameweekData(targetGwNum) : null;
+    const gwData = selectedGw === "current"
+        ? currentForestGameweek
+        : (targetGwNum ? findGameweekData(targetGwNum) : null);
 
     const kicker = document.getElementById("matchupsKicker");
     const title = document.getElementById("matchupsTitle");
@@ -1982,6 +2027,44 @@ function ensureLiveMeta() {
     return meta;
 }
 
+function renderNextDeadline() {
+    const countdown = document.getElementById("fplDeadlineCountdown");
+    const detail = document.getElementById("fplDeadlineDetail");
+    if (!countdown || !detail) return;
+
+    const payload = liveState.data;
+    if (!payload || payload.event_deadlines_stale === true || !Array.isArray(payload.event_deadlines)) {
+        countdown.textContent = "—";
+        detail.textContent = "Official deadline data is temporarily unavailable";
+        return;
+    }
+
+    const now = Date.now();
+    const upcoming = payload.event_deadlines
+        .map(item => ({ gw: Number(item.gw), time: new Date(item.deadline_time).getTime() }))
+        .filter(item => Number.isInteger(item.gw) && item.gw >= 1 && item.gw <= 38 && Number.isFinite(item.time) && item.time > now)
+        .sort((a, b) => a.time - b.time)[0];
+
+    if (!upcoming) {
+        countdown.textContent = "NO UPCOMING DEADLINE";
+        detail.textContent = "FPL has not published another future deadline yet";
+        return;
+    }
+
+    const remaining = Math.max(0, upcoming.time - now);
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    countdown.textContent = `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+
+    const dateText = new Date(upcoming.time).toLocaleString([], {
+        weekday: "short", day: "numeric", month: "short",
+        hour: "2-digit", minute: "2-digit"
+    });
+    detail.textContent = `GW${upcoming.gw} · ${dateText}`;
+}
+
 function applyLiveScores() {
     if (!LIVE_ENABLED || !liveState.data || !liveState.data.players) return;
     if (!currentGameweek) return;
@@ -2043,6 +2126,7 @@ function applyLiveScores() {
     });
 
     ensureLiveMeta();
+    renderNextDeadline();
 }
 
 async function loadLiveScores() {
@@ -2080,6 +2164,7 @@ async function loadLiveScores() {
         liveState.stale = Boolean(payload.stale);
         liveState.error = null;
         applyLiveScores();
+        window.dispatchEvent(new CustomEvent("fpl-live-updated", { detail: payload }));
     } catch (error) {
         liveState.error = error;
         if (liveState.data) {
@@ -2088,6 +2173,9 @@ async function loadLiveScores() {
         } else {
             ensureLiveMeta();
         }
+        window.dispatchEvent(new CustomEvent("fpl-live-updated", {
+            detail: liveState.data ? Object.assign({}, liveState.data, { stale: true }) : null
+        }));
     } finally {
         clearTimeout(timer);
         liveState.inFlight = false;
@@ -2098,6 +2186,12 @@ function startLiveScores() {
     if (!LIVE_ENABLED) return;
 
     loadLiveScores();
+
+    if (!liveDeadlineTimer) {
+        liveDeadlineTimer = setInterval(() => {
+            if (!document.hidden) renderNextDeadline();
+        }, 1000);
+    }
 
     if (liveState.timer) clearInterval(liveState.timer);
     liveState.timer = setInterval(() => {
@@ -2122,7 +2216,7 @@ function startLiveScores() {
 // ---------------------------------------------------------
 
 const TEAM_LINEUP_ENDPOINT = "/api/team";
-const TEAM_LINEUP_TIMEOUT_MS = 12000;
+const TEAM_LINEUP_TIMEOUT_MS = 10000;
 const TEAM_LINEUP_SILHOUETTE = `<svg class="tlv-silhouette" viewBox="0 0 64 76" aria-hidden="true" focusable="false"><path class="tlv-sil-head" d="M32 7c6.1 0 11 4.9 11 11s-4.9 11-11 11-11-4.9-11-11S25.9 7 32 7Z"/><path class="tlv-sil-body" d="M32 32c-9.6 0-17.2 5.9-19.5 15.2L9.1 70h11.2l3.2-14.4h17l3.2 14.4h11.2l-3.4-22.8C49.2 37.9 41.6 32 32 32Z"/><path class="tlv-sil-shirt" d="M24.6 35.4 32 40.2l7.4-4.8 5.3 2.6-3.5 6.4L32 48.9l-9.2-4.5-3.5-6.4 5.3-2.6Z"/></svg>`;
 
 const TEAM_LINEUP_CHIPS = {
@@ -2287,6 +2381,38 @@ function attachLineupPhoto(portrait, record, eager) {
     img.src = sources[0];
 }
 
+function attachLineupKit(portrait, record, eager) {
+    const club = record && record.club && typeof record.club === "object" ? record.club : {};
+    const source = club.kit_url ? String(club.kit_url) : "";
+    portrait.classList.add("is-kit");
+    portrait.dataset.photoState = source ? "loading" : "fallback";
+
+    if (!source) {
+        const badge = createLineupBadge(club, "tlv-kit-fallback-badge");
+        if (badge) portrait.appendChild(badge);
+        return;
+    }
+
+    const img = document.createElement("img");
+    img.className = "tlv-pcard-kit";
+    img.alt = club.name ? String(club.name) + " 2026/27 shirt" : "2026/27 club shirt";
+    img.decoding = "async";
+    img.loading = eager ? "eager" : "lazy";
+    img.draggable = false;
+    img.addEventListener("load", () => {
+        portrait.classList.add("has-kit");
+        portrait.dataset.photoState = "loaded";
+    }, { once: true });
+    img.addEventListener("error", () => {
+        img.remove();
+        portrait.dataset.photoState = "fallback";
+        const badge = createLineupBadge(club, "tlv-kit-fallback-badge");
+        if (badge) portrait.appendChild(badge);
+    }, { once: true });
+    portrait.appendChild(img);
+    img.src = source;
+}
+
 function buildLineupPitchCard(player, options) {
     const record = player && typeof player === "object" ? player : {};
     const club = record.club && typeof record.club === "object" ? record.club : {};
@@ -2297,7 +2423,7 @@ function buildLineupPitchCard(player, options) {
 
     const portrait = makeLineupElement("div", "tlv-pcard-photo");
     portrait.innerHTML = TEAM_LINEUP_SILHOUETTE;
-    attachLineupPhoto(portrait, record, !isBench);
+    attachLineupKit(portrait, record, !isBench);
     card.appendChild(portrait);
 
     const plate = makeLineupElement("div", "tlv-pcard-plate");
@@ -2681,10 +2807,7 @@ function handleLineupTriggerClick(event) {
     const trigger = target ? target.closest(".match-name-trigger") : null;
     if (!trigger) return;
 
-    const matchPlayer = trigger.closest(".match-player[data-player-id]");
-    if (!matchPlayer) return;
-
-    const playerId = Number(matchPlayer.dataset.playerId);
+    const playerId = Number(trigger.dataset.lineupPlayer);
     if (!Number.isInteger(playerId) || playerId < 1 || playerId > 24) return;
 
     event.preventDefault();
@@ -2782,7 +2905,9 @@ function initTeamLineupViewer() {
         }
     });
 
-    matchups.addEventListener("click", handleLineupTriggerClick);
+    // Capture phase keeps the delegated trigger reliable even if an inner
+    // match-card control stops bubbling before the page handler sees it.
+    matchups.addEventListener("click", handleLineupTriggerClick, true);
 
     teamLineupState.initialized = true;
     console.log("Team lineup viewer ready.");
