@@ -12,8 +12,8 @@ const { getPenaltyScorerElementIds } = require("./_lib/forest/penalty-events");
 const GW_MIN = 1;
 const GW_MAX = 38;
 const FPL_BASE = "https://fantasy.premierleague.com/api";
-const LIVE_TTL_MS = 45 * 1000;
-const PICKS_TTL_MS = 15 * 60 * 1000;
+const LIVE_TTL_MS = 20 * 1000;
+const PICKS_TTL_MS = 60 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
 const ELEMENT_TYPES_TTL_MS = 10 * 60 * 1000;
 const BOOTSTRAP_TTL_MS = 60 * 60 * 1000;
@@ -646,5 +646,5 @@ module.exports = async function handler(req, res) {
                     : [])),
             ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."])
         ]
-    }, "public, s-maxage=30, stale-while-revalidate=60");
+    }, "public, s-maxage=10, stale-while-revalidate=20");
 };
