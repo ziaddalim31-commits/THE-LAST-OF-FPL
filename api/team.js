@@ -14,7 +14,7 @@ const BADGE_BASE = "https://resources.premierleague.com/premierleague/badges/50"
 
 const BOOTSTRAP_TTL_MS = 12 * 60 * 1000;
 const PICKS_TTL_MS = 60 * 1000;
-const LIVE_TTL_MS = 45 * 1000;
+const LIVE_TTL_MS = 20 * 1000;
 const ENTRY_TTL_MS = 30 * 60 * 1000;
 const STATUS_TTL_MS = 10 * 60 * 1000;
 
