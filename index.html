@@ -1812,7 +1812,7 @@
             } else if (String(a.infection_status || "").toUpperCase() === "INFECTED" || String(b.infection_status || "").toUpperCase() === "INFECTED") {
                 var infected = String(a.infection_status || "").toUpperCase() === "INFECTED" ? a : b;
                 var rival = infected === a ? b : a;
-                title = "اختبار العدوى: " + infected.name يدخل المواجهة";
+                title = "اختبار العدوى: " + infected.name + " يدخل المواجهة";
                 tone = "fern";
                 body = infected.name + " (INFECTED · #" + infected.rank + ") يواجه " + rival.name + " (#" + rival.rank + "). مواجهة قبل الجولة، والنتيجة لم تُحسم بعد.";
             } else {
