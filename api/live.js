@@ -110,23 +110,39 @@ function chooseCurrentEvent(events) {
 async function getElementTypes(deadline) {
     const now = Date.now();
     if (cache.elementTypes.data && now - cache.elementTypes.at < ELEMENT_TYPES_TTL_MS) {
-        return { ok: true, types: cache.elementTypes.data, stale: false };
+        return {
+            ok: true,
+            types: cache.elementTypes.data.types,
+            names: cache.elementTypes.data.names,
+            stale: false
+        };
     }
     const result = await fplFetch("/bootstrap-static/", deadline);
     if (!result.ok) {
-        if (cache.elementTypes.data) return { ok: true, types: cache.elementTypes.data, stale: true };
+        if (cache.elementTypes.data) {
+            return {
+                ok: true,
+                types: cache.elementTypes.data.types,
+                names: cache.elementTypes.data.names,
+                stale: true
+            };
+        }
         return result;
     }
     const types = new Map();
+    const names = new Map();
     for (const player of result.data.elements || []) {
+        const id = Number(player.id);
         const type = Number(player.element_type);
-        if (Number.isInteger(Number(player.id)) && type >= 1 && type <= 4) {
-            types.set(Number(player.id), type);
+        if (Number.isInteger(id) && id > 0 && type >= 1 && type <= 4) {
+            types.set(id, type);
+            const name = String(player.web_name || [player.first_name, player.second_name].filter(Boolean).join(" ")).trim();
+            if (name) names.set(id, name);
         }
     }
     if (!types.size) return { ok: false, error: "element_types_unavailable" };
-    cache.elementTypes = { at: now, data: types };
-    return { ok: true, types, stale: false };
+    cache.elementTypes = { at: now, data: { types, names } };
+    return { ok: true, types, names, stale: false };
 }
 
 async function getFixtures(gw, deadline) {
@@ -532,6 +548,7 @@ module.exports = async function handler(req, res) {
         const score = scoreEntry(picksResult.data, liveResult.elements, elementTypesResult.types, autosubsReady);
         const challengeLiveElements = {};
         const challengeElementTypes = {};
+        const challengeElementNames = {};
         const challengePicks = [];
         const sourcePicks = Array.isArray(picksResult.data.picks) ? picksResult.data.picks : [];
 
@@ -543,6 +560,9 @@ module.exports = async function handler(req, res) {
                 if (!liveElement || !liveElement.stats || !Number.isInteger(elementType)) continue;
                 challengeLiveElements[String(elementId)] = { stats: liveElement.stats };
                 challengeElementTypes[String(elementId)] = elementType;
+                challengeElementNames[String(elementId)] = elementTypesResult.names instanceof Map
+                    ? (elementTypesResult.names.get(elementId) || null)
+                    : null;
                 challengePicks.push({ ...pick, element_type: elementType });
             }
         }
@@ -559,7 +579,8 @@ module.exports = async function handler(req, res) {
             challenge_data: challengeDataComplete ? {
                 picksPayload: { ...picksResult.data, picks: challengePicks },
                 liveElements: challengeLiveElements,
-                elementTypes: challengeElementTypes
+                elementTypes: challengeElementTypes,
+                elementNames: challengeElementNames
             } : null,
             challenge_data_error: challengeDataComplete ? null : "challenge_player_data_incomplete",
             stale: Boolean(picksResult.stale),
