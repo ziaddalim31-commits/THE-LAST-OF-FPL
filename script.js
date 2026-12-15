@@ -706,9 +706,28 @@ function renderMatchCenter() {
         return;
     }
 
-    const selectedGw = getSelectedMatchCenterGw();
+    let selectedGw = getSelectedMatchCenterGw();
     const currentForestGameweek = getCurrentForestMatchGameweek();
     const currentGwNum = currentForestGameweek ? Number(currentForestGameweek.gw_number) : null;
+    const gameweekSelect = document.getElementById("matchCenterGwSelect");
+
+    // Future Forest rounds stay unavailable until the preceding round is
+    // completed. This prevents pre-generated/stale fixtures from appearing
+    // selectable as upcoming official matchups.
+    if (gameweekSelect && currentGwNum) {
+        Array.from(gameweekSelect.options).forEach(option => {
+            const optionGw = Number(option.value);
+            if (Number.isInteger(optionGw)) {
+                option.disabled = optionGw > currentGwNum;
+            }
+        });
+
+        if (selectedGw !== "current" && Number(selectedGw) > currentGwNum) {
+            gameweekSelect.value = "current";
+            selectedGw = "current";
+        }
+    }
+
     const targetGwNum = selectedGw === "current" ? currentGwNum : Number(selectedGw);
     const gwData = selectedGw === "current"
         ? currentForestGameweek
