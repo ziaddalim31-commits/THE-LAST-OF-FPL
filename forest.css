@@ -5357,3 +5357,31 @@ body.chapter-two #page-community .fp-challenge-unassigned-note {
     .live-standing-status { align-self: flex-start; }
     .live-standing-table th, .live-standing-table td { padding: 10px 9px; }
 }
+
+
+/* P27 — THE FOREST PRESS live field desk */
+body.chapter-two #page-community .fp-live-desk{margin-top:22px;padding:clamp(18px,3vw,28px);border:1px solid rgba(var(--forest-fern-rgb),.42);border-radius:var(--forest-radius-lg);background:radial-gradient(ellipse at 5% 0%,rgba(var(--forest-fern-rgb),.13),transparent 48%),linear-gradient(155deg,rgba(13,27,17,.98),rgba(5,10,7,.98));box-shadow:var(--forest-shadow)}
+body.chapter-two #page-community .fp-live-desk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+body.chapter-two #page-community .fp-live-kicker{color:var(--forest-fern-bright);font:800 .68rem/1.5 var(--forest-font-ui);letter-spacing:.13em}
+body.chapter-two #page-community .fp-live-desk-head h2{margin:7px 0 4px;color:var(--forest-fog);font:900 clamp(1.25rem,2.8vw,1.8rem)/1.45 var(--forest-font-body)}
+body.chapter-two #page-community .fp-live-desk-head p{margin:0;color:var(--forest-fog-dim);font:500 .88rem/1.8 var(--forest-font-body)}
+body.chapter-two #page-community .fp-live-state{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:7px 12px;border:1px solid var(--forest-line-strong);border-radius:999px;color:var(--forest-fog-dim);background:rgba(0,0,0,.25);font:800 .68rem/1.4 var(--forest-font-ui)}
+body.chapter-two #page-community .fp-live-state i{width:7px;height:7px;border-radius:50%;background:var(--forest-fog-faint)}
+body.chapter-two #page-community .fp-live-state[data-state="live"] i{background:#ef5350;box-shadow:0 0 0 4px rgba(239,83,80,.13);animation:fp-live-pulse 1.5s infinite}
+body.chapter-two #page-community .fp-live-state[data-state="stale"] i{background:var(--forest-gold)}
+body.chapter-two #page-community .fp-live-state[data-state="final"] i{background:var(--forest-fern-bright)}
+body.chapter-two #page-community .fp-live-feed{display:grid;gap:9px}
+body.chapter-two #page-community .fp-live-story{display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;padding:14px 15px;border:1px solid var(--forest-line);border-inline-start:3px solid var(--forest-fern);border-radius:var(--forest-radius);background:rgba(5,11,7,.72)}
+body.chapter-two #page-community .fp-live-story--ember{border-inline-start-color:var(--forest-danger)}
+body.chapter-two #page-community .fp-live-story--gold{border-inline-start-color:var(--forest-gold)}
+body.chapter-two #page-community .fp-live-story.is-latest{background:rgba(var(--forest-fern-rgb),.09);border-color:rgba(var(--forest-fern-rgb),.35)}
+body.chapter-two #page-community .fp-live-story-index{align-self:start;padding:6px 5px;border-radius:5px;color:var(--forest-fern-bright);background:rgba(var(--forest-fern-rgb),.12);text-align:center;font:900 .65rem/1.4 var(--forest-font-ui)}
+body.chapter-two #page-community .fp-live-story--ember .fp-live-story-index{color:var(--forest-danger-bright);background:rgba(var(--forest-danger-rgb),.12)}
+body.chapter-two #page-community .fp-live-story--gold .fp-live-story-index{color:var(--forest-gold-bright);background:rgba(var(--forest-gold-rgb),.12)}
+body.chapter-two #page-community .fp-live-story-copy h3{margin:0;color:var(--forest-fog);font:900 .98rem/1.55 var(--forest-font-body)}
+body.chapter-two #page-community .fp-live-story-copy p{margin:4px 0 0;color:var(--forest-fog-dim);font:500 .86rem/1.8 var(--forest-font-body)}
+body.chapter-two #page-community .fp-live-story-copy small{display:block;margin-top:7px;color:var(--forest-fog-faint);font:700 .67rem/1.5 var(--forest-font-body)}
+body.chapter-two #page-community .fp-live-foot{margin-top:13px;color:var(--forest-fog-faint);font:700 .7rem/1.7 var(--forest-font-body)}
+@keyframes fp-live-pulse{50%{opacity:.45;transform:scale(.82)}}
+@media(max-width:620px){body.chapter-two #page-community .fp-live-desk-head{display:block}body.chapter-two #page-community .fp-live-state{margin-top:12px}body.chapter-two #page-community .fp-live-story{grid-template-columns:48px minmax(0,1fr);padding:12px;gap:10px}}
+@media(prefers-reduced-motion:reduce){body.chapter-two #page-community .fp-live-state i{animation:none!important}}
