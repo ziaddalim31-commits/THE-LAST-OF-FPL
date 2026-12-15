@@ -11,6 +11,7 @@
 // ---------------------------------------------------------
 const LIVE_ENABLED = true;
 const LIVE_REFRESH_MS = 30000;
+let liveDeadlineTimer = null;
 
 const liveState = {
     data: null,
@@ -1982,6 +1983,44 @@ function ensureLiveMeta() {
     return meta;
 }
 
+function renderNextDeadline() {
+    const countdown = document.getElementById("fplDeadlineCountdown");
+    const detail = document.getElementById("fplDeadlineDetail");
+    if (!countdown || !detail) return;
+
+    const payload = liveState.data;
+    if (!payload || payload.event_deadlines_stale === true || !Array.isArray(payload.event_deadlines)) {
+        countdown.textContent = "—";
+        detail.textContent = "Official deadline data is temporarily unavailable";
+        return;
+    }
+
+    const now = Date.now();
+    const upcoming = payload.event_deadlines
+        .map(item => ({ gw: Number(item.gw), time: new Date(item.deadline_time).getTime() }))
+        .filter(item => Number.isInteger(item.gw) && item.gw >= 1 && item.gw <= 38 && Number.isFinite(item.time) && item.time > now)
+        .sort((a, b) => a.time - b.time)[0];
+
+    if (!upcoming) {
+        countdown.textContent = "NO UPCOMING DEADLINE";
+        detail.textContent = "FPL has not published another future deadline yet";
+        return;
+    }
+
+    const remaining = Math.max(0, upcoming.time - now);
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    const minutes = Math.floor((remaining % 3600000) / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    countdown.textContent = `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+
+    const dateText = new Date(upcoming.time).toLocaleString([], {
+        weekday: "short", day: "numeric", month: "short",
+        hour: "2-digit", minute: "2-digit"
+    });
+    detail.textContent = `GW${upcoming.gw} · ${dateText}`;
+}
+
 function applyLiveScores() {
     if (!LIVE_ENABLED || !liveState.data || !liveState.data.players) return;
     if (!currentGameweek) return;
@@ -2043,6 +2082,7 @@ function applyLiveScores() {
     });
 
     ensureLiveMeta();
+    renderNextDeadline();
 }
 
 async function loadLiveScores() {
@@ -2098,6 +2138,12 @@ function startLiveScores() {
     if (!LIVE_ENABLED) return;
 
     loadLiveScores();
+
+    if (!liveDeadlineTimer) {
+        liveDeadlineTimer = setInterval(() => {
+            if (!document.hidden) renderNextDeadline();
+        }, 1000);
+    }
 
     if (liveState.timer) clearInterval(liveState.timer);
     liveState.timer = setInterval(() => {
