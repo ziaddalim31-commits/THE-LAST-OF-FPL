@@ -5079,3 +5079,38 @@ body.apocalypse-theme::after {
     font: 700 0.58rem/1.45 var(--font-ui);
     letter-spacing: 0.03em;
 }
+
+
+/* FPL player portraits inside challenge achievement evidence */
+.fp-challenge-player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.fp-challenge-player-photo {
+    display: block;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 48px;
+    object-fit: contain;
+    object-position: center bottom;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+    border: 1px solid rgba(255,255,255,.12);
+}
+.fp-challenge-player-photo--fallback {
+    display: grid;
+    place-items: center;
+    color: var(--text-muted, #9ca3af);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+.fp-challenge-player-copy {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+.fp-challenge-player-copy > span {
+    line-height: 1.45;
+}
