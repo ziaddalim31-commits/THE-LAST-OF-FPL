@@ -661,6 +661,28 @@ function getCurrentGwNumber() {
     return currentGameweek ? Number(currentGameweek.gw_number) : null;
 }
 
+// Match Center is scoped to THE FOREST API payload, not the legacy global
+// gameweek registry (which can contain other chapters). Always resolve
+// "Current Gameweek" to the earliest pending Forest round; only fall back
+// to the latest completed Forest round when no pending round remains.
+function getCurrentForestMatchGameweek() {
+    const gameweeks = Array.isArray(forestMatchesData?.gameweeks)
+        ? forestMatchesData.gameweeks
+        : [];
+
+    const pending = gameweeks
+        .filter(gameweek => String(gameweek.status || "").toUpperCase() === "PENDING")
+        .sort((a, b) => Number(a.gw_number) - Number(b.gw_number));
+
+    if (pending.length) return pending[0];
+
+    const completed = gameweeks
+        .filter(gameweek => ["COMPLETED", "FINISHED"].includes(String(gameweek.status || "").toUpperCase()))
+        .sort((a, b) => Number(b.gw_number) - Number(a.gw_number));
+
+    return completed[0] || null;
+}
+
 function getSelectedMatchCenterGw() {
     const select = document.getElementById("matchCenterGwSelect");
     if (!select) return "current";
@@ -685,9 +707,12 @@ function renderMatchCenter() {
     }
 
     const selectedGw = getSelectedMatchCenterGw();
-    const currentGwNum = getCurrentGwNumber();
+    const currentForestGameweek = getCurrentForestMatchGameweek();
+    const currentGwNum = currentForestGameweek ? Number(currentForestGameweek.gw_number) : null;
     const targetGwNum = selectedGw === "current" ? currentGwNum : Number(selectedGw);
-    const gwData = targetGwNum ? findGameweekData(targetGwNum) : null;
+    const gwData = selectedGw === "current"
+        ? currentForestGameweek
+        : (targetGwNum ? findGameweekData(targetGwNum) : null);
 
     const kicker = document.getElementById("matchupsKicker");
     const title = document.getElementById("matchupsTitle");
