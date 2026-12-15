@@ -1991,6 +1991,7 @@
                 var statusBadge = '<span class="fp-challenge-status-badge ' + (statusClass[status] || "") + '">' + esc(statusTextAr[status] || status) + '</span>';
 
                 var resultHtml = "";
+                var evidenceHtml = "";
                 if (status === "COMPLETED") {
                     resultHtml = results.length === 0
                         ? '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>'
@@ -2001,6 +2002,29 @@
                 } else {
                     // SCHEDULED or ACTIVE without processed results
                     resultHtml = '<span class="fp-challenge-await" dir="ltr">AWAITING OFFICIAL RESULTS</span><span class="fp-challenge-resultstate">بانتظار النتائج الرسمية — لم تُسجَّل نتائج بعد.</span>';
+                }
+
+                if (status === "COMPLETED" && achieved.length) {
+                    evidenceHtml = achieved.map(function (r) {
+                        var evidence = r.achievement_evidence || null;
+                        var achieverName = r.player_name || nameById[String(r.player_id)] || "لاعب";
+                        if (!evidence || !Array.isArray(evidence.players) || !evidence.players.length) {
+                            return '<div class="fp-challenge-evidence fp-challenge-evidence--legacy"><strong>' + esc(achieverName) +
+                                '</strong><p>الدليل التفصيلي غير متوفر لهذه النتيجة السابقة.</p></div>';
+                        }
+                        var playerRows = evidence.players.map(function (p) {
+                            var stats = [esc(p.position || "—"), esc(p.points) + " PTS"];
+                            if (Number(p.goals) > 0) stats.push(esc(p.goals) + " G");
+                            if (Number(p.assists) > 0) stats.push(esc(p.assists) + " A");
+                            if (Number(p.clean_sheets) > 0) stats.push(esc(p.clean_sheets) + " CS");
+                            if (Number(p.multiplier) > 1) stats.push("×" + esc(p.multiplier));
+                            if (p.weighted_points !== null && p.weighted_points !== undefined) stats.push(esc(p.weighted_points) + " weighted");
+                            return '<li><bdi>' + esc(p.name || ("FPL #" + p.element_id)) + '</bdi><span>' + stats.join(" · ") + '</span></li>';
+                        }).join("");
+                        return '<div class="fp-challenge-evidence"><div class="fp-challenge-evidence-head"><strong>' +
+                            esc(achieverName) + '</strong><span>WHY ACHIEVED</span></div><p>' +
+                            esc(evidence.summary_ar || "تم استيفاء شرط التحدي.") + '</p><ul>' + playerRows + '</ul></div>';
+                    }).join("");
                 }
 
                 var deadlineTxt = "";
@@ -2020,6 +2044,7 @@
                 if (desc) htmlParts.push('<p class="fp-challenge-desc">' + desc + '</p>');
                 htmlParts.push('<p class="fp-challenge-rewards"><span>المكافآت</span><strong dir="ltr">' + esc(rewardsText(ch)) + '</strong></p>');
                 htmlParts.push('<p class="fp-challenge-results">' + resultHtml + '</p>');
+                if (evidenceHtml) htmlParts.push('<div class="fp-challenge-evidence-list">' + evidenceHtml + '</div>');
                 htmlParts.push('</article>');
             });
             htmlParts.push('</div>');
