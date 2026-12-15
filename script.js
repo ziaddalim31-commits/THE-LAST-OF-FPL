@@ -2120,6 +2120,7 @@ async function loadLiveScores() {
         liveState.stale = Boolean(payload.stale);
         liveState.error = null;
         applyLiveScores();
+        window.dispatchEvent(new CustomEvent("fpl-live-updated", { detail: payload }));
     } catch (error) {
         liveState.error = error;
         if (liveState.data) {
