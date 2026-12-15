@@ -1803,14 +1803,18 @@
                 addLiveStory(draw?"تعادل يربك حسابات المواجهة":livePlayerName(lead)+" ينتزع التقدم!",
                     aName+" ("+a+") — "+bName+" ("+b+"). "+(draw?"عاد التعادل ليشعل المواجهة من جديد.":"تغيّر صاحب الأفضلية وفق النقاط الحية الحالية."),
                     "ember","المواجهة "+(index+1)+" · GW"+gw+" · مؤقت","lead:"+gw+":"+key+":"+lead+":"+a+":"+b);changes++;
-            }else if(!prior&&(a>0||b>0)){
-                addLiveStory("المواجهة دخلت دائرة الاشتعال",livePlayerName(aId)+" ("+a+") مقابل "+livePlayerName(bId)+" ("+b+").","gold","المواجهة "+(index+1)+" · GW"+gw+" · رصد أولي","start:"+gw+":"+key);
+            }else if(!prior){
+                var initialLead = lead === "DRAW" ? "التعادل قائم حتى الآن" : "الأفضلية الحالية لـ " + livePlayerName(lead);
+                addLiveStory("تقرير ميداني: "+livePlayerName(aId)+" ضد "+livePlayerName(bId),
+                    livePlayerName(aId)+" ("+a+") مقابل "+livePlayerName(bId)+" ("+b+"). "+initialLead+".",
+                    "gold","المواجهة "+(index+1)+" · GW"+gw+" · نقاط مؤقتة","start:"+gw+":"+key);
             }
             previousMatchLeads[key]={lead:lead,a:a,b:b};
         });
         previousLivePoints=currentPoints;
         if(!liveFeedItems.length&&isLive)addLiveStory("بدأت المراقبة الميدانية لمواجهات الغابة","نقاط FPL بدأت بالوصول. ستُسجّل الصحيفة تغيّر الأرصدة وانقلاب التقدم عند رصدهما.","gold","GW"+gw+" · بث FPL مباشر","monitor:"+gw);
         if(changes>0&&$("fpBreakingText"))$("fpBreakingText").textContent="عاجل من الغابة: رُصد "+changes+" تطور جديد في نقاط اللاعبين أو ميزان المواجهات خلال هذا التحديث.";
+        else if(isLive&&$("fpBreakingText"))$("fpBreakingText").textContent="تغطية مباشرة من الغابة: تُراقَب الآن "+matches.length+" مواجهات. الأرقام مؤقتة وتتغير مع تحديث بيانات FPL.";
         renderLiveFeed();
     }
 
