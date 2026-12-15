@@ -4909,3 +4909,37 @@ body.apocalypse-theme::after {
 }
 
 
+
+
+/* 2026/27 club-shirt lineup presentation */
+.tlv-pcard-photo.is-kit {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 34%, rgba(211, 222, 190, 0.13), transparent 68%),
+        linear-gradient(160deg, rgba(28, 37, 29, 0.9), rgba(8, 12, 9, 0.98));
+    border-color: rgba(177, 196, 147, 0.28);
+}
+.tlv-pcard-kit {
+    display: block;
+    width: 82%;
+    height: 88%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+}
+.tlv-kit-fallback-badge {
+    width: 38px !important;
+    height: 38px !important;
+    object-fit: contain;
+    opacity: 0.9;
+}
+.tlv-pcard-photo.is-kit .tlv-silhouette {
+    display: none;
+}
+@media (max-width: 620px) {
+    .tlv-pcard-kit {
+        width: 88%;
+        height: 90%;
+    }
+}
