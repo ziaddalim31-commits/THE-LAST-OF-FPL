@@ -2051,6 +2051,30 @@
         });
 
         list.innerHTML = htmlParts.join("");
+
+        // Preview-only visual fixture: never sent to the API or written to Supabase.
+        if (window.location.hostname === "the-last-of-fpl-git-feat-live-score-kit-a8fd39-ziaddalim31-6097.vercel.app") {
+            var demoCard = document.createElement("article");
+            demoCard.className = "fp-challenge-card fp-challenge-card--demo";
+            demoCard.innerHTML =
+                '<div class="fp-challenge-head">' +
+                    '<span class="fp-challenge-gw" dir="ltr">GW DEMO</span>' +
+                    '<span class="fp-challenge-status-badge fp-status-completed">EXAMPLE ONLY</span>' +
+                    '<span class="fp-challenge-type">تحدي تجريبي</span>' +
+                '</div>' +
+                '<h4 class="fp-challenge-title">THE PLAYMAKER — مثال توضيحي</h4>' +
+                '<p class="fp-challenge-desc">هذه بطاقة تجريبية لشرح شكل الدليل فقط، وليست نتيجة رسمية من البطولة أو من FPL.</p>' +
+                '<div class="fp-challenge-evidence-list">' +
+                    '<div class="fp-challenge-evidence fp-challenge-evidence--demo">' +
+                        '<div class="fp-challenge-evidence-head"><strong>EXAMPLE SURVIVOR</strong><span>DEMO · WHY ACHIEVED</span></div>' +
+                        '<p>مثال افتراضي: اللاعب الأساسي قدّم تمريرة حاسمة واحدة، لذلك استوفى شرط تحدي صانع اللعب.</p>' +
+                        '<ul><li><bdi>Example FPL Player</bdi><span>MID · 12 PTS · 1 A · ×1 · 12 weighted</span></li></ul>' +
+                        '<small>كل الأسماء والأرقام في هذه البطاقة توضيحية فقط.</small>' +
+                    '</div>' +
+                '</div>';
+            list.appendChild(demoCard);
+        }
+
         if (meta) meta.textContent = "تحديات الفصل الثالث من السجل الحي الرسمي — تُعرض النتائج فقط عند تسجيلها فعلياً.";
     }
 
