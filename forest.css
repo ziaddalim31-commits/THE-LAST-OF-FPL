@@ -5385,3 +5385,159 @@ body.chapter-two #page-community .fp-live-foot{margin-top:13px;color:var(--fores
 @keyframes fp-live-pulse{50%{opacity:.45;transform:scale(.82)}}
 @media(max-width:620px){body.chapter-two #page-community .fp-live-desk-head{display:block}body.chapter-two #page-community .fp-live-state{margin-top:12px}body.chapter-two #page-community .fp-live-story{grid-template-columns:48px minmax(0,1fr);padding:12px;gap:10px}}
 @media(prefers-reduced-motion:reduce){body.chapter-two #page-community .fp-live-state i{animation:none!important}}
+
+
+/* =========================================================================
+   CINEMATIC SURVIVOR DOSSIER — Chapter III
+   Read-only presentation of verified Forest registry, fixtures and results.
+   ========================================================================= */
+body.chapter-two #page-leaderboard .cf-dialog {
+    width: min(820px, calc(100vw - 24px));
+    max-height: min(90vh, 980px);
+}
+body.chapter-two #page-leaderboard .cf-dialog-panel {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(16px, 3vw, 30px);
+    background:
+        linear-gradient(145deg, rgba(18, 37, 24, .98), rgba(5, 11, 7, .99) 58%),
+        var(--forest-pine-950);
+}
+body.chapter-two #page-leaderboard .cf-profile-head {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 18px;
+}
+body.chapter-two #page-leaderboard .cf-profile-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 4px;
+    font-size: 1.65rem;
+    box-shadow: 0 0 0 5px rgba(127,176,105,.06), 0 12px 28px rgba(0,0,0,.3);
+}
+body.chapter-two #page-leaderboard .cf-dossier-hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 18px;
+    padding: clamp(16px, 3vw, 25px);
+    border: 1px solid rgba(169,214,143,.24);
+    border-radius: 5px;
+    background:
+        linear-gradient(105deg, rgba(5,12,7,.97) 0%, rgba(10,25,14,.92) 62%, rgba(19,43,25,.8) 100%),
+        url("assets/illustrations/chapter-3-the-forest.jpg") center 46% / cover;
+    box-shadow: inset 0 0 50px rgba(0,0,0,.35);
+    animation: cfDossierReveal .55s cubic-bezier(.2,.7,.2,1) both;
+}
+body.chapter-two #page-leaderboard .cf-dossier-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(169,214,143,.045), transparent);
+    transform: translateX(-100%);
+    animation: cfDossierSweep 1.2s .2s ease-out both;
+}
+body.chapter-two #page-leaderboard .cf-dossier-hero.cf-dossier-critical {
+    border-color: rgba(214,69,65,.48);
+    background:
+        linear-gradient(105deg, rgba(12,7,6,.97), rgba(27,12,10,.91) 62%, rgba(60,22,18,.75)),
+        url("assets/illustrations/chapter-3-the-forest.jpg") center 46% / cover;
+}
+body.chapter-two #page-leaderboard .cf-dossier-topline,
+body.chapter-two #page-leaderboard .cf-dossier-identity,
+body.chapter-two #page-leaderboard .cf-dossier-hearts,
+body.chapter-two #page-leaderboard .cf-dossier-record { position: relative; z-index: 1; }
+body.chapter-two #page-leaderboard .cf-dossier-topline {
+    display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    color:var(--forest-fog-faint); font:800 .54rem/1.4 var(--forest-font-ui); letter-spacing:.16em;
+}
+body.chapter-two #page-leaderboard .cf-dossier-topline span:last-child { color:var(--forest-fern-bright); }
+body.chapter-two #page-leaderboard .cf-dossier-identity {
+    display:flex; align-items:end; justify-content:space-between; gap:18px; margin-top:20px;
+}
+body.chapter-two #page-leaderboard .cf-dossier-label {
+    display:block; color:var(--forest-fog-faint); font:800 .55rem/1.4 var(--forest-font-ui); letter-spacing:.14em;
+}
+body.chapter-two #page-leaderboard .cf-dossier-rank {
+    display:block; margin-top:2px; color:var(--forest-gold-bright);
+    font:700 clamp(3.1rem,10vw,5.2rem)/.85 var(--forest-font-display);
+}
+body.chapter-two #page-leaderboard .cf-dossier-state { text-align:right; }
+body.chapter-two #page-leaderboard .cf-dossier-state strong {
+    display:block; margin-top:5px; color:var(--forest-fern-bright);
+    font:800 clamp(1rem,3vw,1.45rem)/1.1 var(--forest-font-ui); letter-spacing:.06em;
+}
+body.chapter-two #page-leaderboard .cf-dossier-critical .cf-dossier-state strong { color:var(--forest-danger-bright); }
+body.chapter-two #page-leaderboard .cf-dossier-state small {
+    display:inline-block; margin-top:7px; padding:4px 8px; border:1px solid var(--forest-line-strong);
+    color:var(--forest-fog-dim); font:800 .55rem/1 var(--forest-font-ui); letter-spacing:.12em;
+}
+body.chapter-two #page-leaderboard .cf-dossier-hearts {
+    display:flex; align-items:center; gap:7px; margin-top:22px;
+}
+body.chapter-two #page-leaderboard .cf-heart { color:var(--forest-danger-bright); font-size:1.15rem; line-height:1; }
+body.chapter-two #page-leaderboard .cf-heart.is-empty { color:rgba(232,241,230,.22); }
+body.chapter-two #page-leaderboard .cf-dossier-hearts > span:last-child {
+    margin-left:7px; color:var(--forest-fog-dim); font:800 .56rem/1 var(--forest-font-ui); letter-spacing:.12em;
+}
+body.chapter-two #page-leaderboard .cf-dossier-record {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:18px;
+}
+body.chapter-two #page-leaderboard .cf-dossier-record > div {
+    min-width:0; padding:12px 8px; border:1px solid rgba(185,210,188,.15);
+    background:rgba(3,8,5,.55); text-align:center;
+}
+body.chapter-two #page-leaderboard .cf-dossier-record strong {
+    display:block; color:var(--forest-fog); font:700 1.8rem/1 var(--forest-font-display);
+}
+body.chapter-two #page-leaderboard .cf-dossier-record span {
+    display:block; margin-top:5px; color:var(--forest-fog-faint);
+    font:800 .48rem/1.35 var(--forest-font-ui); letter-spacing:.1em;
+}
+body.chapter-two #page-leaderboard .cf-record-wide { margin-bottom:10px; }
+body.chapter-two #page-leaderboard .cf-challenge-list { display:grid; gap:7px; }
+body.chapter-two #page-leaderboard .cf-challenge-row {
+    display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:10px;
+    padding:10px 12px; border:1px solid var(--forest-line); background:rgba(10,18,13,.6);
+}
+body.chapter-two #page-leaderboard .cf-challenge-row > span {
+    color:var(--forest-gold-bright); font:800 .62rem/1 var(--forest-font-ui);
+}
+body.chapter-two #page-leaderboard .cf-challenge-row strong {
+    min-width:0; color:var(--forest-fog); font:700 .75rem/1.4 var(--forest-font-ui);
+}
+body.chapter-two #page-leaderboard .cf-challenge-row em {
+    font:800 .52rem/1 var(--forest-font-ui); font-style:normal; letter-spacing:.08em;
+}
+body.chapter-two #page-leaderboard .cf-challenge-row em.is-achieved { color:var(--forest-fern-bright); }
+body.chapter-two #page-leaderboard .cf-challenge-row em.is-failed { color:var(--forest-danger-bright); }
+body.chapter-two #page-leaderboard .cf-challenge-row small {
+    grid-column:2 / -1; color:var(--forest-gold-bright); font:800 .5rem/1 var(--forest-font-ui); letter-spacing:.1em;
+}
+body.chapter-two #page-leaderboard .cf-history-gw {
+    color:var(--forest-gold-bright); font:800 .62rem/1 var(--forest-font-ui);
+}
+body.chapter-two #page-leaderboard .cf-history-score { color:var(--forest-fog-faint); font:700 .62rem/1.3 var(--forest-font-ui); white-space:nowrap; }
+body.chapter-two #page-leaderboard .cf-result-pending { color:var(--forest-fog-dim); }
+@keyframes cfDossierReveal {
+    from { opacity:0; transform:translateY(12px) scale(.99); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes cfDossierSweep { to { transform:translateX(100%); } }
+@media (max-width: 560px) {
+    body.chapter-two #page-leaderboard .cf-dialog { width:calc(100vw - 14px); max-height:92vh; }
+    body.chapter-two #page-leaderboard .cf-dialog-panel { padding:14px; }
+    body.chapter-two #page-leaderboard .cf-dossier-identity { align-items:start; }
+    body.chapter-two #page-leaderboard .cf-dossier-record { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.chapter-two #page-leaderboard .cf-history-row { grid-template-columns:42px minmax(0,1fr) auto; gap:7px; }
+    body.chapter-two #page-leaderboard .cf-history-score { grid-column:2; }
+    body.chapter-two #page-leaderboard .cf-result { grid-column:3; grid-row:1 / span 2; }
+    body.chapter-two #page-leaderboard .cf-challenge-row { grid-template-columns:38px minmax(0,1fr); }
+    body.chapter-two #page-leaderboard .cf-challenge-row em { grid-column:2; }
+    body.chapter-two #page-leaderboard .cf-challenge-row small { grid-column:2; }
+    body.chapter-two #page-leaderboard .cf-record { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.chapter-two #page-leaderboard .cf-dossier-hero,
+    body.chapter-two #page-leaderboard .cf-dossier-hero::before { animation:none; }
+}
