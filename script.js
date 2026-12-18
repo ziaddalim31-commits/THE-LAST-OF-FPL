@@ -3048,5 +3048,6 @@ window.filterStandings = filterStandings;
 window.renderMatchups = renderMatchups;
 window.loadCurrentMatches = loadCurrentGameweekMatches;
 window.syncJourneyLedger = syncJourneyLedger;
+window.getForestMatchData = getForestMatchData;
 window.currentMatches = currentMatches;
 window.roster = roster;
