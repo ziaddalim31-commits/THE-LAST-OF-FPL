@@ -1456,11 +1456,47 @@
         body.innerHTML = '<p class="cf-loading">Preparing field dossier…</p>';
         if (!dlg.open) dlg.showModal();
 
-        // Wait for the validated public Forest registry; never substitute Chapter II values.
-        if (window.__forestPublicReady && typeof window.__forestPublicReady.then === "function") {
-            try { await window.__forestPublicReady; } catch (e) { /* keep the unavailable state */ }
+        // The main app initializes several legacy resources before starting the
+        // Forest loader. Do not let that startup chain leave this modal spinning.
+        // Give its promise a short chance, then load the same read-only public API
+        // directly with a bounded timeout. Never use Chapter II fallback values.
+        var ready = window.__forestPublicReady;
+        if (ready && typeof ready.then === "function") {
+            await Promise.race([
+                Promise.resolve(ready).catch(function () {}),
+                new Promise(function (resolve) { setTimeout(resolve, 5000); })
+            ]);
         }
         fe = window.forestPublicLoaded === true ? forestEntry(playerId) : null;
+
+        if (!fe) {
+            try {
+                var controller = typeof AbortController === "function" ? new AbortController() : null;
+                var timeoutId = controller ? setTimeout(function () { controller.abort(); }, 9000) : null;
+                var response = await fetch("/api/forest-public", {
+                    headers: { "Accept": "application/json" },
+                    cache: "no-store",
+                    signal: controller ? controller.signal : undefined
+                });
+                if (timeoutId) clearTimeout(timeoutId);
+                if (!response.ok) throw new Error("FOREST_PUBLIC_HTTP_" + response.status);
+                var publicData = await response.json();
+                if (!publicData || publicData.initialized !== true || !Array.isArray(publicData.players) || publicData.players.length !== 14) {
+                    throw new Error("FOREST_PUBLIC_COHORT_NOT_VALIDATED");
+                }
+                var publicMap = window.forestPlayersById;
+                if (!publicMap || typeof publicMap.set !== "function") throw new Error("FOREST_PUBLIC_MAP_UNAVAILABLE");
+                publicMap.clear();
+                publicData.players.forEach(function (player) {
+                    if (player && Number.isFinite(Number(player.player_id))) publicMap.set(String(player.player_id), player);
+                });
+                window.forestPublicLoaded = publicMap.size === 14;
+                window.forestPublicData = window.forestPublicLoaded ? publicData : null;
+                fe = window.forestPublicLoaded ? forestEntry(playerId) : null;
+            } catch (loadError) {
+                console.error("Survivor dossier public registry load failed:", loadError);
+            }
+        }
 
         if (!fe) {
             subEl.textContent = "Registry profile · DATA UNAVAILABLE";
