@@ -1222,6 +1222,8 @@
 (function () {
     "use strict";
     var state = { survival: "ALL", infection: "ALL", sort: "rank" };
+    // Prevent a slower earlier profile request from overwriting a newer click.
+    var dossierRequestId = 0;
     // Resolvers read the validated public Forest cohort loaded by
     // script.js from /api/forest-public. Players outside the cohort
     // are never included in the base list.
@@ -1458,6 +1460,7 @@
     function factRow(label, value) { return '<div class="cf-fact"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>'; }
 
     async function openProfile(playerId) {
+        var requestId = ++dossierRequestId;
         var dlg = document.getElementById("cfProfileDialog");
         var body = document.getElementById("cfProfileBody");
         if (!dlg || !body || typeof dlg.showModal !== "function") return;
@@ -1500,7 +1503,8 @@
                 if (timeoutId) clearTimeout(timeoutId);
                 if (!response.ok) throw new Error("FOREST_PUBLIC_HTTP_" + response.status);
                 var publicData = await response.json();
-                if (!publicData || publicData.initialized !== true || !Array.isArray(publicData.players) || publicData.players.length !== 14) {
+                if (!publicData || publicData.chapter_key !== "CHAPTER_III_FOREST" ||
+                    publicData.initialized !== true || !Array.isArray(publicData.players) || publicData.players.length !== 14) {
                     throw new Error("FOREST_PUBLIC_COHORT_NOT_VALIDATED");
                 }
                 var publicMap = window.forestPlayersById;
@@ -1517,6 +1521,7 @@
             }
         }
 
+        if (requestId !== dossierRequestId) return;
         if (!fe) {
             subEl.textContent = "Registry profile · DATA UNAVAILABLE";
             body.innerHTML = '<section class="cf-section"><p class="cf-na">The official 14-player Forest registry is not available right now. No legacy values have been substituted. Please try again later.</p></section>';
@@ -1649,7 +1654,7 @@
             + factRow("Survival status", survivalStatus)
             + factRow("Infection stage", infectionStatus)
             + factRow("Survival Points", fe.survival_points)
-            + factRow("Critical recovery wins", fe.critical_h2h_wins + " / 3")
+            + factRow("Critical recovery wins", survivalStatus === "CRITICAL" ? (Number(fe.critical_h2h_wins) || 0) + " / 3" : "Not in CRITICAL")
             + factRow("Consecutive loss streak", lossStreak)
             + factRow("Hearts remaining", hearts + " / 3")
             + '</div><p class="cf-fineprint">Zero hearts means CRITICAL, not elimination. Recovery requires 3 cumulative H2H wins while CRITICAL plus one Medkit. Two consecutive H2H losses trigger MUTATED; a win breaks the loss streak.</p></section>';
@@ -1693,6 +1698,7 @@
                 : '<p class="cf-na">No Chapter III fixtures are available for this survivor yet.</p>')
             + '<p class="cf-fineprint">Only completed Forest fixtures count toward the W / D / L record. Pending fixtures are labelled separately and do not affect the totals.</p></section>';
 
+        if (requestId !== dossierRequestId) return;
         body.innerHTML = heroHtml + forestHtml + inventoryHtml + challengeHtml + historyHtml;
     }
     function completedOf(m) { return String(m.status || "").toUpperCase() === "COMPLETED"; }
