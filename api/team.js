@@ -370,7 +370,8 @@ module.exports = async function handler(req, res) {
         return send(res, status, {
             ok: false,
             error: bootstrapResult.status === 429 ? "upstream_rate_limited" : "bootstrap_unavailable",
-            detail: bootstrapResult.error || "unknown"
+            detail: bootstrapResult.error || "unknown",
+            upstream: bootstrapResult.upstream || null
         }, undefined, bootstrapResult.status === 429 ? { "Retry-After": "60" } : undefined);
     }
 
