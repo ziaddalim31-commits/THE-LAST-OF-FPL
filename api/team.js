@@ -46,14 +46,37 @@ async function fplFetch(path, deadline) {
         const response = await fetch(FPL_BASE + path, {
             headers: {
                 "User-Agent": USER_AGENT,
-                Accept: "application/json",
+                Accept: "application/json, text/plain, */*",
+                "Accept-Language": "en-GB,en;q=0.9",
+                Origin: "https://fantasy.premierleague.com",
                 Referer: "https://fantasy.premierleague.com/"
             },
             signal: controller.signal
         });
 
         if (response.status === 429) return { ok: false, status: 429, error: "rate_limited" };
-        if (!response.ok) return { ok: false, status: response.status, error: "http_" + response.status };
+        if (!response.ok) {
+            // Preserve safe upstream diagnostics so a WAF denial can be distinguished
+            // from an FPL application-level permission response.
+            let bodyHint = "";
+            try {
+                bodyHint = (await response.text()).replace(/\s+/g, " ").slice(0, 240);
+            } catch (error) {
+                bodyHint = "";
+            }
+
+            return {
+                ok: false,
+                status: response.status,
+                error: "http_" + response.status,
+                upstream: {
+                    server: response.headers.get("server") || null,
+                    request_id: response.headers.get("cf-ray") || response.headers.get("x-request-id") || null,
+                    content_type: response.headers.get("content-type") || null,
+                    body_hint: bodyHint || null
+                }
+            };
+        }
 
         return { ok: true, status: response.status, data: await response.json() };
     } catch (error) {
@@ -347,7 +370,8 @@ module.exports = async function handler(req, res) {
         return send(res, status, {
             ok: false,
             error: bootstrapResult.status === 429 ? "upstream_rate_limited" : "bootstrap_unavailable",
-            detail: bootstrapResult.error || "unknown"
+            detail: bootstrapResult.error || "unknown",
+            upstream: bootstrapResult.upstream || null
         }, undefined, bootstrapResult.status === 429 ? { "Retry-After": "60" } : undefined);
     }
 
