@@ -936,11 +936,16 @@ function renderForestMatchCard(match, number = 0) {
         const resultTag = isCompleted && !isDraw
             ? (isWinner ? `<span class="match-result-tag winner">WINNER</span>` : `<span class="match-result-tag loser">LOSER</span>`)
             : (isDraw ? `<span class="match-result-tag draw">DRAW</span>` : "");
+        const rosterPlayer = getPlayerById(playerId);
+        const playerName = rosterPlayer?.name || name || `Player ${playerId}`;
+        const playerTrigger = rosterPlayer
+            ? `<button type="button" class="match-name match-name-trigger" title="View FPL lineup for ${escapeHTML(playerName)}" aria-haspopup="dialog" data-lineup-player="${escapeHTML(rosterPlayer.id)}">${escapeHTML(playerName)}</button>`
+            : `<span class="match-name">${escapeHTML(playerName)}</span>`;
 
         return `
             <div class="match-player ${resultClass}" data-player-id="${escapeHTML(playerId)}">
-                <span class="match-avatar" aria-hidden="true">${escapeHTML(getInitials(name))}</span>
-                <span class="match-name">${escapeHTML(name)}</span>
+                <span class="match-avatar" aria-hidden="true">${escapeHTML(getInitials(playerName))}</span>
+                ${playerTrigger}
                 ${resultTag}
                 <div class="match-vitals">
                     <span class="match-points ${formattedPoints.pending ? "is-pending" : ""}">
