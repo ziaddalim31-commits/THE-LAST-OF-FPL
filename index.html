@@ -1232,7 +1232,19 @@
     var cfSurvivalOf = function (p) { var e = forestEntry(p.player_id); return e ? e.survival_status : null; };
     var cfInfectionOf = function (p) { var e = forestEntry(p.player_id); return e ? e.infection_status : null; };
     function spOf(p) { var e = forestEntry(p.player_id); return e && Number.isFinite(Number(e.survival_points)) ? Number(e.survival_points) : 0; }
-    function forestRankOf(p) { var e = forestEntry(p.player_id); return e && Number.isFinite(Number(e.rank)) ? Number(e.rank) : 0; }
+    function forestRankOf(p) {
+        // The public API intentionally does not store a rank column. Derive
+        // the official rank from the validated 14-player Forest cohort.
+        var data = window.forestPublicData;
+        var ranking = window.TLFForestRanking;
+        if (!data || !Array.isArray(data.players) || data.players.length !== 14 ||
+            !ranking || typeof ranking.computeForestRanking !== "function") return 0;
+        var ranked = ranking.computeForestRanking(data.players);
+        if (!ranked) return 0;
+        var id = p && (p.player_id != null ? p.player_id : p.id);
+        var entry = ranked.find(function (item) { return String(item.player_id) === String(id); });
+        return entry && Number.isFinite(Number(entry.rank)) ? Number(entry.rank) : 0;
+    }
     function playerName(id) {
         var e = forestEntry(id);
         return e && e.name ? e.name : "Unknown survivor";
@@ -1521,13 +1533,41 @@
             : (fe.consecutive_losses != null && Number.isFinite(Number(fe.consecutive_losses)) ? String(fe.consecutive_losses) : "—");
         subEl.textContent = "CHAPTER III · THE FOREST · OFFICIAL RANK " + rankLabel;
 
-        // Chapter III head-to-head record: only completed Forest fixtures count.
+        // Canonical Forest API fixtures are nested in gameweeks[].matches.
+        // The reduced root matches index does not carry the names / GW / draw fields.
         var matchData = typeof window.getForestMatchData === "function" ? window.getForestMatchData() : null;
-        var allMatches = matchData && Array.isArray(matchData.matches) ? matchData.matches : [];
+        if (!matchData || !Array.isArray(matchData.gameweeks)) {
+            try {
+                var matchController = typeof AbortController === "function" ? new AbortController() : null;
+                var matchTimeout = matchController ? setTimeout(function () { matchController.abort(); }, 9000) : null;
+                try {
+                    var matchResponse = await fetch("/api/forest-matches", {
+                        headers: { "Accept": "application/json" },
+                        cache: "no-store",
+                        signal: matchController ? matchController.signal : undefined
+                    });
+                    if (!matchResponse.ok) throw new Error("FOREST_MATCHES_HTTP_" + matchResponse.status);
+                    var fetchedMatches = await matchResponse.json();
+                    if (!fetchedMatches || fetchedMatches.chapter_key !== "CHAPTER_III_FOREST" ||
+                        !Array.isArray(fetchedMatches.gameweeks)) throw new Error("FOREST_MATCHES_INVALID_RESPONSE");
+                    matchData = fetchedMatches;
+                } finally {
+                    if (matchTimeout) clearTimeout(matchTimeout);
+                }
+            } catch (matchLoadError) {
+                console.error("Survivor dossier Forest match history unavailable:", matchLoadError);
+            }
+        }
+        var allMatches = matchData && Array.isArray(matchData.gameweeks)
+            ? matchData.gameweeks.reduce(function (all, gw) {
+                return all.concat(Array.isArray(gw.matches) ? gw.matches : []);
+            }, [])
+            : [];
         var playerMatches = allMatches.filter(function (m) {
             return String(m.player_a_id) === String(playerId) || String(m.player_b_id) === String(playerId);
         }).sort(function (a, b) {
-            return Number(b.gameweek_number || 0) - Number(a.gameweek_number || 0);
+            return Number(b.gameweek_number || 0) - Number(a.gameweek_number || 0) ||
+                Number(b.match_id || b.id || 0) - Number(a.match_id || a.id || 0);
         });
         var completedMatches = playerMatches.filter(function (m) { return String(m.status || "").toUpperCase() === "COMPLETED"; });
         var record = { wins: 0, draws: 0, losses: 0 };
@@ -1612,7 +1652,7 @@
             + factRow("Critical recovery wins", fe.critical_h2h_wins + " / 3")
             + factRow("Consecutive loss streak", lossStreak)
             + factRow("Hearts remaining", hearts + " / 3")
-            + '</div><p class="cf-fineprint">Zero hearts means CRITICAL, not elimination. Recovery requires 3 cumulative H2H wins while CRITICAL plus one Medkit. A win breaks the infection loss streak; a draw pauses it.</p></section>';
+            + '</div><p class="cf-fineprint">Zero hearts means CRITICAL, not elimination. Recovery requires 3 cumulative H2H wins while CRITICAL plus one Medkit. Two consecutive H2H losses trigger MUTATED; a win breaks the loss streak.</p></section>';
 
         var inventoryHtml =
             '<section class="cf-section"><h4>02 // Inventory &amp; field rewards</h4><div class="cf-facts">'
