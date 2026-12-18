@@ -10,7 +10,7 @@
 // Set LIVE_ENABLED to true once the /api/live proxy is verified.
 // ---------------------------------------------------------
 const LIVE_ENABLED = true;
-const LIVE_REFRESH_MS = 30000;
+const LIVE_REFRESH_MS = 45000;
 let liveDeadlineTimer = null;
 
 const liveState = {
@@ -1522,6 +1522,8 @@ function switchTab(tabName) {
             renderMatchHistory();
         }
         bindMatchCenterSelectors();
+        // Refresh immediately whenever the user returns to the live match centre.
+        loadLiveScores();
     }
 
     if (window.scrollY > 0) {
@@ -2129,6 +2131,42 @@ function applyLiveScores() {
     renderNextDeadline();
 }
 
+function restoreCachedLiveScores(gw) {
+    if (liveState.data && Number(liveState.data.gw) === Number(gw)) return true;
+    try {
+        const raw = window.localStorage.getItem("tlof_live_snapshot_v1");
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || Number(saved.gw) !== Number(gw) || !saved.payload ||
+            !saved.payload.players || typeof saved.payload.players !== "object") return false;
+        liveState.data = saved.payload;
+        liveState.updatedAt = saved.updatedAt ? new Date(saved.updatedAt) : new Date(saved.payload.updated_at || Date.now());
+        liveState.stale = true;
+        liveState.error = null;
+        applyLiveScores();
+        return true;
+    } catch (error) {
+        return false;
+    }
+}
+
+function persistCachedLiveScores(payload) {
+    if (!payload || !payload.players || typeof payload.players !== "object") return;
+    const hasAnyScore = Object.values(payload.players).some(player =>
+        player && player.points !== null && player.points !== undefined && Number.isFinite(Number(player.points))
+    );
+    if (!hasAnyScore) return;
+    try {
+        window.localStorage.setItem("tlof_live_snapshot_v1", JSON.stringify({
+            gw: Number(payload.gw),
+            updatedAt: new Date().toISOString(),
+            payload
+        }));
+    } catch (error) {
+        // Storage may be disabled or full; live fetching must continue regardless.
+    }
+}
+
 async function loadLiveScores() {
     if (!LIVE_ENABLED || liveState.inFlight) return;
 
@@ -2139,35 +2177,56 @@ async function loadLiveScores() {
     }
 
     const gw = Number(currentGameweek.gw_number);
+    restoreCachedLiveScores(gw);
     liveState.inFlight = true;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 52000);
 
     try {
         const response = await fetch(`/api/live?gw=${encodeURIComponent(gw)}`, {
-            headers: { Accept: "application/json" },
+            method: "GET",
+            headers: {
+                Accept: "application/json",
+                "Cache-Control": "no-cache"
+            },
+            cache: "no-store",
             signal: controller.signal
         });
 
         if (!response.ok) throw new Error("HTTP " + response.status);
 
         const payload = await response.json();
-        if (!payload || payload.ok !== true || !payload.players) {
+        if (!payload || payload.ok !== true || !payload.players || typeof payload.players !== "object") {
             throw new Error("Invalid live payload");
         }
         if (payload.gw !== undefined && Number(payload.gw) !== gw) {
             throw new Error("Gameweek mismatch");
         }
 
+        const previous = liveState.data && Number(liveState.data.gw) === gw ? liveState.data : null;
+        if (previous && previous.players) {
+            for (const [playerId, record] of Object.entries(payload.players)) {
+                const valid = record && record.points !== null && record.points !== undefined &&
+                    Number.isFinite(Number(record.points));
+                const old = previous.players[playerId];
+                if (!valid && old && old.points !== null && old.points !== undefined &&
+                    Number.isFinite(Number(old.points))) {
+                    payload.players[playerId] = { ...old, stale: true, fallback: "browser_last_known_good" };
+                    payload.stale = true;
+                }
+            }
+        }
+
         liveState.data = payload;
         liveState.updatedAt = payload.updated_at ? new Date(payload.updated_at) : new Date();
         liveState.stale = Boolean(payload.stale);
         liveState.error = null;
+        persistCachedLiveScores(payload);
         applyLiveScores();
         window.dispatchEvent(new CustomEvent("fpl-live-updated", { detail: payload }));
     } catch (error) {
         liveState.error = error;
-        if (liveState.data) {
+        if (liveState.data && Number(liveState.data.gw) === gw) {
             liveState.stale = true;
             applyLiveScores();
         } else {
@@ -2197,18 +2256,25 @@ function startLiveScores() {
     liveState.timer = setInterval(() => {
         if (document.hidden) return;
         const page = document.getElementById("page-matchups");
-        if (page && page.classList.contains("active")) {
-            loadLiveScores();
-        }
+        if (page && page.classList.contains("active")) loadLiveScores();
     }, LIVE_REFRESH_MS);
 
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) return;
-        const page = document.getElementById("page-matchups");
-        if (page && page.classList.contains("active")) {
-            loadLiveScores();
-        }
-    });
+    if (!liveState.recoveryListenersBound) {
+        liveState.recoveryListenersBound = true;
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) return;
+            const page = document.getElementById("page-matchups");
+            if (page && page.classList.contains("active")) loadLiveScores();
+        });
+        window.addEventListener("pageshow", () => {
+            const page = document.getElementById("page-matchups");
+            if (page && page.classList.contains("active")) loadLiveScores();
+        });
+        window.addEventListener("online", () => {
+            const page = document.getElementById("page-matchups");
+            if (page && page.classList.contains("active")) loadLiveScores();
+        });
+    }
 }
 
 // ---------------------------------------------------------
