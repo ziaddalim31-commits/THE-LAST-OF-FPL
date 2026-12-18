@@ -60,7 +60,7 @@ async function fplFetch(path, deadline) {
             // from an FPL application-level permission response.
             let bodyHint = "";
             try {
-                bodyHint = (await response.text()).replace(/\\s+/g, " ").slice(0, 240);
+                bodyHint = (await response.text()).replace(/\s+/g, " ").slice(0, 240);
             } catch (error) {
                 bodyHint = "";
             }
