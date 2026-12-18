@@ -1435,6 +1435,13 @@
         return histPromise;
     }
 
+    // Keep HTML escaping local to this dossier IIFE. Helpers in later script IIFEs are not in scope here.
+    function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+    }
+
     function naRow(label) { return '<div class="cf-fact"><span>' + esc(label) + '</span><strong class="cf-notavail">Not available yet</strong></div>'; }
     function factRow(label, value) { return '<div class="cf-fact"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>'; }
 
