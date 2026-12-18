@@ -13,12 +13,12 @@ const GW_MIN = 1;
 const GW_MAX = 38;
 const FPL_BASE = "https://fantasy.premierleague.com/api";
 const LIVE_TTL_MS = 20 * 1000;
-const PICKS_TTL_MS = 60 * 1000;
+const PICKS_TTL_MS = 30 * 1000;
 const EVENTS_TTL_MS = 10 * 60 * 1000;
 const ELEMENT_TYPES_TTL_MS = 10 * 60 * 1000;
 const BOOTSTRAP_TTL_MS = 60 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 6000;
-const TOTAL_BUDGET_MS = 25000;
+const TOTAL_BUDGET_MS = 50000;
 const PICK_CONCURRENCY = 4;
 const PICK_GAP_MS = 180;
 
@@ -27,7 +27,8 @@ const cache = {
     picks: new Map(),
     events: { at: 0, data: null },
     elementTypes: { at: 0, data: null },
-    bootstrap: { at: 0, data: null }
+    bootstrap: { at: 0, data: null },
+    snapshots: new Map()
 };
 
 const USER_AGENT =
@@ -645,7 +646,37 @@ module.exports = async function handler(req, res) {
             .map(item => ({ gw: Number(item.id), deadline_time: item.deadline_time }))
         : [];
 
-    send(res, 200, {
+    // Preserve the last complete per-player score snapshot when FPL temporarily
+    // refuses or times out on individual entry-picks requests. Never replace a
+    // valid score with null; label the response stale when any fallback is used.
+    const previousSnapshot = cache.snapshots.get(gw) || null;
+    let freshPlayerCount = 0;
+    for (const player of Object.values(players)) {
+        if (player && player.points !== null && player.points !== undefined && Number.isFinite(Number(player.points))) {
+            freshPlayerCount += 1;
+        }
+    }
+    if (previousSnapshot) {
+        for (const [playerId, player] of Object.entries(players)) {
+            const previous = previousSnapshot.players && previousSnapshot.players[playerId];
+            const hasFreshScore = player && player.points !== null && player.points !== undefined &&
+                Number.isFinite(Number(player.points));
+            if (!hasFreshScore && previous && previous.points !== null && previous.points !== undefined &&
+                Number.isFinite(Number(previous.points))) {
+                players[playerId] = { ...previous, stale: true, fallback: "last_known_good" };
+                stale = true;
+            }
+        }
+        if (freshPlayerCount === 0) {
+            stale = true;
+        }
+    }
+
+    const responseUpdatedAt = freshPlayerCount === 0 && previousSnapshot
+        ? previousSnapshot.updated_at
+        : new Date(liveResult.at).toISOString();
+
+    const responsePayload = {
         ok: true,
         phase: "1A",
         event_deadlines: eventDeadlines,
@@ -661,7 +692,7 @@ module.exports = async function handler(req, res) {
         autosubs_ready: autosubsReady,
         provisional: !final,
         stale,
-        updated_at: new Date(liveResult.at).toISOString(),
+        updated_at: responseUpdatedAt,
         source: "fantasy.premierleague.com",
         penalty_source: penaltySource,
         players,
@@ -677,7 +708,17 @@ module.exports = async function handler(req, res) {
                 : (!fixturesResult.finished
                     ? ["At least one FPL fixture is not marked finished; results cannot be approved yet."]
                     : [])),
-            ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."])
+            ...(final ? [] : ["FPL has not marked this gameweek and its fixtures as fully final; results cannot be approved yet."]),
+            ...(stale ? ["Some scores are being served from the last known good snapshot while FPL data recovers."] : [])
         ]
-    }, "public, s-maxage=10, stale-while-revalidate=20");
+    };
+
+    if (freshPlayerCount > 0) {
+        cache.snapshots.set(gw, {
+            updated_at: responsePayload.updated_at,
+            players: responsePayload.players
+        });
+    }
+
+    send(res, 200, responsePayload, "public, s-maxage=5, stale-while-revalidate=10");
 };
