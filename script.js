@@ -683,6 +683,83 @@ function getCurrentForestMatchGameweek() {
     return completed[0] || null;
 }
 
+
+function isProjectionDemoRequested() {
+    if (!window.location ||
+        window.location.hostname !== "the-last-of-fpl-git-feat-early-projecte-668266-ziaddalim31-6097.vercel.app") {
+        return false;
+    }
+    try {
+        return new URLSearchParams(window.location.search || "").get("preview_projected") === "1";
+    } catch (error) {
+        return false;
+    }
+}
+
+// Always render a visible state when the Preview-only flag is present.
+// A missing prerequisite must never silently hide the demo panel.
+function buildProjectionDemoMarkup() {
+    if (!isProjectionDemoRequested()) return "";
+
+    const reasons = [];
+    const gameweek = getCurrentForestMatchGameweek();
+    const api = window.TLFForestProjectedFixtures;
+
+    if (!api || typeof api.projectForestMatchups !== "function") {
+        reasons.push("Projection helper script is not loaded.");
+    }
+    if (!gameweek) {
+        reasons.push("Current Forest gameweek is unavailable.");
+    } else if (String(gameweek.status || "").toUpperCase() !== "PENDING") {
+        reasons.push("Current Forest gameweek is not pending.");
+    }
+    if (!forestPublicLoaded) {
+        reasons.push("The initialized public Forest registry is not loaded.");
+    }
+    if (forestPlayersById.size !== 14) {
+        reasons.push(`Expected 14 survivors; received ${forestPlayersById.size}.`);
+    }
+    if (!forestMatchesLoaded || !forestMatchesData || !Array.isArray(forestMatchesData.gameweeks)) {
+        reasons.push("Forest gameweek history is unavailable.");
+    }
+
+    if (reasons.length) {
+        return `
+            <aside class="forest-projection-notice" role="status" aria-live="polite">
+                <strong>PREVIEW SIMULATION BLOCKED</strong>
+                <span>${escapeHTML(reasons.join(" "))}</span>
+            </aside>
+        `;
+    }
+
+    const projection = api.projectForestMatchups(
+        [...forestPlayersById.values()],
+        forestMatchesData.gameweeks,
+        Number(gameweek.gw_number)
+    );
+
+    if (!projection || projection.status !== "PROJECTED") {
+        return `
+            <aside class="forest-projection-notice" role="status" aria-live="polite">
+                <strong>PREVIEW SIMULATION UNAVAILABLE</strong>
+                <span>${escapeHTML(projection?.reason || "Projection could not be calculated.")}</span>
+            </aside>
+        `;
+    }
+
+    return `
+        <section class="forest-projection-demo" aria-label="Preview projected opponents">
+            <aside class="forest-projection-notice" role="note">
+                <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
+                <span>QA-only projection. The official TEST fixtures below remain unchanged.</span>
+            </aside>
+            <div class="match-status-grid forest-projection-grid">
+                ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+            </div>
+        </section>
+    `;
+}
+
 function getSelectedMatchCenterGw() {
     const select = document.getElementById("matchCenterGwSelect");
     if (!select) return "current";
@@ -917,34 +994,7 @@ function renderMatchCenter() {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)} yet.</div>`;
         }
     } else {
-        let projectionDemoMarkup = "";
-        if (projectionDemo && canProject) {
-            const projection = window.TLFForestProjectedFixtures.projectForestMatchups(
-                Array.from(forestPlayersById.values()),
-                forestMatchesData.gameweeks,
-                Number(gwData.gw_number)
-            );
-            if (projection.status === "PROJECTED") {
-                projectionDemoMarkup = `
-                    <section class="forest-projection-demo" aria-label="Preview projected opponents">
-                        <aside class="forest-projection-notice" role="note">
-                            <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
-                            <span>This QA-only panel is shown by an explicit Preview URL flag. The official TEST fixtures below remain unchanged.</span>
-                        </aside>
-                        <div class="match-status-grid forest-projection-grid">
-                            ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
-                        </div>
-                    </section>
-                `;
-            } else {
-                projectionDemoMarkup = `
-                    <aside class="forest-projection-notice" role="note">
-                        <strong>PREVIEW SIMULATION UNAVAILABLE</strong>
-                        <span>${escapeHTML(projection.reason || "Official tie-break data is required.")}</span>
-                    </aside>
-                `;
-            }
-        }
+        const projectionDemoMarkup = selectedGw === "current" ? buildProjectionDemoMarkup() : "";
         const matchSections = [
             { key: "live", title: "LIVE MATCHES", matches: liveMatches },
             { key: "upcoming", title: "UPCOMING MATCHES", matches: upcomingMatches },
@@ -1925,66 +1975,8 @@ function renderMatchups() {
         } else if (matches.length === 0) {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
         } else {
-            // The default page can render through this legacy Match Center path
-            // before switchTab() invokes renderMatchCenter(). Keep the Preview-only
-            // projection visible in both render paths, without changing official fixtures.
-            let projectionDemoMarkup = "";
-            const projectionDemoEnabled = window.TLFForestProjectedFixtures &&
-                typeof window.TLFForestProjectedFixtures.isProjectionDemoEnabled === "function" &&
-                window.TLFForestProjectedFixtures.isProjectionDemoEnabled(window.location);
-
-            if (projectionDemoEnabled) {
-                const forestGw = getCurrentForestMatchGameweek();
-                const projectionReasons = [];
-                if (!forestGw) projectionReasons.push("Current Forest gameweek is unavailable.");
-                if (forestGw && String(forestGw.status || "").toUpperCase() !== "PENDING") {
-                    projectionReasons.push("The current Forest gameweek is not pending.");
-                }
-                if (!forestPublicLoaded) projectionReasons.push("The initialized public Forest registry is not loaded.");
-                if (forestPlayersById.size !== 14) {
-                    projectionReasons.push(`Expected 14 survivors; received ${forestPlayersById.size}.`);
-                }
-                if (!forestMatchesData || !Array.isArray(forestMatchesData.gameweeks)) {
-                    projectionReasons.push("Forest gameweek history is unavailable.");
-                }
-
-                if (projectionReasons.length) {
-                    projectionDemoMarkup = `
-                        <aside class="forest-projection-notice" role="note">
-                            <strong>PREVIEW SIMULATION BLOCKED</strong>
-                            <span>${escapeHTML(projectionReasons.join(" "))}</span>
-                        </aside>
-                    `;
-                } else {
-                    const projection = window.TLFForestProjectedFixtures.projectForestMatchups(
-                        [...forestPlayersById.values()],
-                        forestMatchesData.gameweeks,
-                        Number(forestGw.gw_number)
-                    );
-                    if (projection.status === "PROJECTED") {
-                        projectionDemoMarkup = `
-                            <section class="forest-projection-demo" aria-label="Preview projected opponents">
-                                <aside class="forest-projection-notice" role="note">
-                                    <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
-                                    <span>This QA-only panel is shown by an explicit Preview URL flag. The official TEST fixtures below remain unchanged.</span>
-                                </aside>
-                                <div class="match-status-grid forest-projection-grid">
-                                    ${projection.matches.map((match, index) =>
-                                        renderForestMatchCard(match, index + 1)
-                                    ).join("")}
-                                </div>
-                            </section>
-                        `;
-                    } else {
-                        projectionDemoMarkup = `
-                            <aside class="forest-projection-notice" role="note">
-                                <strong>PREVIEW SIMULATION UNAVAILABLE</strong>
-                                <span>${escapeHTML(projection.reason || "Official tie-break data is required.")}</span>
-                            </aside>
-                        `;
-                    }
-                }
-            }
+            // Preview demo is independent of official fixtures and always explains blocked states.
+            const projectionDemoMarkup = buildProjectionDemoMarkup();
 
             const matchSections = [
                 { key: "live", title: "LIVE MATCHES", matches: liveMatches },
