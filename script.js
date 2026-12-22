@@ -864,7 +864,54 @@ function renderMatchCenter() {
     const matchNumbers = new Map(matches.map((match, index) => [String(match.match_id), index + 1]));
 
     if (totalMatches === 0) {
-        groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
+        const canProject = selectedGw === "current" &&
+            String(gwStatus || "").toUpperCase() === "PENDING" &&
+            forestPublicLoaded && forestPlayersById.size === 14 &&
+            window.TLFForestProjectedFixtures &&
+            typeof window.TLFForestProjectedFixtures.projectForestMatchups === "function";
+        const projection = canProject
+            ? window.TLFForestProjectedFixtures.projectForestMatchups(
+                Array.from(forestPlayersById.values()),
+                forestMatchesData.gameweeks,
+                Number(gwData.gw_number)
+              )
+            : null;
+
+        if (projection && projection.status === "PROJECTED") {
+            if (kicker) kicker.textContent = `${gwLabel} // PROJECTED OPPONENTS`;
+            if (summary) summary.textContent = "7 projected matchups • 14 survivors • not official yet";
+            if (phaseElement) {
+                phaseElement.textContent = "PROJECTED";
+                phaseElement.classList.remove("phase-unavailable", "phase-live", "phase-completed");
+                phaseElement.classList.add("phase-upcoming");
+            }
+            if (fixturesCount) fixturesCount.textContent = "7*";
+            if (playersCount) playersCount.textContent = "14";
+            if (headingA) {
+                headingA.innerHTML = `
+                    <span class="grp-title">
+                        <span class="grp-chip safe">${escapeHTML(gwLabel)}</span>
+                        <span class="grp-vs">//</span>
+                        <span class="grp-chip danger">PROJECTED MATCHES</span>
+                    </span>
+                    <span class="grp-count">7 PROJECTED</span>
+                `;
+                headingA.setAttribute("aria-label", `${gwLabel} projected matchups — not official`);
+            }
+            groupA.innerHTML = `
+                <aside class="forest-projection-notice" role="note">
+                    <strong>PROJECTED OPPONENTS — NOT OFFICIAL</strong>
+                    <span>Based on current Survival Points and completed H2H points. The official draw may differ if a ranking tie-break is needed or if multiple pairings have the same repeat count.</span>
+                </aside>
+                <div class="match-status-grid forest-projection-grid">
+                    ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+                </div>
+            `;
+        } else if (projection && projection.reason === "BOUNDARY_TIE_REQUIRES_OFFICIAL_TIEBREAK") {
+            groupA.innerHTML = `<div class="group-message">The TOP 7 / BOTTOM 7 boundary is tied. Official tie-break data is needed before a reliable opponent projection can be shown.</div>`;
+        } else {
+            groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)} yet.</div>`;
+        }
     } else {
         const matchSections = [
             { key: "live", title: "LIVE MATCHES", matches: liveMatches },
