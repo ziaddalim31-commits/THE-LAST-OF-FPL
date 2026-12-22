@@ -62,3 +62,20 @@ test("uses completed H2H scores as the FPL-points tie-break", () => {
   assert.ok(result.matches.some((m) => m.player_a_id === 8), "higher FPL points moves rank 8 into TOP7");
   assert.ok(result.matches.some((m) => m.player_b_id === 7), "lower FPL points moves rank 7 into BOTTOM7");
 });
+
+
+test("Preview demo requires the exact Preview alias and explicit query flag", () => {
+  const { isProjectionDemoEnabled } = require("../forest-projected-fixtures");
+  assert.equal(isProjectionDemoEnabled({
+    hostname: "the-last-of-fpl-git-feat-early-projecte-668266-ziaddalim31-6097.vercel.app",
+    search: "?preview_projected=1"
+  }), true);
+  assert.equal(isProjectionDemoEnabled({
+    hostname: "the-last-of-fpl.vercel.app",
+    search: "?preview_projected=1"
+  }), false);
+  assert.equal(isProjectionDemoEnabled({
+    hostname: "the-last-of-fpl-git-feat-early-projecte-668266-ziaddalim31-6097.vercel.app",
+    search: ""
+  }), false);
+});
