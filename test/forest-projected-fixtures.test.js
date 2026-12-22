@@ -59,5 +59,6 @@ test("uses completed H2H scores as the FPL-points tie-break", () => {
   ];
   const result = projectForestMatchups(values, weeks(history), 17);
   assert.equal(result.status, "PROJECTED");
-  assert.ok(result.matches.some((m) => m.player_a_id === 7));
+  assert.ok(result.matches.some((m) => m.player_a_id === 7), "higher FPL points wins the tied boundary slot");
+  assert.ok(!result.matches.some((m) => m.player_b_id === 7), "rank-7 player remains in TOP7");
 });
