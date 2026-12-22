@@ -863,15 +863,16 @@ function renderMatchCenter() {
     // Render matches
     const matchNumbers = new Map(matches.map((match, index) => [String(match.match_id), index + 1]));
 
+    const projectionDemo = window.TLFForestProjectedFixtures &&
+        typeof window.TLFForestProjectedFixtures.isProjectionDemoEnabled === "function" &&
+        window.TLFForestProjectedFixtures.isProjectionDemoEnabled(window.location);
+    const canProject = selectedGw === "current" &&
+        String(gwStatus || "").toUpperCase() === "PENDING" &&
+        forestPublicLoaded && forestPlayersById.size === 14 &&
+        window.TLFForestProjectedFixtures &&
+        typeof window.TLFForestProjectedFixtures.projectForestMatchups === "function";
+
     if (totalMatches === 0) {
-        const projectionDemo = window.TLFForestProjectedFixtures &&
-            typeof window.TLFForestProjectedFixtures.isProjectionDemoEnabled === "function" &&
-            window.TLFForestProjectedFixtures.isProjectionDemoEnabled(window.location);
-        const canProject = selectedGw === "current" &&
-            String(gwStatus || "").toUpperCase() === "PENDING" &&
-            forestPublicLoaded && forestPlayersById.size === 14 &&
-            window.TLFForestProjectedFixtures &&
-            typeof window.TLFForestProjectedFixtures.projectForestMatchups === "function";
         const projection = canProject
             ? window.TLFForestProjectedFixtures.projectForestMatchups(
                 Array.from(forestPlayersById.values()),
