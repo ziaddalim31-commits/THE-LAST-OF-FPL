@@ -917,6 +917,7 @@ function renderMatchCenter() {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)} yet.</div>`;
         }
     } else {
+        let projectionDemoMarkup = "";
         if (projectionDemo && canProject) {
             const projection = window.TLFForestProjectedFixtures.projectForestMatchups(
                 Array.from(forestPlayersById.values()),
@@ -924,23 +925,24 @@ function renderMatchCenter() {
                 Number(gwData.gw_number)
             );
             if (projection.status === "PROJECTED") {
-                const demoPanel = document.createElement("section");
-                demoPanel.className = "forest-projection-demo";
-                demoPanel.innerHTML = `
-                    <aside class="forest-projection-notice" role="note">
-                        <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
-                        <span>This QA-only panel is shown by an explicit Preview URL flag. The official TEST fixtures below remain unchanged.</span>
-                    </aside>
-                    <div class="match-status-grid forest-projection-grid">
-                        ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
-                    </div>
+                projectionDemoMarkup = `
+                    <section class="forest-projection-demo" aria-label="Preview projected opponents">
+                        <aside class="forest-projection-notice" role="note">
+                            <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
+                            <span>This QA-only panel is shown by an explicit Preview URL flag. The official TEST fixtures below remain unchanged.</span>
+                        </aside>
+                        <div class="match-status-grid forest-projection-grid">
+                            ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+                        </div>
+                    </section>
                 `;
-                groupA.prepend(demoPanel);
             } else {
-                const demoNotice = document.createElement("aside");
-                demoNotice.className = "forest-projection-notice";
-                demoNotice.textContent = "PREVIEW SIMULATION UNAVAILABLE — official tie-break data is required.";
-                groupA.prepend(demoNotice);
+                projectionDemoMarkup = `
+                    <aside class="forest-projection-notice" role="note">
+                        <strong>PREVIEW SIMULATION UNAVAILABLE</strong>
+                        <span>${escapeHTML(projection.reason || "Official tie-break data is required.")}</span>
+                    </aside>
+                `;
             }
         }
         const matchSections = [
@@ -949,7 +951,7 @@ function renderMatchCenter() {
             { key: "completed", title: "COMPLETED MATCHES", matches: matches.filter(m => m.status === "COMPLETED") }
         ].filter(section => section.matches.length > 0);
 
-        groupA.innerHTML = matchSections.map(section => `
+        groupA.innerHTML = projectionDemoMarkup + matchSections.map(section => `
             <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
                 <header class="match-status-heading">
                     <h3>${section.title}</h3>
