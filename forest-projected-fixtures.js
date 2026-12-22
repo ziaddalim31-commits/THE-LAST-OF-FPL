@@ -47,17 +47,24 @@
       });
     });
 
+    // Match the official generator exactly: primary SP order is stable by
+    // player id; only the rank-7/rank-8 boundary is resolved by total FPL
+    // points. VC/bench data is intentionally not exposed to this public preview.
     ranked.sort((a, b) =>
       b.survival_points - a.survival_points ||
-      b.total_fpl_points - a.total_fpl_points ||
       a.id - b.id
     );
 
     const seventh = ranked[6];
     const eighth = ranked[7];
-    if (seventh.survival_points === eighth.survival_points &&
-        seventh.total_fpl_points === eighth.total_fpl_points) {
-      return { status: "UNAVAILABLE", reason: "BOUNDARY_TIE_REQUIRES_OFFICIAL_TIEBREAK" };
+    if (seventh.survival_points === eighth.survival_points) {
+      if (seventh.total_fpl_points === eighth.total_fpl_points) {
+        return { status: "UNAVAILABLE", reason: "BOUNDARY_TIE_REQUIRES_OFFICIAL_TIEBREAK" };
+      }
+      if (eighth.total_fpl_points > seventh.total_fpl_points) {
+        ranked[6] = eighth;
+        ranked[7] = seventh;
+      }
     }
 
     const top = ranked.slice(0, 7);
