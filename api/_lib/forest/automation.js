@@ -542,8 +542,10 @@ function hasCompleteH2HFixtures(matches, states) {
   if (!Array.isArray(matches) || matches.length !== 7 ||
       !Array.isArray(states) || states.length !== 14) return false;
 
-  const cohort = new Set(states.map(row => String(row.player_id)));
-  if (cohort.size !== 14 || [...cohort].some(id => !/^\\d+$/.test(id) || Number(id) <= 0)) return false;
+  const playerIds = states.map(row => row && row.player_id);
+  if (playerIds.some(id => id === null || id === undefined || String(id).trim() === "")) return false;
+  const cohort = new Set(playerIds.map(String));
+  if (cohort.size !== 14) return false;
 
   const seen = new Set();
   for (const match of matches) {
