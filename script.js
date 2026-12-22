@@ -871,11 +871,12 @@ function renderMatchCenter() {
                     <span class="grp-vs">//</span>
                     <span class="grp-chip normal">NO MATCH</span>
                 </span>
-                <span class="grp-count">NO BYE THIS GAMEWEEK</span>
+                <span class="grp-count">BYE INFORMATION UNAVAILABLE</span>
             `;
+            headingB.setAttribute("aria-label", "Bye information unavailable for Chapter III matches");
         }
         groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
-        groupB.innerHTML = `<div class="group-message">No bye data for ${escapeHTML(gwLabel)}.</div>`;
+        groupB.innerHTML = `<div class="group-message">Bye information is unavailable for Chapter III matches.</div>`;
         renderLiveStanding(null);
         return;
     }
@@ -933,8 +934,9 @@ function renderMatchCenter() {
                 <span class="grp-vs">//</span>
                 <span class="grp-chip normal">NO MATCH</span>
             </span>
-            <span class="grp-count">NO BYE THIS GAMEWEEK</span>
+            <span class="grp-count">BYE INFORMATION UNAVAILABLE</span>
         `;
+        headingB.setAttribute("aria-label", "Bye information unavailable for Chapter III matches");
     }
 
     // Render matches
@@ -1021,7 +1023,7 @@ function renderMatchCenter() {
             : officialMatchMarkup;
     }
 
-    groupB.innerHTML = `<div class="group-message">Bye information not available for Chapter III matches.</div>`;
+    groupB.innerHTML = `<div class="group-message">Bye information is unavailable for Chapter III matches.</div>`;
 
     groupA.removeAttribute("aria-busy");
     groupB.removeAttribute("aria-busy");
