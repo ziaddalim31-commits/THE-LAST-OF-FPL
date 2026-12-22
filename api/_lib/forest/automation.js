@@ -538,10 +538,35 @@ async function createAssignmentsFromSchedule(gameweekId, live, dependencies = {}
   return { success: true, summary: { errors: [], created } };
 }
 
-async function ensureNextGameweek(gameweek, live) {
+function hasCompleteH2HFixtures(matches, states) {
+  if (!Array.isArray(matches) || matches.length !== 7 ||
+      !Array.isArray(states) || states.length !== 14) return false;
+
+  const playerIds = states.map(row => row && row.player_id);
+  if (playerIds.some(id => id === null || id === undefined || String(id).trim() === "")) return false;
+  const cohort = new Set(playerIds.map(String));
+  if (cohort.size !== 14) return false;
+
+  const seen = new Set();
+  for (const match of matches) {
+    const a = String(match.player_a_id);
+    const b = String(match.player_b_id);
+    if (a === b || !cohort.has(a) || !cohort.has(b) || seen.has(a) || seen.has(b)) return false;
+    seen.add(a);
+    seen.add(b);
+  }
+  return seen.size === 14;
+}
+
+async function ensureNextGameweek(gameweek, live, dependencies = {}) {
   if (Number(gameweek.gw_number) >= 22) return { status: "CHAPTER_COMPLETE" };
 
-  const previousFinalization = await dbRequest(
+  const request = dependencies.dbRequest || dbRequest;
+  const rpcCall = dependencies.callRpc || callRpc;
+  const load = dependencies.loadGameweek || loadGameweek;
+  const createAssignments = dependencies.createAssignmentsFromSchedule || createAssignmentsFromSchedule;
+
+  const previousFinalization = await request(
     `chapter_gameweek_finalizations?select=status&chapter_key=eq.${CHAPTER_KEY}&gameweek_id=eq.${Number(gameweek.id)}`
   );
   if (!Array.isArray(previousFinalization) || previousFinalization.length !== 1 ||
@@ -549,18 +574,40 @@ async function ensureNextGameweek(gameweek, live) {
     return { status: "WAITING_FOR_TREATMENT_WINDOW" };
   }
 
-  const next = await loadGameweek(Number(gameweek.gw_number) + 1);
-  const fixtureResult = await callRpc("forest_generate_h2h_fixtures", {
-    p_gameweek_id: Number(next.id),
-    p_actor_user_id: null,
-    p_actor_label: ACTOR
-  });
-  const assignmentResult = await createAssignmentsFromSchedule(Number(next.id), live);
+  const next = await load(Number(gameweek.gw_number) + 1);
+  const matchesPath = `matches?select=id,player_a_id,player_b_id&gameweek_id=eq.${Number(next.id)}&order=id.asc`;
+  let matches = await request(matchesPath);
+  let fixtureResult = { status: "ALREADY_PRESENT" };
 
-  const expectedChallenges = await dbRequest(
+  if (Array.isArray(matches) && matches.length === 0) {
+    try {
+      fixtureResult = await rpcCall("forest_generate_h2h_fixtures", {
+        p_gameweek_id: Number(next.id),
+        p_actor_user_id: null,
+        p_actor_label: ACTOR
+      });
+    } catch (error) {
+      // A concurrent Cron invocation may have completed the same idempotent RPC.
+      // Re-read before deciding that fixture generation failed.
+      matches = await request(matchesPath);
+      if (!Array.isArray(matches) || matches.length === 0) throw error;
+      fixtureResult = { status: "RECOVERED_AFTER_CONCURRENT_GENERATION" };
+    }
+    matches = await request(matchesPath);
+  }
+
+  const states = await request(
+    `chapter_player_state?select=player_id&chapter_key=eq.${CHAPTER_KEY}&order=player_id.asc`
+  );
+  if (!hasCompleteH2HFixtures(matches, states)) {
+    throw new Error("FOREST_NEXT_GAMEWEEK_FIXTURES_INCOMPLETE_OR_INVALID");
+  }
+
+  const assignmentResult = await createAssignments(Number(next.id), live);
+  const expectedChallenges = await request(
     `forest_challenge_schedule?select=challenge_id&gw_number=eq.${Number(next.gw_number)}`
   );
-  const createdAssignments = await dbRequest(
+  const createdAssignments = await request(
     `forest_challenge_assignments?select=id,challenge_id&gameweek_id=eq.${Number(next.id)}&order=id.asc`
   );
   if (!hasCompleteScheduledAssignments(expectedChallenges, createdAssignments)) {
@@ -575,6 +622,8 @@ async function ensureNextGameweek(gameweek, live) {
   return {
     next_gw: Number(next.gw_number),
     fixtures: fixtureResult,
+    verified_fixture_count: matches.length,
+    verified_player_count: states.length,
     assignments: assignmentResult
   };
 }
@@ -901,5 +950,7 @@ module.exports._test = {
   buildFinalStandings,
   buildChallengeReviewNote,
   recordChallengeReview,
-  processChallenges
+  processChallenges,
+  hasCompleteH2HFixtures,
+  ensureNextGameweek
 };
