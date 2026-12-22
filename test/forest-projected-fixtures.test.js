@@ -55,10 +55,10 @@ test("rejects incomplete or duplicate cohorts", () => {
 test("uses completed H2H scores as the FPL-points tie-break", () => {
   const values = players({ 7: 80, 8: 80 });
   const history = [
-    { status: "COMPLETED", player_a_id: 7, player_b_id: 1, points_a: 12, points_b: 4 }
+    { status: "COMPLETED", player_a_id: 8, player_b_id: 1, points_a: 12, points_b: 4 }
   ];
   const result = projectForestMatchups(values, weeks(history), 17);
   assert.equal(result.status, "PROJECTED");
-  assert.ok(result.matches.some((m) => m.player_a_id === 7), "higher FPL points wins the tied boundary slot");
-  assert.ok(!result.matches.some((m) => m.player_b_id === 7), "rank-7 player remains in TOP7");
+  assert.ok(result.matches.some((m) => m.player_a_id === 8), "higher FPL points moves rank 8 into TOP7");
+  assert.ok(result.matches.some((m) => m.player_b_id === 7), "lower FPL points moves rank 7 into BOTTOM7");
 });
