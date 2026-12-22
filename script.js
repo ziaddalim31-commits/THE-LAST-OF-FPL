@@ -1001,7 +1001,7 @@ function renderMatchCenter() {
             { key: "completed", title: "COMPLETED MATCHES", matches: matches.filter(m => m.status === "COMPLETED") }
         ].filter(section => section.matches.length > 0);
 
-        groupA.innerHTML = projectionDemoMarkup + matchSections.map(section => `
+        const officialMatchMarkup = matchSections.map(section => `
             <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
                 <header class="match-status-heading">
                     <h3>${section.title}</h3>
@@ -1014,6 +1014,11 @@ function renderMatchCenter() {
                 </div>
             </section>
         `).join("");
+
+        // QA simulation replaces the official list; never show two opponent sets together.
+        groupA.innerHTML = projectionDemo
+            ? (projectionDemoMarkup || `<div class="group-message">Preview simulation is unavailable.</div>`)
+            : officialMatchMarkup;
     }
 
     groupB.innerHTML = `<div class="group-message">Bye information not available for Chapter III matches.</div>`;
@@ -1975,8 +1980,8 @@ function renderMatchups() {
         } else if (matches.length === 0) {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
         } else {
-            // Preview demo is independent of official fixtures and always explains blocked states.
-            const projectionDemoMarkup = buildProjectionDemoMarkup();
+            const projectionDemoRequested = isProjectionDemoRequested();
+            const projectionDemoMarkup = projectionDemoRequested ? buildProjectionDemoMarkup() : "";
 
             const matchSections = [
                 { key: "live", title: "LIVE MATCHES", matches: liveMatches },
@@ -1984,7 +1989,7 @@ function renderMatchups() {
                 { key: "completed", title: "COMPLETED MATCHES", matches: completedMatches }
             ].filter(section => section.matches.length > 0);
 
-            groupA.innerHTML = projectionDemoMarkup + matchSections.map(section => `
+            const officialMatchMarkup = matchSections.map(section => `
                 <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
                     <header class="match-status-heading">
                         <h3>${section.title}</h3>
@@ -1997,6 +2002,11 @@ function renderMatchups() {
                     </div>
                 </section>
             `).join("");
+
+            // QA simulation replaces the official list; never show two opponent sets together.
+            groupA.innerHTML = projectionDemoRequested
+                ? (projectionDemoMarkup || `<div class="group-message">Preview simulation is unavailable.</div>`)
+                : officialMatchMarkup;
         }
         groupA.removeAttribute("aria-busy");
     }
