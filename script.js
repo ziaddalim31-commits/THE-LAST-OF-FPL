@@ -1925,13 +1925,74 @@ function renderMatchups() {
         } else if (matches.length === 0) {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
         } else {
+            // The default page can render through this legacy Match Center path
+            // before switchTab() invokes renderMatchCenter(). Keep the Preview-only
+            // projection visible in both render paths, without changing official fixtures.
+            let projectionDemoMarkup = "";
+            const projectionDemoEnabled = window.TLFForestProjectedFixtures &&
+                typeof window.TLFForestProjectedFixtures.isProjectionDemoEnabled === "function" &&
+                window.TLFForestProjectedFixtures.isProjectionDemoEnabled(window.location);
+
+            if (projectionDemoEnabled) {
+                const forestGw = getCurrentForestMatchGameweek();
+                const projectionReasons = [];
+                if (!forestGw) projectionReasons.push("Current Forest gameweek is unavailable.");
+                if (forestGw && String(forestGw.status || "").toUpperCase() !== "PENDING") {
+                    projectionReasons.push("The current Forest gameweek is not pending.");
+                }
+                if (!forestPublicLoaded) projectionReasons.push("The initialized public Forest registry is not loaded.");
+                if (forestPlayersById.size !== 14) {
+                    projectionReasons.push(`Expected 14 survivors; received ${forestPlayersById.size}.`);
+                }
+                if (!forestMatchesData || !Array.isArray(forestMatchesData.gameweeks)) {
+                    projectionReasons.push("Forest gameweek history is unavailable.");
+                }
+
+                if (projectionReasons.length) {
+                    projectionDemoMarkup = `
+                        <aside class="forest-projection-notice" role="note">
+                            <strong>PREVIEW SIMULATION BLOCKED</strong>
+                            <span>${escapeHTML(projectionReasons.join(" "))}</span>
+                        </aside>
+                    `;
+                } else {
+                    const projection = window.TLFForestProjectedFixtures.projectForestMatchups(
+                        [...forestPlayersById.values()],
+                        forestMatchesData.gameweeks,
+                        Number(forestGw.gw_number)
+                    );
+                    if (projection.status === "PROJECTED") {
+                        projectionDemoMarkup = `
+                            <section class="forest-projection-demo" aria-label="Preview projected opponents">
+                                <aside class="forest-projection-notice" role="note">
+                                    <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
+                                    <span>This QA-only panel is shown by an explicit Preview URL flag. The official TEST fixtures below remain unchanged.</span>
+                                </aside>
+                                <div class="match-status-grid forest-projection-grid">
+                                    ${projection.matches.map((match, index) =>
+                                        renderForestMatchCard(match, index + 1)
+                                    ).join("")}
+                                </div>
+                            </section>
+                        `;
+                    } else {
+                        projectionDemoMarkup = `
+                            <aside class="forest-projection-notice" role="note">
+                                <strong>PREVIEW SIMULATION UNAVAILABLE</strong>
+                                <span>${escapeHTML(projection.reason || "Official tie-break data is required.")}</span>
+                            </aside>
+                        `;
+                    }
+                }
+            }
+
             const matchSections = [
                 { key: "live", title: "LIVE MATCHES", matches: liveMatches },
                 { key: "upcoming", title: "UPCOMING MATCHES", matches: upcomingMatches },
                 { key: "completed", title: "COMPLETED MATCHES", matches: completedMatches }
             ].filter(section => section.matches.length > 0);
 
-            groupA.innerHTML = matchSections.map(section => `
+            groupA.innerHTML = projectionDemoMarkup + matchSections.map(section => `
                 <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
                     <header class="match-status-heading">
                         <h3>${section.title}</h3>
