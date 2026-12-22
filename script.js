@@ -871,7 +871,7 @@ function renderMatchCenter() {
                     <span class="grp-vs">//</span>
                     <span class="grp-chip normal">NO MATCH</span>
                 </span>
-                <span class="grp-count">0 SURVIVORS</span>
+                <span class="grp-count">NO BYE THIS GAMEWEEK</span>
             `;
         }
         groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
@@ -933,7 +933,7 @@ function renderMatchCenter() {
                 <span class="grp-vs">//</span>
                 <span class="grp-chip normal">NO MATCH</span>
             </span>
-            <span class="grp-count">0 SURVIVORS</span>
+            <span class="grp-count">NO BYE THIS GAMEWEEK</span>
         `;
     }
 
@@ -1957,11 +1957,11 @@ function renderMatchups() {
                 <span class="grp-vs">//</span>
                 <span class="grp-chip normal">NO MATCH</span>
             </span>
-            <span class="grp-count">${byeCount} ${byeCount === 1 ? "SURVIVOR" : "SURVIVORS"}</span>
+            <span class="grp-count">${bye ? "1 SURVIVOR ON BYE" : "NO BYE THIS GAMEWEEK"}</span>
         `;
         headingB.setAttribute(
             "aria-label",
-            `Bye — ${byeCount} ${byeCount === 1 ? "survivor" : "survivors"} without a match`
+            bye ? `Bye — ${bye.player?.name || "1 survivor"} without a match` : "No bye this gameweek"
         );
     }
 
