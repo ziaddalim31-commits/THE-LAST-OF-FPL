@@ -5541,3 +5541,24 @@ body.chapter-two #page-leaderboard .cf-result-pending { color:var(--forest-fog-d
     body.chapter-two #page-leaderboard .cf-dossier-hero,
     body.chapter-two #page-leaderboard .cf-dossier-hero::before { animation:none; }
 }
+
+
+/* Read-only projected opponent reveal */
+body.chapter-two #page-matchups .forest-projection-notice {
+    display:flex; flex-direction:column; gap:6px;
+    margin:0 0 14px; padding:13px 15px;
+    border:1px solid rgba(213,177,91,.38);
+    border-left:3px solid var(--forest-gold-bright);
+    border-radius:10px; background:rgba(213,177,91,.07);
+    color:var(--forest-fog-dim); font:500 .76rem/1.55 var(--forest-font-ui);
+}
+body.chapter-two #page-matchups .forest-projection-notice strong {
+    color:var(--forest-gold-bright); font:900 .68rem/1.2 var(--forest-font-ui);
+    letter-spacing:.11em;
+}
+body.chapter-two #page-matchups .match-badge.projected {
+    color:var(--forest-gold-bright);
+    border-color:rgba(213,177,91,.4);
+    background:rgba(213,177,91,.1);
+}
+body.chapter-two #page-matchups .forest-projection-grid { margin-top:0; }
