@@ -1721,6 +1721,9 @@ function renderMatchups() {
         !isLiveStatus(matchStatusOf(match)) && matchStatusOf(match) !== "COMPLETED"
     );
     const gameweekStatus = String(currentGameweek?.status || "").trim().toUpperCase();
+    const isForestChapter = String(currentGameweek?.chapter || "").trim() === "CHAPTER III — THE FOREST";
+    const fixturesPending = hasGameweek && matchesLoadedFromDatabase &&
+        matches.length === 0 && isForestChapter && gameweekStatus === "PENDING";
     const allMatchesCompleted = matches.length > 0 && completedMatches.length === matches.length;
     const roundStatus = !hasGameweek || !matchesLoadedFromDatabase
         ? "UNAVAILABLE"
@@ -1782,6 +1785,8 @@ function renderMatchups() {
     if (summary) {
         if (!hasGameweek || !matchesLoadedFromDatabase) {
             summary.textContent = "Current fixtures are unavailable.";
+        } else if (fixturesPending) {
+            summary.textContent = `${gwLabel}: Fixtures are being prepared. Matchups will appear here once the round setup is complete.`;
         } else {
             const fixtureText = `${matches.length} ${matches.length === 1 ? "fixture" : "fixtures"}`;
             const playerText = `${participantIds.size} ${participantIds.size === 1 ? "player" : "players"}`;
@@ -1793,9 +1798,11 @@ function renderMatchups() {
     }
 
     if (legend) {
-        legend.textContent = roundStatus === "UNAVAILABLE"
-            ? "Fixture data unavailable"
-            : `${gwLabel} · ${roundStatus.toLowerCase()}`;
+        legend.textContent = fixturesPending
+            ? `${gwLabel} · fixtures pending`
+            : roundStatus === "UNAVAILABLE"
+                ? "Fixture data unavailable"
+                : `${gwLabel} · ${roundStatus.toLowerCase()}`;
     }
 
     const headingA = groupA?.parentElement?.querySelector(".grp-header");
@@ -1843,6 +1850,14 @@ function renderMatchups() {
     if (groupA) {
         if (!hasGameweek || !matchesLoadedFromDatabase) {
             groupA.innerHTML = `<div class="group-message">Fixture data is unavailable. Please try again later.</div>`;
+        } else if (fixturesPending) {
+            groupA.innerHTML = `
+                <div class="group-message fixture-pending-message" role="status" aria-live="polite">
+                    <span class="fixture-pending-kicker">ROUND SETUP IN PROGRESS</span>
+                    <strong>${escapeHTML(gwLabel)} FIXTURES PENDING</strong>
+                    <span>Matchups are being prepared. Your opponents will appear here once the round setup is complete.</span>
+                </div>
+            `;
         } else if (matches.length === 0) {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
         } else {
