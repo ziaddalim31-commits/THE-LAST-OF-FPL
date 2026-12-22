@@ -33,11 +33,13 @@
     const previousPairs = new Set();
     previous.forEach((gw) => {
       (Array.isArray(gw.matches) ? gw.matches : []).forEach((match) => {
-        if (String(match.status || "").toUpperCase() !== "COMPLETED") return;
         const a = String(match.player_a_id);
         const b = String(match.player_b_id);
         const pairKey = [a, b].sort().join(":");
+        // The official SQL optimizer counts every previously registered fixture
+        // as an opponent repeat, regardless of its final status.
         previousPairs.add(pairKey);
+        if (String(match.status || "").toUpperCase() !== "COMPLETED") return;
         const playerA = byId.get(a);
         const playerB = byId.get(b);
         const pointsA = Number(match.points_a);
