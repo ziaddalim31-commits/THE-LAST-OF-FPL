@@ -3168,7 +3168,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     filterStandings();
     renderInfected();
     syncJourneyLedger();
-    renderMatchups();
+
+    // The Forest Match Center is the source of truth for Chapter III fixtures.
+    // Do not call the legacy renderMatchups() here: it writes into the same
+    // containers and would overwrite projected opponents on pending rounds.
+    renderMatchCenter();
+    renderMatchHistory();
 
     initTeamLineupViewer();
     startLiveScores();
