@@ -30,6 +30,17 @@ test("avoids previous opponents when a zero-repeat pairing exists", () => {
   assert.ok(!result.matches.some((m) => m.player_a_id === 1 && m.player_b_id === 8));
 });
 
+test("counts every previously registered fixture as a repeat, even if not completed", () => {
+  const history = [{ status: "PENDING", player_a_id: 1, player_b_id: 8, points_a: null, points_b: null }];
+  const result = projectForestMatchups(players(), weeks(history), 17);
+  assert.equal(result.status, "PROJECTED");
+  assert.equal(result.repeat_pair_count, 0);
+  assert.ok(!result.matches.some((m) =>
+    (m.player_a_id === 1 && m.player_b_id === 8) ||
+    (m.player_a_id === 8 && m.player_b_id === 1)
+  ));
+});
+
 test("suppresses projection when the TOP7/BOTTOM7 boundary needs hidden tie-break data", () => {
   const values = players();
   values[6].survival_points = 80;
