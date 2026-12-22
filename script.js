@@ -683,6 +683,83 @@ function getCurrentForestMatchGameweek() {
     return completed[0] || null;
 }
 
+
+function isProjectionDemoRequested() {
+    if (!window.location ||
+        window.location.hostname !== "the-last-of-fpl-git-feat-early-projecte-668266-ziaddalim31-6097.vercel.app") {
+        return false;
+    }
+    try {
+        return new URLSearchParams(window.location.search || "").get("preview_projected") === "1";
+    } catch (error) {
+        return false;
+    }
+}
+
+// Always render a visible state when the Preview-only flag is present.
+// A missing prerequisite must never silently hide the demo panel.
+function buildProjectionDemoMarkup() {
+    if (!isProjectionDemoRequested()) return "";
+
+    const reasons = [];
+    const gameweek = getCurrentForestMatchGameweek();
+    const api = window.TLFForestProjectedFixtures;
+
+    if (!api || typeof api.projectForestMatchups !== "function") {
+        reasons.push("Projection helper script is not loaded.");
+    }
+    if (!gameweek) {
+        reasons.push("Current Forest gameweek is unavailable.");
+    } else if (String(gameweek.status || "").toUpperCase() !== "PENDING") {
+        reasons.push("Current Forest gameweek is not pending.");
+    }
+    if (!forestPublicLoaded) {
+        reasons.push("The initialized public Forest registry is not loaded.");
+    }
+    if (forestPlayersById.size !== 14) {
+        reasons.push(`Expected 14 survivors; received ${forestPlayersById.size}.`);
+    }
+    if (!forestMatchesLoaded || !forestMatchesData || !Array.isArray(forestMatchesData.gameweeks)) {
+        reasons.push("Forest gameweek history is unavailable.");
+    }
+
+    if (reasons.length) {
+        return `
+            <aside class="forest-projection-notice" role="status" aria-live="polite">
+                <strong>PREVIEW SIMULATION BLOCKED</strong>
+                <span>${escapeHTML(reasons.join(" "))}</span>
+            </aside>
+        `;
+    }
+
+    const projection = api.projectForestMatchups(
+        [...forestPlayersById.values()],
+        forestMatchesData.gameweeks,
+        Number(gameweek.gw_number)
+    );
+
+    if (!projection || projection.status !== "PROJECTED") {
+        return `
+            <aside class="forest-projection-notice" role="status" aria-live="polite">
+                <strong>PREVIEW SIMULATION UNAVAILABLE</strong>
+                <span>${escapeHTML(projection?.reason || "Projection could not be calculated.")}</span>
+            </aside>
+        `;
+    }
+
+    return `
+        <section class="forest-projection-demo" aria-label="Preview projected opponents">
+            <aside class="forest-projection-notice" role="note">
+                <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
+                <span>QA-only projection. The official TEST fixtures below remain unchanged.</span>
+            </aside>
+            <div class="match-status-grid forest-projection-grid">
+                ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+            </div>
+        </section>
+    `;
+}
+
 function getSelectedMatchCenterGw() {
     const select = document.getElementById("matchCenterGwSelect");
     if (!select) return "current";
@@ -794,7 +871,7 @@ function renderMatchCenter() {
                     <span class="grp-vs">//</span>
                     <span class="grp-chip normal">NO MATCH</span>
                 </span>
-                <span class="grp-count">0 SURVIVORS</span>
+                <span class="grp-count">NO BYE THIS GAMEWEEK</span>
             `;
         }
         groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
@@ -856,23 +933,75 @@ function renderMatchCenter() {
                 <span class="grp-vs">//</span>
                 <span class="grp-chip normal">NO MATCH</span>
             </span>
-            <span class="grp-count">0 SURVIVORS</span>
+            <span class="grp-count">NO BYE THIS GAMEWEEK</span>
         `;
     }
 
     // Render matches
     const matchNumbers = new Map(matches.map((match, index) => [String(match.match_id), index + 1]));
 
+    const projectionDemo = window.TLFForestProjectedFixtures &&
+        typeof window.TLFForestProjectedFixtures.isProjectionDemoEnabled === "function" &&
+        window.TLFForestProjectedFixtures.isProjectionDemoEnabled(window.location);
+    const canProject = selectedGw === "current" &&
+        String(gwStatus || "").toUpperCase() === "PENDING" &&
+        forestPublicLoaded && forestPlayersById.size === 14 &&
+        window.TLFForestProjectedFixtures &&
+        typeof window.TLFForestProjectedFixtures.projectForestMatchups === "function";
+
     if (totalMatches === 0) {
-        groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
+        const projection = canProject
+            ? window.TLFForestProjectedFixtures.projectForestMatchups(
+                Array.from(forestPlayersById.values()),
+                forestMatchesData.gameweeks,
+                Number(gwData.gw_number)
+              )
+            : null;
+
+        if (projection && projection.status === "PROJECTED") {
+            if (kicker) kicker.textContent = `${gwLabel} // PROJECTED OPPONENTS`;
+            if (summary) summary.textContent = "7 projected matchups • 14 survivors • not official yet";
+            if (phaseElement) {
+                phaseElement.textContent = "PROJECTED";
+                phaseElement.classList.remove("phase-unavailable", "phase-live", "phase-completed");
+                phaseElement.classList.add("phase-upcoming");
+            }
+            if (fixturesCount) fixturesCount.textContent = "7*";
+            if (playersCount) playersCount.textContent = "14";
+            if (headingA) {
+                headingA.innerHTML = `
+                    <span class="grp-title">
+                        <span class="grp-chip safe">${escapeHTML(gwLabel)}</span>
+                        <span class="grp-vs">//</span>
+                        <span class="grp-chip danger">PROJECTED MATCHES</span>
+                    </span>
+                    <span class="grp-count">7 PROJECTED</span>
+                `;
+                headingA.setAttribute("aria-label", `${gwLabel} projected matchups — not official`);
+            }
+            groupA.innerHTML = `
+                <aside class="forest-projection-notice" role="note">
+                    <strong>PROJECTED OPPONENTS — NOT OFFICIAL</strong>
+                    <span>Based on current Survival Points and completed H2H points. The official draw may differ if a ranking tie-break is needed or if multiple pairings have the same repeat count.</span>
+                </aside>
+                <div class="match-status-grid forest-projection-grid">
+                    ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+                </div>
+            `;
+        } else if (projection && projection.reason === "BOUNDARY_TIE_REQUIRES_OFFICIAL_TIEBREAK") {
+            groupA.innerHTML = `<div class="group-message">The TOP 7 / BOTTOM 7 boundary is tied. Official tie-break data is needed before a reliable opponent projection can be shown.</div>`;
+        } else {
+            groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)} yet.</div>`;
+        }
     } else {
+        const projectionDemoMarkup = selectedGw === "current" ? buildProjectionDemoMarkup() : "";
         const matchSections = [
             { key: "live", title: "LIVE MATCHES", matches: liveMatches },
             { key: "upcoming", title: "UPCOMING MATCHES", matches: upcomingMatches },
             { key: "completed", title: "COMPLETED MATCHES", matches: matches.filter(m => m.status === "COMPLETED") }
         ].filter(section => section.matches.length > 0);
 
-        groupA.innerHTML = matchSections.map(section => `
+        const officialMatchMarkup = matchSections.map(section => `
             <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
                 <header class="match-status-heading">
                     <h3>${section.title}</h3>
@@ -885,6 +1014,11 @@ function renderMatchCenter() {
                 </div>
             </section>
         `).join("");
+
+        // QA simulation replaces the official list; never show two opponent sets together.
+        groupA.innerHTML = projectionDemo
+            ? (projectionDemoMarkup || `<div class="group-message">Preview simulation is unavailable.</div>`)
+            : officialMatchMarkup;
     }
 
     groupB.innerHTML = `<div class="group-message">Bye information not available for Chapter III matches.</div>`;
@@ -1828,11 +1962,11 @@ function renderMatchups() {
                 <span class="grp-vs">//</span>
                 <span class="grp-chip normal">NO MATCH</span>
             </span>
-            <span class="grp-count">${byeCount} ${byeCount === 1 ? "SURVIVOR" : "SURVIVORS"}</span>
+            <span class="grp-count">${bye ? "1 SURVIVOR ON BYE" : "NO BYE THIS GAMEWEEK"}</span>
         `;
         headingB.setAttribute(
             "aria-label",
-            `Bye — ${byeCount} ${byeCount === 1 ? "survivor" : "survivors"} without a match`
+            bye ? `Bye — ${bye.player?.name || "1 survivor"} without a match` : "No bye this gameweek"
         );
     }
 
@@ -1846,13 +1980,16 @@ function renderMatchups() {
         } else if (matches.length === 0) {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)}.</div>`;
         } else {
+            const projectionDemoRequested = isProjectionDemoRequested();
+            const projectionDemoMarkup = projectionDemoRequested ? buildProjectionDemoMarkup() : "";
+
             const matchSections = [
                 { key: "live", title: "LIVE MATCHES", matches: liveMatches },
                 { key: "upcoming", title: "UPCOMING MATCHES", matches: upcomingMatches },
                 { key: "completed", title: "COMPLETED MATCHES", matches: completedMatches }
             ].filter(section => section.matches.length > 0);
 
-            groupA.innerHTML = matchSections.map(section => `
+            const officialMatchMarkup = matchSections.map(section => `
                 <section class="match-status-section match-status-section--${section.key}" aria-label="${section.title}">
                     <header class="match-status-heading">
                         <h3>${section.title}</h3>
@@ -1865,6 +2002,11 @@ function renderMatchups() {
                     </div>
                 </section>
             `).join("");
+
+            // QA simulation replaces the official list; never show two opponent sets together.
+            groupA.innerHTML = projectionDemoRequested
+                ? (projectionDemoMarkup || `<div class="group-message">Preview simulation is unavailable.</div>`)
+                : officialMatchMarkup;
         }
         groupA.removeAttribute("aria-busy");
     }
