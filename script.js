@@ -864,6 +864,9 @@ function renderMatchCenter() {
     const matchNumbers = new Map(matches.map((match, index) => [String(match.match_id), index + 1]));
 
     if (totalMatches === 0) {
+        const projectionDemo = window.TLFForestProjectedFixtures &&
+            typeof window.TLFForestProjectedFixtures.isProjectionDemoEnabled === "function" &&
+            window.TLFForestProjectedFixtures.isProjectionDemoEnabled(window.location);
         const canProject = selectedGw === "current" &&
             String(gwStatus || "").toUpperCase() === "PENDING" &&
             forestPublicLoaded && forestPlayersById.size === 14 &&
@@ -913,6 +916,32 @@ function renderMatchCenter() {
             groupA.innerHTML = `<div class="group-message">No fixtures are registered for ${escapeHTML(gwLabel)} yet.</div>`;
         }
     } else {
+        if (projectionDemo && canProject) {
+            const projection = window.TLFForestProjectedFixtures.projectForestMatchups(
+                Array.from(forestPlayersById.values()),
+                forestMatchesData.gameweeks,
+                Number(gwData.gw_number)
+            );
+            if (projection.status === "PROJECTED") {
+                const demoPanel = document.createElement("section");
+                demoPanel.className = "forest-projection-demo";
+                demoPanel.innerHTML = `
+                    <aside class="forest-projection-notice" role="note">
+                        <strong>PREVIEW SIMULATION — NOT OFFICIAL</strong>
+                        <span>This QA-only panel is shown by an explicit Preview URL flag. The official TEST fixtures below remain unchanged.</span>
+                    </aside>
+                    <div class="match-status-grid forest-projection-grid">
+                        ${projection.matches.map((match, index) => renderForestMatchCard(match, index + 1)).join("")}
+                    </div>
+                `;
+                groupA.prepend(demoPanel);
+            } else {
+                const demoNotice = document.createElement("aside");
+                demoNotice.className = "forest-projection-notice";
+                demoNotice.textContent = "PREVIEW SIMULATION UNAVAILABLE — official tie-break data is required.";
+                groupA.prepend(demoNotice);
+            }
+        }
         const matchSections = [
             { key: "live", title: "LIVE MATCHES", matches: liveMatches },
             { key: "upcoming", title: "UPCOMING MATCHES", matches: upcomingMatches },
