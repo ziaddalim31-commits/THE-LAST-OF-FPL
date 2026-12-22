@@ -116,7 +116,18 @@
     };
   }
 
-  const api = { projectForestMatchups };
+  function isProjectionDemoEnabled(locationLike) {
+    if (!locationLike || locationLike.hostname !== "the-last-of-fpl-git-feat-early-projecte-668266-ziaddalim31-6097.vercel.app") {
+      return false;
+    }
+    try {
+      return new URLSearchParams(locationLike.search || "").get("preview_projected") === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  const api = { projectForestMatchups, isProjectionDemoEnabled };
   if (global) global.TLFForestProjectedFixtures = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
