@@ -73,6 +73,7 @@ test("route map preserves all admin actions including protected automation and a
 test("GW18 repair contract uses stable player IDs across TEST and Production entry sequences", () => {
   const repair = dispatcher.ROUTES["repair-gw18-bench-challenge"];
   assert.deepEqual(repair._test.EXPECTED_PLAYER_IDS, [1, 2, 3, 4, 5, 6, 9, 11, 12, 13, 15, 21, 22, 24]);
+  assert.deepEqual(repair._test.EXPECTED_ACHIEVER_IDS, [1, 2, 3, 5, 6, 9, 11, 12, 13, 21, 22, 24]);
 
   const enrich = dispatcher.ROUTES.challenges._test.enrichChallengeEntries;
   const playerMap = new Map([["22", "Ayoub Abouzar"]]);
