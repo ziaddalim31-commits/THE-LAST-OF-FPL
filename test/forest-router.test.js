@@ -69,6 +69,25 @@ test("route map preserves all admin actions including the protected automation a
   }
 });
 
+test("GW18 repair contract uses stable player IDs across TEST and Production entry sequences", () => {
+  const repair = dispatcher.ROUTES["repair-gw18-bench-challenge"];
+  assert.deepEqual(repair._test.EXPECTED_PLAYER_IDS, [1, 2, 3, 4, 5, 6, 9, 11, 12, 13, 15, 21, 22, 24]);
+
+  const enrich = dispatcher.ROUTES.challenges._test.enrichChallengeEntries;
+  const playerMap = new Map([["22", "Ayoub Abouzar"]]);
+  for (const entryId of [87, 112]) {
+    const [entry] = enrich(
+      [{ id: entryId, player_id: 22, entry_status: "FAILED", achieved: false, competitive_win: false }],
+      playerMap,
+      {},
+      { corrected_results: [{ player_id: 22, achieved: true, competitive_win: true }] }
+    );
+    assert.equal(entry.entry_status, "ACHIEVED");
+    assert.equal(entry.achieved, true);
+    assert.equal(entry.competitive_win, true);
+  }
+});
+
 test("every previous endpoint path resolves to its handler (stubbed)", async () => {
   const calls = [];
   const router = makeStubRouter(calls);
