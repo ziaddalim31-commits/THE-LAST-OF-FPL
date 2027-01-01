@@ -107,7 +107,7 @@ jobs:
           VALUES (15, 15, 'CHAPTER III — THE FOREST', 'COMPLETED');
           SQL
 
-      - name: Apply every checked-in Production migration to the disposable database
+      - name: Apply every checked-in Forest migration to the disposable database
         run: |
           set -euo pipefail
           count=0
@@ -117,7 +117,7 @@ jobs:
             echo "::endgroup::"
             count=$((count + 1))
           done
-          echo "Applied $count SQL migration files."
+          echo "Applied $count checked-in Forest SQL migration files."
           test "$count" -ge 15
 
       - name: Verify deadline trigger and RPC guards at runtime
