@@ -22,6 +22,27 @@ alter table public.forest_challenge_result_corrections enable row level security
 revoke all on public.forest_challenge_result_corrections from public, anon, authenticated;
 grant select on public.forest_challenge_result_corrections to service_role;
 
+-- Audit records are immutable even for service_role; corrections are append-only.
+create or replace function public.forest_reject_challenge_correction_mutation()
+returns trigger
+language plpgsql
+set search_path to 'pg_catalog','public'
+as $trigger$
+begin
+  raise exception 'FOREST_CHALLENGE_CORRECTION_AUDIT_IMMUTABLE';
+end;
+$trigger$;
+
+revoke all on function public.forest_reject_challenge_correction_mutation() from public, anon, authenticated;
+
+create trigger forest_challenge_result_corrections_no_update_delete
+before update or delete on public.forest_challenge_result_corrections
+for each row execute function public.forest_reject_challenge_correction_mutation();
+
+create trigger forest_challenge_result_corrections_no_truncate
+before truncate on public.forest_challenge_result_corrections
+for each statement execute function public.forest_reject_challenge_mutation();
+
 create or replace function public.forest_repair_gw18_bench_challenge(
   p_assignment_id bigint,
   p_results jsonb,
@@ -63,7 +84,7 @@ begin
   select * into v_challenge from public.forest_challenges where id=v_assignment.challenge_id;
 
   if v_gameweek.gw_number <> 18
-     or v_gameweek.chapter <> 'CHAPTER III — THE FOREST'
+     or v_gameweek.chapter not in ('CHAPTER III — THE FOREST','CHAPTER_III_FOREST')
      or v_gameweek.status <> 'COMPLETED'
      or v_challenge.challenge_code <> 'THE_BENCH_OF_LEGENDS'
      or v_assignment.chapter_key <> 'CHAPTER_III_FOREST' then
@@ -105,6 +126,26 @@ begin
     from public.forest_challenge_entries where assignment_id=p_assignment_id;
   if v_count <> 14 or jsonb_array_length(p_results) <> 14 then
     raise exception 'GW18_REPAIR_EXPECTED_FOURTEEN_ENTRIES';
+  end if;
+
+  -- Lock this repair to the audited GW18 entry set; never accept a different
+  -- fourteen-player assignment that happens to reuse the same challenge code.
+  if exists (
+    select expected.entry_id
+      from generate_series(75,88) as expected(entry_id)
+    except
+    select e.id
+      from public.forest_challenge_entries e
+     where e.assignment_id=p_assignment_id
+  ) or exists (
+    select e.id
+      from public.forest_challenge_entries e
+     where e.assignment_id=p_assignment_id
+    except
+    select expected.entry_id
+      from generate_series(75,88) as expected(entry_id)
+  ) then
+    raise exception 'GW18_REPAIR_ENTRY_SET_NOT_CANONICAL';
   end if;
 
   if exists(
