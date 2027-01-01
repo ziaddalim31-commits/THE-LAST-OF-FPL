@@ -25,6 +25,13 @@ begin
   end if;
 
   if not exists (
+    select 1 from public.forest_challenge_schedule s
+     where s.gw_number = v_gw.gw_number
+  ) then
+    raise exception 'FOREST_CHALLENGE_SCHEDULE_MISSING';
+  end if;
+
+  if not exists (
     select 1 from public.forest_challenge_assignments a
      where a.gameweek_id = p_gameweek_id
   ) then
@@ -39,8 +46,16 @@ begin
        and a.challenge_id = s.challenge_id
      where s.gw_number = v_gw.gw_number
        and a.id is null
+  ) or exists (
+    select 1
+      from public.forest_challenge_assignments a
+      left join public.forest_challenge_schedule s
+        on s.gw_number = v_gw.gw_number
+       and s.challenge_id = a.challenge_id
+     where a.gameweek_id = p_gameweek_id
+       and s.challenge_id is null
   ) then
-    raise exception 'FOREST_CHALLENGE_ASSIGNMENTS_INCOMPLETE';
+    raise exception 'FOREST_CHALLENGE_ASSIGNMENTS_DO_NOT_MATCH_SCHEDULE';
   end if;
 
   if exists (
