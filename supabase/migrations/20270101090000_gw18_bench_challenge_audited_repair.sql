@@ -132,9 +132,9 @@ begin
   -- fourteen-player assignment that happens to reuse the same challenge code.
   if exists (
     select expected.entry_id
-      from generate_series(75,88) as expected(entry_id)
+      from (values (1),(2),(3),(4),(5),(6),(9),(11),(12),(13),(15),(21),(22),(24)) as expected(player_id)
     except
-    select e.id
+    select e.player_id
       from public.forest_challenge_entries e
      where e.assignment_id=p_assignment_id
   ) or exists (
@@ -142,28 +142,28 @@ begin
       from public.forest_challenge_entries e
      where e.assignment_id=p_assignment_id
     except
-    select expected.entry_id
-      from generate_series(75,88) as expected(entry_id)
+    select expected.player_id
+      from (values (1),(2),(3),(4),(5),(6),(9),(11),(12),(13),(15),(21),(22),(24)) as expected(player_id)
   ) then
     raise exception 'GW18_REPAIR_ENTRY_SET_NOT_CANONICAL';
   end if;
 
   if exists(
     select 1
-      from jsonb_to_recordset(p_results) as x(entry_id bigint, achieved boolean, competitive_win boolean)
+      from jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean)
      where entry_id is null or achieved is null or competitive_win is null
   ) or
-  (select count(distinct x.entry_id)
-     from jsonb_to_recordset(p_results) as x(entry_id bigint, achieved boolean, competitive_win boolean)) <> 14 then
+  (select count(distinct x.player_id)
+     from jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean)) <> 14 then
     raise exception 'GW18_REPAIR_INVALID_OR_DUPLICATE_RESULTS';
   end if;
 
   if exists(
     select 1 from public.forest_challenge_entries e
-    full join jsonb_to_recordset(p_results) as x(entry_id bigint, achieved boolean, competitive_win boolean)
-      on x.entry_id=e.id
-   where (e.assignment_id=p_assignment_id and x.entry_id is null)
-      or (x.entry_id is not null and (e.id is null or e.assignment_id<>p_assignment_id))
+    full join jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean)
+      on x.player_id=e.player_id
+   where (e.assignment_id=p_assignment_id and x.player_id is null)
+      or (x.player_id is not null and (e.id is null or e.assignment_id<>p_assignment_id))
   ) then
     raise exception 'GW18_REPAIR_RESULT_ENTRY_SET_MISMATCH';
   end if;
@@ -171,13 +171,13 @@ begin
   select count(*) filter (where achieved),
          count(*) filter (where competitive_win)
     into v_achievers,v_winners
-    from jsonb_to_recordset(p_results) as x(entry_id bigint, achieved boolean, competitive_win boolean);
+    from jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean);
   if v_achievers <> 12 or v_winners <> 1
      or not exists(select 1 from jsonb_to_recordset(p_results)
-                    as x(entry_id bigint, achieved boolean, competitive_win boolean)
+                    as x(player_id bigint, achieved boolean, competitive_win boolean)
                    where entry_id=87 and achieved and competitive_win)
      or exists(select 1 from jsonb_to_recordset(p_results)
-                as x(entry_id bigint, achieved boolean, competitive_win boolean)
+                as x(player_id bigint, achieved boolean, competitive_win boolean)
                where competitive_win and not achieved) then
     raise exception 'GW18_REPAIR_EXPECTED_OUTCOME_MISMATCH';
   end if;
@@ -222,8 +222,8 @@ begin
   for v_entry in
     select e.id as entry_id,e.player_id,x.achieved,x.competitive_win
       from jsonb_to_recordset(p_results)
-        as x(entry_id bigint,achieved boolean,competitive_win boolean)
-      join public.forest_challenge_entries e on e.id=x.entry_id
+        as x(player_id bigint,achieved boolean,competitive_win boolean)
+      join public.forest_challenge_entries e on e.player_id=x.player_id
      where e.assignment_id=p_assignment_id order by e.id
   loop
     if v_entry.achieved then
