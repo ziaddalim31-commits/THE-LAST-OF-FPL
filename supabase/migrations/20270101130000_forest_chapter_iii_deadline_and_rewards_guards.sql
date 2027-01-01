@@ -468,6 +468,11 @@ begin
 end;
 $function$;
 
+revoke all on function public.forest_guard_assignment_results_deadline() from public, anon, authenticated;
+revoke all on function public.forest_guard_finalization_transition() from public, anon, authenticated;
+grant execute on function public.forest_guard_assignment_results_deadline() to service_role;
+grant execute on function public.forest_guard_finalization_transition() to service_role;
+
 revoke all on function public.forest_process_challenge_results(bigint,jsonb,uuid,text,text) from public, anon, authenticated;
 revoke all on function public.forest_close_treatment_window(bigint,uuid,text) from public, anon, authenticated;
 revoke all on function public.forest_finalize_gameweek_snapshot(bigint,uuid,text) from public, anon, authenticated;
