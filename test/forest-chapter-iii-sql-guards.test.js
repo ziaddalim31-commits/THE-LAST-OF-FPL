@@ -47,6 +47,8 @@ test("direct assignment result writes and finalization transitions are deadline-
   assert.match(sql, /create or replace function public\.forest_guard_assignment_results_deadline/);
   assert.match(sql, /trg_forest_assignment_results_deadline/);
   assert.match(sql, /FOREST_CHALLENGE_RESULTS_IMMUTABLE/);
+  assert.match(sql, /FOREST_CHALLENGE_ASSIGNMENT_IDENTITY_IMMUTABLE/);
+  assert.match(sql, /FOREST_CHALLENGE_DEADLINE_IMMUTABLE_AFTER_PROCESSING/);
   assert.match(sql, /before update of results_processed_at, results_payload, results_recorded_by, results_idempotency_key/);
   assert.match(sql, /create or replace function public\.forest_guard_finalization_transition/);
   assert.match(sql, /perform public\.forest_assert_challenge_deadlines_elapsed\(new\.gameweek_id\)/);
