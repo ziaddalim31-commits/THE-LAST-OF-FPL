@@ -100,6 +100,7 @@ function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt,
     return "COMPLETED";
   }
 
+  if (!Number.isFinite(deadlineMs)) return "DEADLINE_UNAVAILABLE";
   if (Number.isFinite(opensMs) && nowMs < opensMs) return "SCHEDULED";
   return "ACTIVE";
 }
