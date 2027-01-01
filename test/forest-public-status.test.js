@@ -7,6 +7,7 @@ process.env.APP_ENV = "test";
 process.env.TEST_SUPABASE_URL = "https://test.supabase.co";
 process.env.TEST_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
 process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
+process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
 
 const { _test } = require("../api/forest-public");
 const { computeChallengeStatus } = _test;
