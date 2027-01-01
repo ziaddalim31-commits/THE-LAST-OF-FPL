@@ -70,6 +70,81 @@ $function$;
 revoke all on function public.forest_assert_challenge_deadlines_elapsed(bigint) from public, anon, authenticated;
 grant execute on function public.forest_assert_challenge_deadlines_elapsed(bigint) to service_role;
 
+-- Direct table writes must obey the same deadline checks as the RPC.
+create or replace function public.forest_guard_assignment_results_deadline()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+begin
+  if new.results_processed_at is distinct from old.results_processed_at
+     and new.results_processed_at is not null then
+    if new.deadline_at is null
+       or clock_timestamp() < new.deadline_at
+       or new.results_processed_at < new.deadline_at then
+      raise exception 'FOREST_CHALLENGE_DEADLINE_NOT_REACHED';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
+drop trigger if exists trg_forest_assignment_results_deadline on public.forest_challenge_assignments;
+create trigger trg_forest_assignment_results_deadline
+before update of results_processed_at on public.forest_challenge_assignments
+for each row execute function public.forest_guard_assignment_results_deadline();
+
+-- Protect the finalization table itself, not just the admin RPCs.
+create or replace function public.forest_guard_finalization_transition()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $function$
+declare
+  v_rows integer;
+begin
+  if new.chapter_key is distinct from old.chapter_key
+     or new.gameweek_id is distinct from old.gameweek_id
+     or new.expected_player_count is distinct from old.expected_player_count then
+    raise exception 'FOREST_FINALIZATION_IDENTITY_IMMUTABLE';
+  end if;
+
+  if new.status is distinct from old.status then
+    if not (
+      (old.status = 'OPEN' and new.status = 'TREATMENT_CLOSED')
+      or (old.status = 'TREATMENT_CLOSED' and new.status = 'SNAPSHOTTED')
+    ) then
+      raise exception 'FOREST_INVALID_FINALIZATION_TRANSITION';
+    end if;
+
+    if new.h2h_confirmed_at is null then
+      raise exception 'FOREST_CANNOT_FINALIZE_BEFORE_H2H';
+    end if;
+
+    perform public.forest_assert_challenge_deadlines_elapsed(new.gameweek_id);
+
+    if new.status = 'TREATMENT_CLOSED' and new.treatment_closed_at is null then
+      raise exception 'FOREST_TREATMENT_CLOSED_TIMESTAMP_REQUIRED';
+    end if;
+
+    if new.status = 'SNAPSHOTTED' then
+      if new.snapshot_at is null then
+        raise exception 'FOREST_SNAPSHOT_TIMESTAMP_REQUIRED';
+      end if;
+      select count(*) into v_rows
+        from public.chapter_player_gameweek_history
+       where gameweek_id = new.gameweek_id;
+      if v_rows <> 14 then
+        raise exception 'FOREST_SNAPSHOT_INSERT_COUNT_INVALID';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
 create or replace function public.forest_process_challenge_results(
  p_assignment_id bigint,
  p_results jsonb,
