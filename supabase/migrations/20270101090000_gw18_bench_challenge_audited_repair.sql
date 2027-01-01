@@ -131,7 +131,7 @@ begin
   -- Lock this repair to the audited GW18 entry set; never accept a different
   -- fourteen-player assignment that happens to reuse the same challenge code.
   if exists (
-    select expected.entry_id
+    select expected.player_id
       from (values (1),(2),(3),(4),(5),(6),(9),(11),(12),(13),(15),(21),(22),(24)) as expected(player_id)
     except
     select e.player_id
@@ -151,7 +151,7 @@ begin
   if exists(
     select 1
       from jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean)
-     where entry_id is null or achieved is null or competitive_win is null
+     where player_id is null or achieved is null or competitive_win is null
   ) or
   (select count(distinct x.player_id)
      from jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean)) <> 14 then
@@ -175,7 +175,7 @@ begin
   if v_achievers <> 12 or v_winners <> 1
      or not exists(select 1 from jsonb_to_recordset(p_results)
                     as x(player_id bigint, achieved boolean, competitive_win boolean)
-                   where entry_id=87 and achieved and competitive_win)
+                   where player_id=22 and achieved and competitive_win)
      or exists(select 1 from jsonb_to_recordset(p_results)
                 as x(player_id bigint, achieved boolean, competitive_win boolean)
                where competitive_win and not achieved) then
