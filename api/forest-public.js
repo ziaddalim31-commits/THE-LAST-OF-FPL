@@ -56,6 +56,27 @@ function nonNegativeInt(value) {
   return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0;
 }
 
+function applyAuditedCorrection(entry, correction) {
+  if (!entry || !correction ||
+      correction.correction_code !== "GW18_BENCH_OF_LEGENDS_TOTAL_POINTS_V1" ||
+      !Array.isArray(correction.corrected_results)) {
+    return null;
+  }
+  const corrected = correction.corrected_results.find(
+    (item) => Number(item && item.player_id) === Number(entry.player_id)
+  );
+  if (!corrected || typeof corrected.achieved !== "boolean" ||
+      typeof corrected.competitive_win !== "boolean") {
+    return null;
+  }
+  return {
+    player_id: Number(entry.player_id),
+    entry_status: corrected.achieved ? "ACHIEVED" : "FAILED",
+    achieved: corrected.achieved,
+    competitive_win: corrected.competitive_win
+  };
+}
+
 function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt) {
   const now = new Date();
   if (!assignment) {
@@ -71,6 +92,8 @@ function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt)
   }
   return "ACTIVE";
 }
+
+module.exports._test = { applyAuditedCorrection };
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
@@ -108,6 +131,23 @@ module.exports = async function handler(req, res) {
           `&order=gw_number.asc,challenge_id.asc`
       )
     ]);
+
+    // Audited corrections are optional until the dedicated migration is applied.
+    // A missing table must not take down the public read-only endpoint.
+    let correctionRows = [];
+    try {
+      correctionRows = await supabaseRequest(
+        "forest_challenge_result_corrections?select=assignment_id,correction_code,corrected_results"
+      );
+    } catch (error) {
+      correctionRows = [];
+    }
+    const correctionByAssignment = new Map();
+    (Array.isArray(correctionRows) ? correctionRows : []).forEach((row) => {
+      if (row && Number.isFinite(Number(row.assignment_id))) {
+        correctionByAssignment.set(Number(row.assignment_id), row);
+      }
+    });
 
     const stateRows = Array.isArray(states) ? states : [];
     const validStates = stateRows.filter(
@@ -183,7 +223,9 @@ module.exports = async function handler(req, res) {
       if (!Number.isFinite(Number(row.assignment_id)) || !Number.isFinite(Number(row.player_id))) return;
       const key = Number(row.assignment_id);
       if (!resultsByAssignment.has(key)) resultsByAssignment.set(key, []);
-      resultsByAssignment.get(key).push({
+      const correction = correctionByAssignment.get(key);
+      const corrected = applyAuditedCorrection(row, correction);
+      resultsByAssignment.get(key).push(corrected || {
         player_id: Number(row.player_id),
         entry_status: row.entry_status,
         achieved: row.achieved === true,
@@ -219,7 +261,11 @@ module.exports = async function handler(req, res) {
         const challenge = {
           code: String(row.challenge.challenge_code || ""),
           title: String(row.challenge.title || ""),
-          description: String(row.challenge.description || ""),
+          description: String(
+            row.challenge.challenge_code === "THE_BENCH_OF_LEGENDS"
+              ? "The combined total of all four bench players must be at least 7 FPL points."
+              : (row.challenge.description || "")
+          ),
           type: String(row.challenge.challenge_type || ""),
           reward_medkits: clampInt(row.challenge.reward_medkits, 0, 2),
           reward_antidotes: clampInt(row.challenge.reward_antidotes, 0, 1),
