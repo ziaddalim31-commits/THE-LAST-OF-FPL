@@ -1,0 +1,38 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const migrationPath = path.join(
+  __dirname, "..", "supabase", "migrations",
+  "20270101130000_forest_chapter_iii_deadline_and_rewards_guards.sql"
+);
+const sql = fs.readFileSync(migrationPath, "utf8");
+
+test("challenge result RPC enforces the deadline at the database boundary", () => {
+  const start = sql.indexOf("create or replace function public.forest_process_challenge_results");
+  const end = sql.indexOf("$function$;", start);
+  const body = sql.slice(start, end);
+  assert.match(body, /v_assignment\.deadline_at is null or clock_timestamp\(\) < v_assignment\.deadline_at/);
+  assert.match(body, /FOREST_CHALLENGE_DEADLINE_NOT_REACHED/);
+});
+
+test("configured challenge bonus points and resources are awarded to every achiever", () => {
+  const start = sql.indexOf("create or replace function public.forest_process_challenge_results");
+  const end = sql.indexOf("$function$;", start);
+  const body = sql.slice(start, end);
+  const achievedBlock = body.slice(body.indexOf("if v_item.achieved then"), body.indexOf("if v_item.competitive_win then"));
+  assert.match(achievedBlock, /reward_bonus_points/);
+  assert.match(achievedBlock, /forest_award_resource/);
+  assert.match(achievedBlock, /:entry:/);
+  assert.doesNotMatch(achievedBlock, /competitive_win/);
+});
+
+test("treatment closure and snapshot both enforce elapsed deadlines and valid processing timestamps", () => {
+  assert.equal((sql.match(/perform public\.forest_assert_challenge_deadlines_elapsed\(p_gameweek_id\)/g) || []).length, 2);
+  assert.match(sql, /a\.results_processed_at < a\.deadline_at/);
+  assert.match(sql, /forest_challenge_result_corrections/);
+  assert.match(sql, /FOREST_CHALLENGE_DEADLINE_OR_PROCESSING_TIME_INVALID/);
+});
