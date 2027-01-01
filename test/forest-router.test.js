@@ -31,6 +31,7 @@ const EXPECTED_ACTIONS = [
   "initialize",
   "preview-ranking",
   "process-challenge-results",
+  "repair-gw18-bench-challenge",
   "record-resource-correction",
   "record-tiebreak-stats",
   "resolve-tie",
@@ -61,7 +62,7 @@ function makeStubRouter(calls) {
   return dispatcher.createForestRouter(routes);
 }
 
-test("route map preserves all 18 admin actions and adds the protected automation action", () => {
+test("route map preserves all admin actions including the protected automation and audited GW18 repair actions", () => {
   assert.deepEqual(Object.keys(dispatcher.ROUTES).sort(), [...EXPECTED_ACTIONS].sort());
   for (const name of EXPECTED_ACTIONS) {
     assert.equal(typeof dispatcher.ROUTES[name], "function", name);
