@@ -77,3 +77,9 @@ test("GW18 audited correction cannot award points or Antidotes before the real d
   assert.match(body, /clock_timestamp\(\) < v_assignment\.deadline_at/);
   assert.match(body, /GW18_REPAIR_DEADLINE_NOT_REACHED/);
 });
+
+
+test("GW18 repair validates the exact audited achievers, not just the achiever count", () => {
+  assert.match(gw18RepairSql, /player_id in \(4,15\) and achieved is distinct from false/);
+  assert.match(gw18RepairSql, /player_id not in \(4,15\) and achieved is distinct from true/);
+});
