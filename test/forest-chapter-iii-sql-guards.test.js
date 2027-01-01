@@ -10,6 +10,11 @@ const migrationPath = path.join(
   "20270101130000_forest_chapter_iii_deadline_and_rewards_guards.sql"
 );
 const sql = fs.readFileSync(migrationPath, "utf8");
+const gw18RepairMigrationPath = path.join(
+  __dirname, "..", "supabase", "migrations",
+  "20270101090000_gw18_bench_challenge_audited_repair.sql"
+);
+const gw18RepairSql = fs.readFileSync(gw18RepairMigrationPath, "utf8");
 
 test("challenge result RPC enforces the deadline at the database boundary", () => {
   const start = sql.indexOf("create or replace function public.forest_process_challenge_results");
@@ -62,4 +67,13 @@ test("direct assignment result writes and finalization transitions are deadline-
   assert.match(sql, /FOREST_H2H_CONFIRMATION_IMMUTABLE/);
   assert.match(sql, /FOREST_SNAPSHOT_TIMESTAMP_IMMUTABLE/);
   assert.match(sql, /FOREST_FINALIZATION_TIMESTAMP_STATUS_MISMATCH/);
+});
+
+
+test("GW18 audited correction cannot award points or Antidotes before the real deadline", () => {
+  const start = gw18RepairSql.indexOf("create or replace function public.forest_repair_gw18_bench_challenge");
+  const end = gw18RepairSql.indexOf("$function$;", start);
+  const body = gw18RepairSql.slice(start, end);
+  assert.match(body, /clock_timestamp\(\) < v_assignment\.deadline_at/);
+  assert.match(body, /GW18_REPAIR_DEADLINE_NOT_REACHED/);
 });
