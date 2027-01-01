@@ -92,12 +92,30 @@ language plpgsql
 security invoker
 set search_path = pg_catalog, public
 as $function$
+declare
+  v_now timestamptz := clock_timestamp();
 begin
+  if old.results_processed_at is not null and (
+       new.results_processed_at is distinct from old.results_processed_at
+       or new.results_payload is distinct from old.results_payload
+       or new.results_recorded_by is distinct from old.results_recorded_by
+       or new.results_idempotency_key is distinct from old.results_idempotency_key
+     ) then
+    raise exception 'FOREST_CHALLENGE_RESULTS_IMMUTABLE';
+  end if;
+
   if new.results_processed_at is distinct from old.results_processed_at
-     and new.results_processed_at is not null then
+     or new.results_payload is distinct from old.results_payload
+     or new.results_recorded_by is distinct from old.results_recorded_by
+     or new.results_idempotency_key is distinct from old.results_idempotency_key then
+    if new.results_processed_at is null
+       or jsonb_typeof(new.results_payload) is distinct from 'array' then
+      raise exception 'FOREST_CHALLENGE_RESULTS_PAYLOAD_REQUIRED';
+    end if;
     if new.deadline_at is null
-       or clock_timestamp() < new.deadline_at
-       or new.results_processed_at < new.deadline_at then
+       or v_now < new.deadline_at
+       or new.results_processed_at < new.deadline_at
+       or new.results_processed_at > v_now then
       raise exception 'FOREST_CHALLENGE_DEADLINE_NOT_REACHED';
     end if;
   end if;
@@ -107,7 +125,8 @@ $function$;
 
 drop trigger if exists trg_forest_assignment_results_deadline on public.forest_challenge_assignments;
 create trigger trg_forest_assignment_results_deadline
-before update of results_processed_at on public.forest_challenge_assignments
+before update of results_processed_at, results_payload, results_recorded_by, results_idempotency_key
+on public.forest_challenge_assignments
 for each row execute function public.forest_guard_assignment_results_deadline();
 
 -- Protect the finalization table itself, not just the admin RPCs.
@@ -124,6 +143,29 @@ begin
      or new.gameweek_id is distinct from old.gameweek_id
      or new.expected_player_count is distinct from old.expected_player_count then
     raise exception 'FOREST_FINALIZATION_IDENTITY_IMMUTABLE';
+  end if;
+
+  if old.h2h_confirmed_at is not null
+     and new.h2h_confirmed_at is distinct from old.h2h_confirmed_at then
+    raise exception 'FOREST_H2H_CONFIRMATION_IMMUTABLE';
+  end if;
+  if old.treatment_closed_at is not null
+     and new.treatment_closed_at is distinct from old.treatment_closed_at then
+    raise exception 'FOREST_TREATMENT_CLOSED_TIMESTAMP_IMMUTABLE';
+  end if;
+  if old.snapshot_at is not null
+     and new.snapshot_at is distinct from old.snapshot_at then
+    raise exception 'FOREST_SNAPSHOT_TIMESTAMP_IMMUTABLE';
+  end if;
+
+  if new.status = old.status then
+    if (new.status = 'OPEN' and
+        (new.treatment_closed_at is not null or new.snapshot_at is not null))
+       or (new.status = 'TREATMENT_CLOSED' and new.snapshot_at is not null)
+       or (new.status = 'SNAPSHOTTED' and
+        (new.treatment_closed_at is null or new.snapshot_at is null)) then
+      raise exception 'FOREST_FINALIZATION_TIMESTAMP_STATUS_MISMATCH';
+    end if;
   end if;
 
   if new.status is distinct from old.status then
