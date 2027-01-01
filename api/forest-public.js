@@ -93,8 +93,6 @@ function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt)
   return "ACTIVE";
 }
 
-module.exports._test = { applyAuditedCorrection };
-
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
@@ -317,3 +315,5 @@ module.exports = async function handler(req, res) {
     return send(res, 500, { error: "FOREST_PUBLIC_LOAD_FAILED" });
   }
 };
+
+module.exports._test = { applyAuditedCorrection };
