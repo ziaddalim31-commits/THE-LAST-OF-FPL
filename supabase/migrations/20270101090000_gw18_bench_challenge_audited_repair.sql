@@ -41,7 +41,7 @@ for each row execute function public.forest_reject_challenge_correction_mutation
 
 create trigger forest_challenge_result_corrections_no_truncate
 before truncate on public.forest_challenge_result_corrections
-for each statement execute function public.forest_reject_challenge_mutation();
+for each statement execute function public.forest_reject_challenge_correction_mutation();
 
 create or replace function public.forest_repair_gw18_bench_challenge(
   p_assignment_id bigint,
