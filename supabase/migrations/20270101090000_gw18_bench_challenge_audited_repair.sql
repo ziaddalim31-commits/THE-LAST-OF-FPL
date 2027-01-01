@@ -65,6 +65,7 @@ declare
   v_entry record;
   v_original_entries jsonb;
   v_resource_result jsonb;
+  v_resource_results jsonb := '[]'::jsonb;
 begin
   if p_assignment_id is null or jsonb_typeof(p_results) is distinct from 'array' then
     raise exception 'GW18_REPAIR_INVALID_INPUT';
@@ -161,9 +162,9 @@ begin
   if exists(
     select 1 from public.forest_challenge_entries e
     full join jsonb_to_recordset(p_results) as x(player_id bigint, achieved boolean, competitive_win boolean)
-      on x.player_id=e.player_id
+      on x.player_id=e.player_id and e.assignment_id=p_assignment_id
    where (e.assignment_id=p_assignment_id and x.player_id is null)
-      or (x.player_id is not null and (e.id is null or e.assignment_id<>p_assignment_id))
+      or (x.player_id is not null and e.id is null)
   ) then
     raise exception 'GW18_REPAIR_RESULT_ENTRY_SET_MISMATCH';
   end if;
@@ -247,6 +248,9 @@ begin
           'forest:gw18:bench-repair:v1:entry:'||v_entry.entry_id,
           p_actor_user_id,p_actor_label
         );
+        v_resource_results:=v_resource_results || jsonb_build_array(
+          jsonb_build_object('player_id',v_entry.player_id,'result',v_resource_result)
+        );
       end if;
     end if;
     if v_entry.competitive_win then
@@ -269,7 +273,7 @@ begin
     'achievers',v_achievers,'competitive_winners',v_winners,
     'achievement_points',v_achievers*v_challenge.reward_achievement_points,
     'competitive_win_points',v_challenge.reward_competitive_win_points,
-    'resource_result',v_resource_result);
+    'resource_results',v_resource_results);
 end;
 $function$;
 
