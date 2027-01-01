@@ -77,6 +77,10 @@ function applyAuditedCorrection(entry, correction) {
   };
 }
 
+function shouldExposeChallengeResults(assignment, status) {
+  return Boolean(assignment && assignment.results_processed_at && status === "COMPLETED");
+}
+
 function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt, now = Date.now(), hasAuditedCorrection = false) {
   const opensAt = assignment?.opens_at || scheduleOpensAt;
   const deadlineAt = assignment?.deadline_at || scheduleDeadlineAt;
@@ -300,7 +304,7 @@ module.exports = async function handler(req, res) {
             results_processed_at: assignment.results_processed_at || null
           } : null,
           // Only include results if assignment exists AND results have been processed
-          results: (assignment && assignment.results_processed_at && status === "COMPLETED")
+          results: shouldExposeChallengeResults(assignment, status)
             ? (resultsByAssignment.get(Number(assignment.id)) || [])
             : []
         };
@@ -331,4 +335,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._test = { applyAuditedCorrection, computeChallengeStatus };
+module.exports._test = { applyAuditedCorrection, computeChallengeStatus, shouldExposeChallengeResults };
