@@ -108,6 +108,9 @@ begin
      or v_assignment.results_processed_at >= v_assignment.deadline_at then
     raise exception 'GW18_REPAIR_EARLY_PROCESSING_EVIDENCE_MISSING';
   end if;
+  if clock_timestamp() < v_assignment.deadline_at then
+    raise exception 'GW18_REPAIR_DEADLINE_NOT_REACHED';
+  end if;
 
   select * into v_final
     from public.chapter_gameweek_finalizations
