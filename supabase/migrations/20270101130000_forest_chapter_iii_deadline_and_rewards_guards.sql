@@ -63,9 +63,15 @@ begin
       from public.forest_challenge_assignments a
      where a.gameweek_id = p_gameweek_id
        and (
-         a.deadline_at is null
+         a.chapter_key is distinct from 'CHAPTER_III_FOREST'
+         or a.deadline_at is null
          or clock_timestamp() < a.deadline_at
          or a.results_processed_at is null
+         or jsonb_typeof(a.results_payload) is distinct from 'array'
+         or case when jsonb_typeof(a.results_payload) = 'array'
+                 then jsonb_array_length(a.results_payload)
+                 else -1 end
+              <> (select count(*) from public.forest_challenge_entries e where e.assignment_id = a.id)
          or (
            a.results_processed_at < a.deadline_at
            and not exists (
@@ -74,6 +80,26 @@ begin
               where c.assignment_id = a.id
                 and c.correction_code = 'GW18_BENCH_OF_LEGENDS_TOTAL_POINTS_V1'
            )
+         )
+         or exists (
+           select 1
+             from jsonb_array_elements(
+               case when jsonb_typeof(a.results_payload) = 'array'
+                    then a.results_payload else '[]'::jsonb end
+             ) x
+             left join public.forest_challenge_entries e
+               on e.id = (x->>'entry_id')::bigint
+              and e.assignment_id = a.id
+            where e.id is null
+               or e.player_id <> (x->>'player_id')::bigint
+               or e.achieved is distinct from (x->>'achieved')::boolean
+               or e.competitive_win is distinct from (x->>'competitive_win')::boolean
+               or e.result_recorded_at is null
+         )
+         or exists (
+           select 1 from public.forest_challenge_entries e
+            where e.assignment_id = a.id
+              and e.result_recorded_at is null
          )
        )
   ) then
