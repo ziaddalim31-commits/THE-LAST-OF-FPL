@@ -9,6 +9,7 @@ const {
 } = require("../forest-admin");
 
 const EXPECTED_PLAYER_IDS = [1, 2, 3, 4, 5, 6, 9, 11, 12, 13, 15, 21, 22, 24];
+const EXPECTED_ACHIEVER_IDS = [1, 2, 3, 5, 6, 9, 11, 12, 13, 21, 22, 24];
 
 module.exports = async function handler(req, res) {
   const admin = await requireForestAdmin(req, res, { method: "POST" });
@@ -47,8 +48,10 @@ module.exports = async function handler(req, res) {
     const results = [...byId.values()].sort((a, b) => a.player_id - b.player_id);
     const achievers = results.filter(item => item.achieved);
     const winners = results.filter(item => item.competitive_win);
-    if (achievers.length !== 12 || winners.length !== 1 ||
-        winners[0].player_id !== 22 || !winners[0].achieved) {
+    const actualAchieverIds = achievers.map(item => item.player_id).sort((a, b) => a - b);
+    if (actualAchieverIds.length !== EXPECTED_ACHIEVER_IDS.length ||
+        actualAchieverIds.some((id, index) => id !== EXPECTED_ACHIEVER_IDS[index]) ||
+        winners.length !== 1 || winners[0].player_id !== 22 || !winners[0].achieved) {
       return send(res, 409, { error: "GW18_REPAIR_EXPECTED_OUTCOME_MISMATCH" });
     }
 
@@ -71,4 +74,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._test = { EXPECTED_PLAYER_IDS };
+module.exports._test = { EXPECTED_PLAYER_IDS, EXPECTED_ACHIEVER_IDS };
