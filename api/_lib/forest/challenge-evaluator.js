@@ -146,7 +146,7 @@ function challengeAchievement(code, team, penaltyScorerElementIds) {
     case "THE_CAPTAINS_DOMINANCE":
       return team.captainPoints >= 14;
     case "THE_BENCH_OF_LEGENDS":
-      return bench.length === 4 && bench.every(p => p.stats.totalPoints >= 7);
+      return bench.length === 4 && bench.reduce((sum, player) => sum + player.stats.totalPoints, 0) >= 7;
     case "THE_BLOODLINE":
       return has(p => p.typeId === 2 && ((p.stats.goals || 0) > 0 || (p.stats.assists || 0) > 0));
     case "THE_LAST_STAND":
@@ -211,9 +211,11 @@ function buildAchievementEvidence(code, team, penaltyScorerElementIds, elementPh
       return captain && captain.stats.totalPoints >= 14
         ? result("القائد حصل على 14 نقطة أو أكثر", [captain]) : null;
     }
-    case "THE_BENCH_OF_LEGENDS":
-      return bench.length === 4 && bench.every(p => p.stats.totalPoints >= 7)
-        ? result("اللاعبون الأربعة في الاحتياط حصل كل واحد منهم على 7 نقاط أو أكثر", bench) : null;
+    case "THE_BENCH_OF_LEGENDS": {
+      const total = bench.reduce((sum, player) => sum + player.stats.totalPoints, 0);
+      return bench.length === 4 && total >= 7
+        ? result(`مجموع نقاط اللاعبين الأربعة في الاحتياط بلغ ${total} نقطة (الشرط 7)`, bench) : null;
+    }
     case "THE_BLOODLINE": {
       const players = select(p => p.typeId === 2 && (p.stats.goals > 0 || p.stats.assists > 0));
       return players.length ? result("مدافع أساسي سجّل هدفاً أو قدّم تمريرة حاسمة", players) : null;

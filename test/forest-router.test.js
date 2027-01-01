@@ -31,6 +31,8 @@ const EXPECTED_ACTIONS = [
   "initialize",
   "preview-ranking",
   "process-challenge-results",
+  "repair-gw18-bench-challenge",
+  "repair-historical-challenge-bonus",
   "record-resource-correction",
   "record-tiebreak-stats",
   "resolve-tie",
@@ -61,10 +63,30 @@ function makeStubRouter(calls) {
   return dispatcher.createForestRouter(routes);
 }
 
-test("route map preserves all 18 admin actions and adds the protected automation action", () => {
+test("route map preserves all admin actions including protected automation and audited repair actions", () => {
   assert.deepEqual(Object.keys(dispatcher.ROUTES).sort(), [...EXPECTED_ACTIONS].sort());
   for (const name of EXPECTED_ACTIONS) {
     assert.equal(typeof dispatcher.ROUTES[name], "function", name);
+  }
+});
+
+test("GW18 repair contract uses stable player IDs across TEST and Production entry sequences", () => {
+  const repair = dispatcher.ROUTES["repair-gw18-bench-challenge"];
+  assert.deepEqual(repair._test.EXPECTED_PLAYER_IDS, [1, 2, 3, 4, 5, 6, 9, 11, 12, 13, 15, 21, 22, 24]);
+  assert.deepEqual(repair._test.EXPECTED_ACHIEVER_IDS, [1, 2, 3, 5, 6, 9, 11, 12, 13, 21, 22, 24]);
+
+  const enrich = dispatcher.ROUTES.challenges._test.enrichChallengeEntries;
+  const playerMap = new Map([["22", "Ayoub Abouzar"]]);
+  for (const entryId of [87, 112]) {
+    const [entry] = enrich(
+      [{ id: entryId, player_id: 22, entry_status: "FAILED", achieved: false, competitive_win: false }],
+      playerMap,
+      {},
+      { corrected_results: [{ player_id: 22, achieved: true, competitive_win: true }] }
+    );
+    assert.equal(entry.entry_status, "ACHIEVED");
+    assert.equal(entry.achieved, true);
+    assert.equal(entry.competitive_win, true);
   }
 });
 

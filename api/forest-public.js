@@ -56,19 +56,56 @@ function nonNegativeInt(value) {
   return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0;
 }
 
-function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt) {
-  const now = new Date();
-  if (!assignment) {
-    return "UNASSIGNED";
+function applyAuditedCorrection(entry, correction) {
+  if (!entry || !correction ||
+      correction.correction_code !== "GW18_BENCH_OF_LEGENDS_TOTAL_POINTS_V1" ||
+      !Array.isArray(correction.corrected_results)) {
+    return null;
   }
+  const corrected = correction.corrected_results.find(
+    (item) => Number(item && item.player_id) === Number(entry.player_id)
+  );
+  if (!corrected || typeof corrected.achieved !== "boolean" ||
+      typeof corrected.competitive_win !== "boolean") {
+    return null;
+  }
+  return {
+    player_id: Number(entry.player_id),
+    entry_status: corrected.achieved ? "ACHIEVED" : "FAILED",
+    achieved: corrected.achieved,
+    competitive_win: corrected.competitive_win
+  };
+}
+
+function shouldExposeChallengeResults(assignment, status) {
+  return Boolean(assignment && assignment.results_processed_at && status === "COMPLETED");
+}
+
+function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt, now = Date.now(), hasAuditedCorrection = false) {
+  const opensAt = assignment?.opens_at || scheduleOpensAt;
+  const deadlineAt = assignment?.deadline_at || scheduleDeadlineAt;
+  const opensMs = opensAt ? new Date(opensAt).getTime() : NaN;
+  const deadlineMs = deadlineAt ? new Date(deadlineAt).getTime() : NaN;
+  const nowMs = Number(now);
+
+  if (!assignment) {
+    return Number.isFinite(opensMs) && nowMs < opensMs ? "SCHEDULED" : "UNASSIGNED";
+  }
+
   if (assignment.results_processed_at) {
+    const processedMs = new Date(assignment.results_processed_at).getTime();
+    if (!Number.isFinite(deadlineMs) || !Number.isFinite(processedMs)) {
+      return hasAuditedCorrection && Number.isFinite(deadlineMs) && nowMs >= deadlineMs
+        ? "COMPLETED"
+        : "REVIEW_REQUIRED";
+    }
+    if (nowMs < deadlineMs) return "WAITING_FOR_DEADLINE";
+    if (processedMs < deadlineMs && !hasAuditedCorrection) return "REVIEW_REQUIRED";
     return "COMPLETED";
   }
-  const opensAt = assignment.opens_at || scheduleOpensAt;
-  const deadlineAt = assignment.deadline_at || scheduleDeadlineAt;
-  if (opensAt && new Date(opensAt) > now) {
-    return "SCHEDULED";
-  }
+
+  if (!Number.isFinite(deadlineMs)) return "DEADLINE_UNAVAILABLE";
+  if (Number.isFinite(opensMs) && nowMs < opensMs) return "SCHEDULED";
   return "ACTIVE";
 }
 
@@ -93,7 +130,7 @@ module.exports = async function handler(req, res) {
         `survival_points_ledger?select=player_id,points&chapter_key=eq.${CHAPTER_KEY}`
       ),
       supabaseRequest(
-        "forest_challenge_assignments?select=id,gameweek_id,opens_at,deadline_at,results_processed_at," +
+        "forest_challenge_assignments?select=id,gameweek_id,challenge_id,opens_at,deadline_at,results_processed_at," +
           "challenge:challenge_id(challenge_code,title,description,challenge_type,reward_medkits,reward_antidotes,reward_achievement_points,reward_competitive_win_points,is_active)" +
           `&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
       ),
@@ -108,6 +145,23 @@ module.exports = async function handler(req, res) {
           `&order=gw_number.asc,challenge_id.asc`
       )
     ]);
+
+    // Audited corrections are optional until the dedicated migration is applied.
+    // A missing table must not take down the public read-only endpoint.
+    let correctionRows = [];
+    try {
+      correctionRows = await supabaseRequest(
+        "forest_challenge_result_corrections?select=assignment_id,correction_code,corrected_results"
+      );
+    } catch (error) {
+      correctionRows = [];
+    }
+    const correctionByAssignment = new Map();
+    (Array.isArray(correctionRows) ? correctionRows : []).forEach((row) => {
+      if (row && Number.isFinite(Number(row.assignment_id))) {
+        correctionByAssignment.set(Number(row.assignment_id), row);
+      }
+    });
 
     const stateRows = Array.isArray(states) ? states : [];
     const validStates = stateRows.filter(
@@ -183,7 +237,9 @@ module.exports = async function handler(req, res) {
       if (!Number.isFinite(Number(row.assignment_id)) || !Number.isFinite(Number(row.player_id))) return;
       const key = Number(row.assignment_id);
       if (!resultsByAssignment.has(key)) resultsByAssignment.set(key, []);
-      resultsByAssignment.get(key).push({
+      const correction = correctionByAssignment.get(key);
+      const corrected = applyAuditedCorrection(row, correction);
+      resultsByAssignment.get(key).push(corrected || {
         player_id: Number(row.player_id),
         entry_status: row.entry_status,
         achieved: row.achieved === true,
@@ -214,12 +270,19 @@ module.exports = async function handler(req, res) {
 
         const scheduleOpensAt = row.opens_at || null;
         const scheduleDeadlineAt = row.deadline_at || null;
-        const status = computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt);
+        const correction = assignment ? correctionByAssignment.get(Number(assignment.id)) : null;
+        const status = computeChallengeStatus(
+          assignment, scheduleOpensAt, scheduleDeadlineAt, Date.now(), Boolean(correction)
+        );
 
         const challenge = {
           code: String(row.challenge.challenge_code || ""),
           title: String(row.challenge.title || ""),
-          description: String(row.challenge.description || ""),
+          description: String(
+            row.challenge.challenge_code === "THE_BENCH_OF_LEGENDS"
+              ? "The combined total of all four bench players must be at least 7 FPL points."
+              : (row.challenge.description || "")
+          ),
           type: String(row.challenge.challenge_type || ""),
           reward_medkits: clampInt(row.challenge.reward_medkits, 0, 2),
           reward_antidotes: clampInt(row.challenge.reward_antidotes, 0, 1),
@@ -241,7 +304,7 @@ module.exports = async function handler(req, res) {
             results_processed_at: assignment.results_processed_at || null
           } : null,
           // Only include results if assignment exists AND results have been processed
-          results: (assignment && assignment.results_processed_at)
+          results: shouldExposeChallengeResults(assignment, status)
             ? (resultsByAssignment.get(Number(assignment.id)) || [])
             : []
         };
@@ -271,3 +334,5 @@ module.exports = async function handler(req, res) {
     return send(res, 500, { error: "FOREST_PUBLIC_LOAD_FAILED" });
   }
 };
+
+module.exports._test = { applyAuditedCorrection, computeChallengeStatus, shouldExposeChallengeResults };
