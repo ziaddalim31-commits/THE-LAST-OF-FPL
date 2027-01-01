@@ -218,6 +218,12 @@ async function getScheduledChallengesByGameweek() {
   return map;
 }
 
+function getChallengeDeadlineStatus(deadlineAt, now = Date.now()) {
+  const deadline = new Date(deadlineAt).getTime();
+  if (!Number.isFinite(deadline)) return "DEADLINE_UNAVAILABLE";
+  return Number(now) < deadline ? "WAITING_FOR_DEADLINE" : "READY";
+}
+
 function buildChallengeReviewNote(evaluation) {
   return JSON.stringify({
     type: "COMPETITIVE_WINNER_REVIEW",
@@ -266,8 +272,9 @@ async function processChallenges(gameweekId, live, dependencies = {}) {
   const buildData = dependencies.buildChallengeData || buildChallengeData;
   const evaluate = dependencies.evaluateChallengeAssignment || evaluateChallengeAssignment;
   const saveReview = dependencies.recordChallengeReview || recordChallengeReview;
+  const now = dependencies.now || Date.now;
   const assignments = await request(
-    `forest_challenge_assignments?select=id,challenge_id,results_processed_at&gameweek_id=eq.${gameweekId}&order=id.asc`
+    `forest_challenge_assignments?select=id,challenge_id,deadline_at,results_processed_at&gameweek_id=eq.${gameweekId}&order=id.asc`
   );
   if (!Array.isArray(assignments) || assignments.length === 0) throw new Error("FOREST_CHALLENGE_ASSIGNMENTS_MISSING");
 
@@ -275,6 +282,15 @@ async function processChallenges(gameweekId, live, dependencies = {}) {
   for (const assignment of assignments) {
     if (assignment.results_processed_at) {
       outcomes.push({ assignment_id: assignment.id, status: "ALREADY_PROCESSED" });
+      continue;
+    }
+    const deadlineStatus = getChallengeDeadlineStatus(assignment.deadline_at, now());
+    if (deadlineStatus !== "READY") {
+      outcomes.push({
+        assignment_id: assignment.id,
+        status: deadlineStatus,
+        deadline_at: assignment.deadline_at || null
+      });
       continue;
     }
     const challengeRows = await request(
@@ -636,8 +652,11 @@ function latestValidDeadline(scheduleRows) {
   return timestamps.length ? new Date(Math.max(...timestamps)) : null;
 }
 
-async function closeEligibleTreatmentWindows(gameweeks) {
-  const finalizations = await dbRequest(
+async function closeEligibleTreatmentWindows(gameweeks, dependencies = {}) {
+  const request = dependencies.dbRequest || dbRequest;
+  const rpcCall = dependencies.callRpc || callRpc;
+  const now = dependencies.now || Date.now;
+  const finalizations = await request(
     `chapter_gameweek_finalizations?select=gameweek_id,status&chapter_key=eq.${CHAPTER_KEY}&status=in.(OPEN,TREATMENT_CLOSED)&order=gameweek_id.asc`
   );
   const outcomes = [];
@@ -652,26 +671,31 @@ async function closeEligibleTreatmentWindows(gameweeks) {
       continue;
     }
 
-    const assignmentWindows = await dbRequest(
-      `forest_challenge_assignments?select=deadline_at&gameweek_id=eq.${Number(gameweek.id)}`
+    const assignmentWindows = await request(
+      `forest_challenge_assignments?select=id,challenge_id,deadline_at,results_processed_at&gameweek_id=eq.${Number(gameweek.id)}&order=id.asc`
     );
-    const scheduledWindows = await dbRequest(
-      `forest_challenge_schedule?select=deadline_at&gw_number=eq.${gwNumber}`
+    const scheduledWindows = await request(
+      `forest_challenge_schedule?select=challenge_id,deadline_at&gw_number=eq.${gwNumber}`
     );
+    if (!hasCompleteScheduledAssignments(scheduledWindows, assignmentWindows) ||
+        assignmentWindows.some(row => !row.results_processed_at)) {
+      outcomes.push({ gw_number: gwNumber, status: "WAITING_FOR_CHALLENGE_RESULTS" });
+      continue;
+    }
     const deadline = latestValidDeadline(assignmentWindows) || latestValidDeadline(scheduledWindows);
-    if (!deadline || !Number.isFinite(deadline.getTime()) || Date.now() < deadline.getTime()) {
+    if (!deadline || !Number.isFinite(deadline.getTime()) || now() < deadline.getTime()) {
       outcomes.push({ gw_number: gwNumber, status: "TREATMENT_WINDOW_OPEN" });
       continue;
     }
 
     if (finalization.status === "OPEN") {
-      await callRpc("forest_close_treatment_window", {
+      await rpcCall("forest_close_treatment_window", {
         p_gameweek_id: Number(gameweek.id),
         p_actor_user_id: null,
         p_actor_label: ACTOR
       });
     }
-    const snapshot = await callRpc("forest_finalize_gameweek_snapshot", {
+    const snapshot = await rpcCall("forest_finalize_gameweek_snapshot", {
       p_gameweek_id: Number(gameweek.id),
       p_actor_user_id: null,
       p_actor_label: ACTOR
@@ -891,6 +915,22 @@ module.exports = async function handler(req, res) {
       throw new Error("FOREST_CURRENT_GAMEWEEK_ASSIGNMENTS_INCOMPLETE");
     }
     const challengeResults = await processChallenges(Number(gameweek.id), live);
+    const waitingForDeadline = challengeResults.filter(item => item.status === "WAITING_FOR_DEADLINE");
+    const unavailableDeadlines = challengeResults.filter(item => item.status === "DEADLINE_UNAVAILABLE");
+    if (waitingForDeadline.length > 0 || unavailableDeadlines.length > 0) {
+      return send(res, 200, {
+        success: true,
+        status: unavailableDeadlines.length > 0
+          ? "CHALLENGE_DEADLINE_UNAVAILABLE"
+          : "WAITING_FOR_CHALLENGE_DEADLINE",
+        gw_number: targetGw,
+        gameweek_id: Number(gameweek.id),
+        challenges: challengeResults,
+        next_action: unavailableDeadlines.length > 0
+          ? "VERIFY_ASSIGNMENT_DEADLINE_BEFORE_PROCESSING"
+          : "WAIT_UNTIL_ALL_CHALLENGE_DEADLINES_PASS"
+      });
+    }
     const pendingReviews = challengeResults.filter(item => item.status === "REVIEW_REQUIRED");
     if (pendingReviews.length > 0) {
       return send(res, 200, {
@@ -944,6 +984,8 @@ module.exports._test = {
   buildChallengeData,
   hasCompleteScheduledAssignments,
   latestValidDeadline,
+  getChallengeDeadlineStatus,
+  closeEligibleTreatmentWindows,
   getEventDeadlineMap,
   eligiblePlayersForChallenge,
   createAssignmentsFromSchedule,
