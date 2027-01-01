@@ -46,7 +46,12 @@ test("treatment closure and snapshot both enforce elapsed deadlines and valid pr
 test("direct assignment result writes and finalization transitions are deadline-guarded", () => {
   assert.match(sql, /create or replace function public\.forest_guard_assignment_results_deadline/);
   assert.match(sql, /trg_forest_assignment_results_deadline/);
+  assert.match(sql, /FOREST_CHALLENGE_RESULTS_IMMUTABLE/);
+  assert.match(sql, /before update of results_processed_at, results_payload, results_recorded_by, results_idempotency_key/);
   assert.match(sql, /create or replace function public\.forest_guard_finalization_transition/);
   assert.match(sql, /perform public\.forest_assert_challenge_deadlines_elapsed\(new\.gameweek_id\)/);
   assert.match(sql, /FOREST_SNAPSHOT_INSERT_COUNT_INVALID/);
+  assert.match(sql, /FOREST_H2H_CONFIRMATION_IMMUTABLE/);
+  assert.match(sql, /FOREST_SNAPSHOT_TIMESTAMP_IMMUTABLE/);
+  assert.match(sql, /FOREST_FINALIZATION_TIMESTAMP_STATUS_MISMATCH/);
 });
