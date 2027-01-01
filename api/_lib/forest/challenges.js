@@ -147,7 +147,7 @@ module.exports = async function handler(req, res) {
       let correction = null;
       try {
         const corrections = await supabaseRequest(
-          "forest_challenge_result_corrections?select=correction_code,corrected_results&assignment_id=eq." + assignment.id
+          "forest_challenge_result_corrections?select=correction_code,corrected_results,created_at,actor_user_id&assignment_id=eq." + assignment.id
         );
         if (Array.isArray(corrections) && corrections.length === 1) correction = corrections[0];
       } catch (error) {
