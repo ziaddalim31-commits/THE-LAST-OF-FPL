@@ -12,7 +12,10 @@ const {
   getEventDeadlineMap,
   eligiblePlayersForChallenge,
   createAssignmentsFromSchedule,
-  latestValidDeadline
+  latestValidDeadline,
+  getChallengeDeadlineStatus,
+  processChallenges,
+  closeEligibleTreatmentWindows
 } = require("../api/_lib/forest/automation")._test;
 
 test("event deadline map rejects stale event schedules and normalizes valid deadlines", () => {
@@ -187,3 +190,69 @@ test("failed challenge entries do not receive fabricated evidence", () => {
   assert.equal(result.results[0].achievement_evidence, null);
 });
 
+
+test("challenge results stay unprocessed until the assignment deadline has passed", async () => {
+  const futureDeadline = "2027-01-02T18:30:00.000Z";
+  const calls = [];
+  const result = await processChallenges(21, {}, {
+    now: () => Date.parse("2027-01-01T18:00:00.000Z"),
+    dbRequest: async path => {
+      calls.push(path);
+      if (path.startsWith("forest_challenge_assignments?")) {
+        return [{ id: 91, challenge_id: 4, deadline_at: futureDeadline, results_processed_at: null }];
+      }
+      throw new Error("Challenge details must not load before the deadline");
+    },
+    evaluateChallengeAssignment: () => {
+      throw new Error("Evaluator must not run before the deadline");
+    },
+    callRpc: async () => {
+      throw new Error("Results RPC must not run before the deadline");
+    }
+  });
+
+  assert.deepEqual(result, [{
+    assignment_id: 91,
+    status: "WAITING_FOR_DEADLINE",
+    deadline_at: futureDeadline
+  }]);
+  assert.equal(calls.length, 1);
+});
+
+test("missing or invalid challenge deadlines fail closed", () => {
+  assert.equal(getChallengeDeadlineStatus(null, Date.parse("2027-01-01T18:00:00Z")), "DEADLINE_UNAVAILABLE");
+  assert.equal(getChallengeDeadlineStatus("not-a-date", Date.parse("2027-01-01T18:00:00Z")), "DEADLINE_UNAVAILABLE");
+  assert.equal(getChallengeDeadlineStatus("2027-01-01T18:00:00Z", Date.parse("2027-01-01T18:00:00Z")), "READY");
+});
+
+test("treatment snapshot waits until all scheduled challenge results are processed", async () => {
+  const calls = [];
+  const outcomes = await closeEligibleTreatmentWindows([
+    { id: 21, gw_number: 18 }
+  ], {
+    now: () => Date.parse("2027-01-02T20:00:00Z"),
+    dbRequest: async path => {
+      calls.push(path);
+      if (path.startsWith("chapter_gameweek_finalizations?")) {
+        return [{ gameweek_id: 21, status: "OPEN" }];
+      }
+      if (path.startsWith("forest_challenge_assignments?")) {
+        return [{ id: 91, challenge_id: 4, deadline_at: "2027-01-02T18:30:00Z", results_processed_at: null }];
+      }
+      if (path.startsWith("forest_challenge_schedule?")) {
+        return [{ challenge_id: 4, deadline_at: "2027-01-02T18:30:00Z" }];
+      }
+      throw new Error("Unexpected request: " + path);
+    },
+    callRpc: async name => {
+      calls.push("rpc:" + name);
+      throw new Error("Snapshot RPC must not run while results are pending");
+    }
+  });
+
+  assert.deepEqual(outcomes, [{
+    gw_number: 18,
+    status: "WAITING_FOR_CHALLENGE_RESULTS"
+  }]);
+  assert.equal(calls.some(item => String(item).startsWith("rpc:")), false);
+});
