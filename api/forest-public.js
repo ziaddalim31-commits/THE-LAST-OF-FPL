@@ -114,7 +114,7 @@ module.exports = async function handler(req, res) {
         `survival_points_ledger?select=player_id,points&chapter_key=eq.${CHAPTER_KEY}`
       ),
       supabaseRequest(
-        "forest_challenge_assignments?select=id,gameweek_id,opens_at,deadline_at,results_processed_at," +
+        "forest_challenge_assignments?select=id,gameweek_id,challenge_id,opens_at,deadline_at,results_processed_at," +
           "challenge:challenge_id(challenge_code,title,description,challenge_type,reward_medkits,reward_antidotes,reward_achievement_points,reward_competitive_win_points,is_active)" +
           `&chapter_key=eq.${CHAPTER_KEY}&order=gameweek_id.asc`
       ),
