@@ -28,7 +28,7 @@ test("historical bonus repair verifies the stored evidence and exact expected mi
 });
 
 test("historical bonus repair is append-only, idempotent, and does not grant resources", () => {
-  assert.match(sql, /unique\s*\(assignment_id\)/i);
+  assert.match(sql, /assignment_id bigint not null unique references public\.forest_challenge_assignments/);
   assert.match(sql, /idempotent/);
   assert.match(sql, /FOREST_HISTORICAL_CHALLENGE_CORRECTION_APPEND_ONLY/);
   assert.match(sql, /resource_proposals/);
