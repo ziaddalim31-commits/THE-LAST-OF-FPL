@@ -202,3 +202,61 @@ test("Bench of Legends fails when the combined bench points are below seven", ()
   assert.deepEqual(result.results.map(item => item.achieved), [false]);
   assert.equal(result.results[0].achievement_evidence, null);
 });
+
+
+test("every remaining scheduled Forest challenge has a direct achievement-rule regression test", () => {
+  const cases = [
+    {
+      code: "THE_INFECTED_ASSIST",
+      options: { goals: { 2: 1 } }
+    },
+    {
+      code: "THE_DOUBLE_CLEANSE",
+      options: { cleanSheets: { 1: 1, 2: 1 } }
+    },
+    {
+      code: "THE_PLAYMAKER",
+      options: { assists: { 3: 1 } }
+    },
+    {
+      code: "THE_CAPTAINS_DOMINANCE",
+      scores: { 1: 14 }
+    },
+    {
+      code: "INFECTED_HUNT",
+      scores: { 3: 12 }
+    },
+    {
+      code: "THE_BLOODLINE",
+      options: { goals: { 3: 1 } }
+    },
+    {
+      code: "THE_LAST_STAND",
+      scores: { 1: 15, 2: 10, 3: 10, 4: 10, 5: 10, 6: 10, 7: 10, 8: 10, 9: 10, 10: 10, 11: 10 }
+    },
+    {
+      code: "THE_DOUBLE_IMPACT",
+      scores: { 3: 15 }
+    }
+  ];
+
+  for (const item of cases) {
+    const data = combineTeams([[1, 100, item.scores || {}, item.options || {}]]);
+    const result = evaluateChallengeAssignment({
+      challengeCode: item.code,
+      entries: [{ id: 11, player_id: 1 }],
+      ...data
+    });
+    assert.equal(result.results[0].achieved, true, item.code);
+    assert.ok(result.results[0].achievement_evidence, item.code);
+  }
+});
+
+test("unsupported Forest challenge codes fail closed", () => {
+  const data = combineTeams([[1, 100, {}]]);
+  assert.throws(() => evaluateChallengeAssignment({
+    challengeCode: "NOT_A_FOREST_CHALLENGE",
+    entries: [{ id: 11, player_id: 1 }],
+    ...data
+  }), /FOREST_CHALLENGE_CODE_UNSUPPORTED/);
+});
