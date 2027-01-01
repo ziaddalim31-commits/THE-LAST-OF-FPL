@@ -39,6 +39,8 @@ test("treatment closure and snapshot both enforce elapsed deadlines and valid pr
   assert.match(sql, /a\.results_processed_at < a\.deadline_at/);
   assert.match(sql, /forest_challenge_result_corrections/);
   assert.match(sql, /FOREST_CHALLENGE_DEADLINE_OR_PROCESSING_TIME_INVALID/);
+  assert.match(sql, /FOREST_CHALLENGE_SCHEDULE_MISSING/);
+  assert.match(sql, /FOREST_CHALLENGE_ASSIGNMENTS_DO_NOT_MATCH_SCHEDULE/);
 });
 
 test("direct assignment result writes and finalization transitions are deadline-guarded", () => {
