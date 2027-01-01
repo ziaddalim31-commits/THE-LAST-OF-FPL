@@ -219,6 +219,9 @@ async function getScheduledChallengesByGameweek() {
 }
 
 function getChallengeDeadlineStatus(deadlineAt, now = Date.now()) {
+  if (deadlineAt === null || deadlineAt === undefined || String(deadlineAt).trim() === "") {
+    return "DEADLINE_UNAVAILABLE";
+  }
   const deadline = new Date(deadlineAt).getTime();
   if (!Number.isFinite(deadline)) return "DEADLINE_UNAVAILABLE";
   return Number(now) < deadline ? "WAITING_FOR_DEADLINE" : "READY";
