@@ -182,7 +182,11 @@ begin
                    where player_id=22 and achieved and competitive_win)
      or exists(select 1 from jsonb_to_recordset(p_results)
                 as x(player_id bigint, achieved boolean, competitive_win boolean)
-               where competitive_win and not achieved) then
+               where competitive_win and not achieved)
+     or exists(select 1 from jsonb_to_recordset(p_results)
+                as x(player_id bigint, achieved boolean, competitive_win boolean)
+               where (player_id in (4,15) and achieved is distinct from false)
+                  or (player_id not in (4,15) and achieved is distinct from true)) then
     raise exception 'GW18_REPAIR_EXPECTED_OUTCOME_MISMATCH';
   end if;
 
