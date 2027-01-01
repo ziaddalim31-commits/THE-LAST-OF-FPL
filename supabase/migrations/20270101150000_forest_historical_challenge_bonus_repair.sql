@@ -75,6 +75,9 @@ declare
   v_winner_player_id bigint;
   v_existing_bonus_rows integer;
   v_existing_bonus_player_id bigint;
+  v_existing_bonus_points integer;
+  v_existing_bonus_source_table text;
+  v_existing_bonus_source_id bigint;
   v_payload_winner_entry_id bigint;
   v_audit_winner_entry_id bigint;
   v_awards jsonb;
@@ -223,7 +226,10 @@ begin
     from jsonb_array_elements(v_assignment.results_payload) x
    limit 1;
 
-  select count(*), max(l.player_id) into v_existing_bonus_rows, v_existing_bonus_player_id
+  select count(*), max(l.player_id), coalesce(sum(l.points),0),
+         max(l.source_table), max(l.source_id)
+    into v_existing_bonus_rows, v_existing_bonus_player_id, v_existing_bonus_points,
+         v_existing_bonus_source_table, v_existing_bonus_source_id
     from public.survival_points_ledger l
    where l.gameweek_id = v_assignment.gameweek_id
      and l.event_type = 'CHALLENGE_COMPETITIVE_BONUS'
@@ -233,7 +239,10 @@ begin
      or v_payload_winner_entry_id is null
      or v_payload_winner_entry_id <> v_audit_winner_entry_id
      or v_existing_bonus_rows <> 1
-     or v_existing_bonus_player_id <> v_winner_player_id then
+     or v_existing_bonus_player_id <> v_winner_player_id
+     or v_existing_bonus_points <> v_expected_points
+     or v_existing_bonus_source_table <> 'forest_challenge_assignments'
+     or v_existing_bonus_source_id <> p_assignment_id then
     raise exception 'FOREST_HISTORICAL_CORRECTION_OUTCOME_MISMATCH';
   end if;
 
