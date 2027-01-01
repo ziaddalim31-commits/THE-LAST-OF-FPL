@@ -73,6 +73,31 @@ begin
                  else -1 end
               <> (select count(*) from public.forest_challenge_entries e where e.assignment_id = a.id)
          or (
+           select count(distinct (x->>'entry_id')::bigint)
+             from jsonb_array_elements(
+               case when jsonb_typeof(a.results_payload) = 'array'
+                    then a.results_payload else '[]'::jsonb end
+             ) x
+         ) <> case when jsonb_typeof(a.results_payload) = 'array'
+                   then jsonb_array_length(a.results_payload) else -1 end
+         or (
+           select count(*)
+             from jsonb_array_elements(
+               case when jsonb_typeof(a.results_payload) = 'array'
+                    then a.results_payload else '[]'::jsonb end
+             ) x
+            where (x->>'competitive_win')::boolean is true
+         ) > 1
+         or exists (
+           select 1
+             from jsonb_array_elements(
+               case when jsonb_typeof(a.results_payload) = 'array'
+                    then a.results_payload else '[]'::jsonb end
+             ) x
+            where (x->>'competitive_win')::boolean is true
+              and (x->>'achieved')::boolean is not true
+         )
+         or (
            a.results_processed_at < a.deadline_at
            and not exists (
              select 1
@@ -92,6 +117,7 @@ begin
               and e.assignment_id = a.id
             where e.id is null
                or e.player_id <> (x->>'player_id')::bigint
+               or e.entry_status is distinct from case when (x->>'achieved')::boolean then 'ACHIEVED' else 'FAILED' end
                or e.achieved is distinct from (x->>'achieved')::boolean
                or e.competitive_win is distinct from (x->>'competitive_win')::boolean
                or e.result_recorded_at is null
