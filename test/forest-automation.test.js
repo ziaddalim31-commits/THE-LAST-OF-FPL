@@ -176,7 +176,7 @@ test("unresolved competitive ties are audited without calling the reward RPC", a
   const outcomes = await automation._test.processChallenges(150, {}, {
     dbRequest: async path => {
       if (path.startsWith("forest_challenge_assignments?")) {
-        return [{ id: 501, challenge_id: 21, results_processed_at: null }];
+        return [{ id: 501, challenge_id: 21, deadline_at: "2026-12-31T00:00:00.000Z", results_processed_at: null }];
       }
       if (path.startsWith("forest_challenges?")) {
         return [{ id: 21, challenge_code: "THE_PERFECT_HUNT", challenge_type: "ALL_SURVIVORS" }];

@@ -5,6 +5,7 @@ on:
     branches:
       - fix/forest-automation-full-cycle-2026-12-13-v2
       - feat/live-score-kits-challenges-deadline-2026-12-15
+      - fix/forest-challenge-deadline-guard-2027-01-01
   pull_request:
     branches:
       - release/live-standing-only-2026-12-12
