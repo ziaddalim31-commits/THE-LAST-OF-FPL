@@ -10,7 +10,7 @@ process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
 process.env.TEST_SUPABASE_SERVICE_ROLE_KEY = "sb_secret_test";
 
 const { _test } = require("../api/forest-public");
-const { computeChallengeStatus } = _test;
+const { computeChallengeStatus, shouldExposeChallengeResults } = _test;
 const deadline = "2027-01-01T18:30:00.000Z";
 
 test("an early-processed challenge is flagged for review, not completed", () => {
@@ -64,4 +64,13 @@ test("unprocessed challenges retain scheduled and active states", () => {
     { opens_at: "2027-01-01T17:00:00.000Z", deadline_at: deadline },
     null, null, Date.parse("2027-01-01T19:00:00.000Z")
   ), "ACTIVE");
+});
+
+test("challenge results remain hidden until the status is validly COMPLETED", () => {
+  const processed = { results_processed_at: "2027-01-01T18:45:00.000Z" };
+  assert.equal(shouldExposeChallengeResults(processed, "REVIEW_REQUIRED"), false);
+  assert.equal(shouldExposeChallengeResults(processed, "WAITING_FOR_DEADLINE"), false);
+  assert.equal(shouldExposeChallengeResults(processed, "DEADLINE_UNAVAILABLE"), false);
+  assert.equal(shouldExposeChallengeResults(processed, "COMPLETED"), true);
+  assert.equal(shouldExposeChallengeResults(null, "COMPLETED"), false);
 });
