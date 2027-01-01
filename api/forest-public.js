@@ -77,19 +77,30 @@ function applyAuditedCorrection(entry, correction) {
   };
 }
 
-function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt) {
-  const now = new Date();
+function computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt, now = Date.now(), hasAuditedCorrection = false) {
+  const opensAt = assignment?.opens_at || scheduleOpensAt;
+  const deadlineAt = assignment?.deadline_at || scheduleDeadlineAt;
+  const opensMs = opensAt ? new Date(opensAt).getTime() : NaN;
+  const deadlineMs = deadlineAt ? new Date(deadlineAt).getTime() : NaN;
+  const nowMs = Number(now);
+
   if (!assignment) {
-    return "UNASSIGNED";
+    return Number.isFinite(opensMs) && nowMs < opensMs ? "SCHEDULED" : "UNASSIGNED";
   }
+
   if (assignment.results_processed_at) {
+    const processedMs = new Date(assignment.results_processed_at).getTime();
+    if (!Number.isFinite(deadlineMs) || !Number.isFinite(processedMs)) {
+      return hasAuditedCorrection && Number.isFinite(deadlineMs) && nowMs >= deadlineMs
+        ? "COMPLETED"
+        : "REVIEW_REQUIRED";
+    }
+    if (nowMs < deadlineMs) return "WAITING_FOR_DEADLINE";
+    if (processedMs < deadlineMs && !hasAuditedCorrection) return "REVIEW_REQUIRED";
     return "COMPLETED";
   }
-  const opensAt = assignment.opens_at || scheduleOpensAt;
-  const deadlineAt = assignment.deadline_at || scheduleDeadlineAt;
-  if (opensAt && new Date(opensAt) > now) {
-    return "SCHEDULED";
-  }
+
+  if (Number.isFinite(opensMs) && nowMs < opensMs) return "SCHEDULED";
   return "ACTIVE";
 }
 
@@ -254,7 +265,10 @@ module.exports = async function handler(req, res) {
 
         const scheduleOpensAt = row.opens_at || null;
         const scheduleDeadlineAt = row.deadline_at || null;
-        const status = computeChallengeStatus(assignment, scheduleOpensAt, scheduleDeadlineAt);
+        const correction = assignment ? correctionByAssignment.get(Number(assignment.id)) : null;
+        const status = computeChallengeStatus(
+          assignment, scheduleOpensAt, scheduleDeadlineAt, Date.now(), Boolean(correction)
+        );
 
         const challenge = {
           code: String(row.challenge.challenge_code || ""),
@@ -285,7 +299,8 @@ module.exports = async function handler(req, res) {
             results_processed_at: assignment.results_processed_at || null
           } : null,
           // Only include results if assignment exists AND results have been processed
-          results: (assignment && assignment.results_processed_at)
+          results: (assignment && assignment.results_processed_at &&
+            (status === "COMPLETED" || correction))
             ? (resultsByAssignment.get(Number(assignment.id)) || [])
             : []
         };
