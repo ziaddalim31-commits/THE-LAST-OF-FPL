@@ -274,7 +274,7 @@ begin
        chapter_key, player_id, gameweek_id, event_type, points, source_table, source_id,
        idempotency_key, actor_user_id, actor_label, metadata
      ) values (
-       'CHAPTER_III_FOREST', v_item.player_id, v_assignment.gameweek_id, 'CHALLENGE_ACHIEVEMENT', 2,
+       'CHAPTER_III_FOREST', v_item.player_id, v_assignment.gameweek_id, 'CHALLENGE_ACHIEVEMENT', v_challenge.reward_achievement_points,
        'forest_challenge_entries', v_item.id,
        'forest:challenge:' || p_assignment_id || ':entry:' || v_item.id || ':achievement',
        p_actor_user_id, p_actor_label, jsonb_build_object('assignment_id', p_assignment_id)
@@ -320,7 +320,7 @@ begin
        chapter_key, player_id, gameweek_id, event_type, points, source_table, source_id,
        idempotency_key, actor_user_id, actor_label, metadata
      ) values (
-       'CHAPTER_III_FOREST', v_item.player_id, v_assignment.gameweek_id, 'CHALLENGE_COMPETITIVE_WIN', 3,
+       'CHAPTER_III_FOREST', v_item.player_id, v_assignment.gameweek_id, 'CHALLENGE_COMPETITIVE_WIN', v_challenge.reward_competitive_win_points,
        'forest_challenge_entries', v_item.id,
        'forest:challenge:' || p_assignment_id || ':entry:' || v_item.id || ':competitive-win',
        p_actor_user_id, p_actor_label, jsonb_build_object('assignment_id', p_assignment_id)
