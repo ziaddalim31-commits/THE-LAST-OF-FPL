@@ -48,6 +48,13 @@ test("missing deadline metadata on a processed challenge requires review", () =>
   ), "REVIEW_REQUIRED");
 });
 
+test("unprocessed challenges with no usable deadline are not shown as active", () => {
+  assert.equal(computeChallengeStatus(
+    { opens_at: "2027-01-01T17:00:00.000Z" },
+    null, null, Date.parse("2027-01-01T19:00:00.000Z")
+  ), "DEADLINE_UNAVAILABLE");
+});
+
 test("unprocessed challenges retain scheduled and active states", () => {
   assert.equal(computeChallengeStatus(
     { opens_at: "2027-01-01T20:00:00.000Z", deadline_at: deadline },
