@@ -95,6 +95,17 @@ as $function$
 declare
   v_now timestamptz := clock_timestamp();
 begin
+  if new.chapter_key is distinct from old.chapter_key
+     or new.gameweek_id is distinct from old.gameweek_id
+     or new.challenge_id is distinct from old.challenge_id then
+    raise exception 'FOREST_CHALLENGE_ASSIGNMENT_IDENTITY_IMMUTABLE';
+  end if;
+
+  if old.results_processed_at is not null and
+     new.deadline_at is distinct from old.deadline_at then
+    raise exception 'FOREST_CHALLENGE_DEADLINE_IMMUTABLE_AFTER_PROCESSING';
+  end if;
+
   if old.results_processed_at is not null and (
        new.results_processed_at is distinct from old.results_processed_at
        or new.results_payload is distinct from old.results_payload
@@ -125,7 +136,8 @@ $function$;
 
 drop trigger if exists trg_forest_assignment_results_deadline on public.forest_challenge_assignments;
 create trigger trg_forest_assignment_results_deadline
-before update of results_processed_at, results_payload, results_recorded_by, results_idempotency_key
+before update of chapter_key, gameweek_id, challenge_id, deadline_at,
+  results_processed_at, results_payload, results_recorded_by, results_idempotency_key
 on public.forest_challenge_assignments
 for each row execute function public.forest_guard_assignment_results_deadline();
 
