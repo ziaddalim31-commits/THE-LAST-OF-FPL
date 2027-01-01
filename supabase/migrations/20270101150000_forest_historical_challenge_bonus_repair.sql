@@ -68,8 +68,15 @@ declare
   v_expected_achievers integer;
   v_entry_count integer;
   v_payload_count integer;
+  v_unique_payload_count integer;
+  v_history_rows integer;
   v_achievers integer;
   v_winners integer;
+  v_winner_player_id bigint;
+  v_existing_bonus_rows integer;
+  v_existing_bonus_player_id bigint;
+  v_payload_winner_entry_id bigint;
+  v_audit_winner_entry_id bigint;
   v_awards jsonb;
   v_resource_proposals jsonb;
   v_original_entries jsonb;
@@ -126,8 +133,14 @@ begin
     from public.chapter_gameweek_finalizations
    where gameweek_id = v_assignment.gameweek_id
    for update;
-  if not found or v_final.status <> 'SNAPSHOTTED' then
+  if not found or v_final.status <> 'SNAPSHOTTED' or v_final.snapshot_at is null then
     raise exception 'FOREST_HISTORICAL_CORRECTION_REQUIRES_SNAPSHOT';
+  end if;
+  select count(*) into v_history_rows
+    from public.chapter_player_gameweek_history
+   where gameweek_id = v_assignment.gameweek_id;
+  if v_history_rows <> 14 then
+    raise exception 'FOREST_HISTORICAL_CORRECTION_SNAPSHOT_INCOMPLETE';
   end if;
 
   select * into v_existing
@@ -154,8 +167,17 @@ begin
     from public.forest_challenge_entries
    where assignment_id = p_assignment_id;
   select jsonb_array_length(v_assignment.results_payload) into v_payload_count;
-  if v_entry_count <> v_payload_count then
+  select count(distinct (x->>'entry_id')::bigint) into v_unique_payload_count
+    from jsonb_array_elements(v_assignment.results_payload) x;
+  if v_entry_count <> v_payload_count or v_entry_count <> v_unique_payload_count then
     raise exception 'FOREST_HISTORICAL_CORRECTION_RESULT_COUNT_MISMATCH';
+  end if;
+  if exists (
+    select 1 from public.forest_challenge_entries
+     where assignment_id = p_assignment_id
+     group by player_id having count(*) > 1
+  ) then
+    raise exception 'FOREST_HISTORICAL_CORRECTION_DUPLICATE_PLAYER_ENTRY';
   end if;
 
   if exists (
@@ -189,11 +211,29 @@ begin
   select count(*) into v_achievers
     from public.forest_challenge_entries
    where assignment_id = p_assignment_id and achieved is true;
-  select count(*) into v_winners
+  select count(*), max(player_id) into v_winners, v_winner_player_id
     from public.forest_challenge_entries
    where assignment_id = p_assignment_id and competitive_win is true and achieved is true;
 
-  if v_achievers <> v_expected_achievers or v_winners <> 1 then
+  select (x->>'entry_id')::bigint into v_payload_winner_entry_id
+    from jsonb_array_elements(v_assignment.results_payload) x
+   where (x->>'competitive_win')::boolean is true;
+  select (x->'evaluation_audit'->>'competitive_winner_entry_id')::bigint
+    into v_audit_winner_entry_id
+    from jsonb_array_elements(v_assignment.results_payload) x
+   limit 1;
+
+  select count(*), max(l.player_id) into v_existing_bonus_rows, v_existing_bonus_player_id
+    from public.survival_points_ledger l
+   where l.gameweek_id = v_assignment.gameweek_id
+     and l.event_type = 'CHALLENGE_COMPETITIVE_BONUS'
+     and l.metadata->>'assignment_id' = p_assignment_id::text;
+
+  if v_achievers <> v_expected_achievers or v_winners <> 1
+     or v_payload_winner_entry_id is null
+     or v_payload_winner_entry_id <> v_audit_winner_entry_id
+     or v_existing_bonus_rows <> 1
+     or v_existing_bonus_player_id <> v_winner_player_id then
     raise exception 'FOREST_HISTORICAL_CORRECTION_OUTCOME_MISMATCH';
   end if;
 
@@ -328,16 +368,7 @@ begin
 end;
 $function$;
 
-create or replace function public.forest_reject_historical_challenge_bonus_correction_mutation()
-returns trigger
-language plpgsql
-security invoker
-set search_path = pg_catalog, public
-as $function$
-begin
-  raise exception 'FOREST_HISTORICAL_CHALLENGE_CORRECTION_APPEND_ONLY';
-end;
-$function$;
+
 
 drop trigger if exists trg_forest_historical_challenge_bonus_corrections_append_only
   on public.forest_historical_challenge_bonus_corrections;
