@@ -173,3 +173,32 @@ test("missing picks or live elements block evaluation", () => {
     ...data
   }), /FOREST_CHALLENGE_LIVE_ELEMENT_MISSING/);
 });
+
+test("Bench of Legends uses the combined points of all four bench players", () => {
+  const data = combineTeams([
+    [1, 100, { 12: 2, 13: 2, 14: 2, 15: 1 }]
+  ]);
+  const result = evaluateChallengeAssignment({
+    challengeCode: "THE_BENCH_OF_LEGENDS",
+    entries: [{ id: 11, player_id: 1 }],
+    ...data
+  });
+
+  assert.deepEqual(result.results.map(item => item.achieved), [true]);
+  assert.equal(result.results[0].achievement_evidence.summary_ar,
+    "مجموع نقاط اللاعبين الأربعة في الاحتياط بلغ 7 نقطة (الشرط 7)");
+});
+
+test("Bench of Legends fails when the combined bench points are below seven", () => {
+  const data = combineTeams([
+    [1, 100, { 12: 2, 13: 2, 14: 1, 15: 1 }]
+  ]);
+  const result = evaluateChallengeAssignment({
+    challengeCode: "THE_BENCH_OF_LEGENDS",
+    entries: [{ id: 11, player_id: 1 }],
+    ...data
+  });
+
+  assert.deepEqual(result.results.map(item => item.achieved), [false]);
+  assert.equal(result.results[0].achievement_evidence, null);
+});
