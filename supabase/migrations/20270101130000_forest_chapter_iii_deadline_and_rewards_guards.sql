@@ -153,9 +153,12 @@ begin
     raise exception 'FOREST_CHALLENGE_ASSIGNMENT_IDENTITY_IMMUTABLE';
   end if;
 
-  if old.results_processed_at is not null and
-     new.deadline_at is distinct from old.deadline_at then
-    raise exception 'FOREST_CHALLENGE_DEADLINE_IMMUTABLE_AFTER_PROCESSING';
+  -- The assignment deadline is the authoritative deadline captured when the
+  -- assignment is created. Never allow it to be moved forward or backward,
+  -- even before results are processed; otherwise an early result could be
+  -- made to look timely by changing deadline_at.
+  if new.deadline_at is distinct from old.deadline_at then
+    raise exception 'FOREST_CHALLENGE_DEADLINE_IMMUTABLE';
   end if;
 
   if old.results_processed_at is not null and (
