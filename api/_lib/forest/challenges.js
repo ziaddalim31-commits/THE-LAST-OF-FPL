@@ -25,12 +25,12 @@ function enrichChallengeEntries(entries, playerMap, assignment, correction = nul
   const correctedResults = new Map();
   if (Array.isArray(correction?.corrected_results)) {
     for (const result of correction.corrected_results) {
-      if (result && Number.isInteger(Number(result.entry_id))) correctedResults.set(Number(result.entry_id), result);
+      if (result && Number.isInteger(Number(result.player_id))) correctedResults.set(Number(result.player_id), result);
     }
   }
   return entries.map((entry) => {
     const proposed = proposedResults.get(Number(entry.id));
-    const corrected = correctedResults.get(Number(entry.id));
+    const corrected = correctedResults.get(Number(entry.player_id));
     return {
       entry_id: entry.id,
       player_id: entry.player_id,
