@@ -25,6 +25,7 @@ const ROUTES = {
   "preview-ranking": require("../../_lib/forest/preview-ranking"),
   "process-challenge-results": require("../../_lib/forest/process-challenge-results"),
   "repair-gw18-bench-challenge": require("../../_lib/forest/repair-gw18-bench-challenge"),
+  "repair-historical-challenge-bonus": require("../../_lib/forest/repair-historical-challenge-bonus"),
   "record-resource-correction": require("../../_lib/forest/record-resource-correction"),
   "record-tiebreak-stats": require("../../_lib/forest/record-tiebreak-stats"),
   "resolve-tie": require("../../_lib/forest/resolve-tie"),
