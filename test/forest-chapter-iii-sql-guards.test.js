@@ -41,6 +41,9 @@ test("treatment closure and snapshot both enforce elapsed deadlines and valid pr
   assert.match(sql, /FOREST_CHALLENGE_DEADLINE_OR_PROCESSING_TIME_INVALID/);
   assert.match(sql, /a\.chapter_key is distinct from 'CHAPTER_III_FOREST'/);
   assert.match(sql, /e\.result_recorded_at is null/);
+  assert.match(sql, /count\(distinct \(x->>'entry_id'\)::bigint\)/);
+  assert.match(sql, /competitive_win.*is true/);
+  assert.match(sql, /e\.entry_status is distinct from case when/);
   assert.match(sql, /jsonb_array_elements/);
   assert.match(sql, /FOREST_CHALLENGE_SCHEDULE_MISSING/);
   assert.match(sql, /FOREST_CHALLENGE_ASSIGNMENTS_DO_NOT_MATCH_SCHEDULE/);
