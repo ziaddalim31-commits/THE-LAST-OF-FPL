@@ -8,7 +8,7 @@ const {
   callForestRpc
 } = require("../forest-admin");
 
-const EXPECTED_ENTRY_IDS = Array.from({ length: 14 }, (_, index) => 75 + index);
+const EXPECTED_PLAYER_IDS = [1, 2, 3, 4, 5, 6, 9, 11, 12, 13, 15, 21, 22, 24];
 
 module.exports = async function handler(req, res) {
   const admin = await requireForestAdmin(req, res, { method: "POST" });
@@ -26,29 +26,29 @@ module.exports = async function handler(req, res) {
       if (!item || typeof item !== "object" || Array.isArray(item)) {
         return send(res, 400, { error: "GW18_REPAIR_INVALID_RESULT" });
       }
-      const entryId = parsePositiveInt(item.entry_id);
-      if (!entryId || typeof item.achieved !== "boolean" ||
-          typeof item.competitive_win !== "boolean" || byId.has(entryId)) {
+      const playerId = parsePositiveInt(item.player_id);
+      if (!playerId || typeof item.achieved !== "boolean" ||
+          typeof item.competitive_win !== "boolean" || byId.has(playerId)) {
         return send(res, 400, { error: "GW18_REPAIR_INVALID_RESULT" });
       }
-      byId.set(entryId, {
-        entry_id: entryId,
+      byId.set(playerId, {
+        player_id: playerId,
         achieved: item.achieved,
         competitive_win: item.competitive_win
       });
     }
 
     const actualIds = [...byId.keys()].sort((a, b) => a - b);
-    if (actualIds.length !== EXPECTED_ENTRY_IDS.length ||
-        actualIds.some((id, index) => id !== EXPECTED_ENTRY_IDS[index])) {
+    if (actualIds.length !== EXPECTED_PLAYER_IDS.length ||
+        actualIds.some((id, index) => id !== EXPECTED_PLAYER_IDS[index])) {
       return send(res, 409, { error: "GW18_REPAIR_ENTRY_SET_MISMATCH" });
     }
 
-    const results = [...byId.values()].sort((a, b) => a.entry_id - b.entry_id);
+    const results = [...byId.values()].sort((a, b) => a.player_id - b.player_id);
     const achievers = results.filter(item => item.achieved);
     const winners = results.filter(item => item.competitive_win);
     if (achievers.length !== 12 || winners.length !== 1 ||
-        winners[0].entry_id !== 87 || !winners[0].achieved) {
+        winners[0].player_id !== 22 || !winners[0].achieved) {
       return send(res, 409, { error: "GW18_REPAIR_EXPECTED_OUTCOME_MISMATCH" });
     }
 
@@ -71,4 +71,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
-module.exports._test = { EXPECTED_ENTRY_IDS };
+module.exports._test = { EXPECTED_PLAYER_IDS };
