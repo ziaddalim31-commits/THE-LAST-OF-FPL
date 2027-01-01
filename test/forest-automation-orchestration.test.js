@@ -225,6 +225,43 @@ test("missing or invalid challenge deadlines fail closed", () => {
   assert.equal(getChallengeDeadlineStatus("2027-01-01T18:00:00Z", Date.parse("2027-01-01T18:00:00Z")), "READY");
 });
 
+test("treatment snapshot refuses challenge results processed before their deadline", async () => {
+  const calls = [];
+  const outcomes = await closeEligibleTreatmentWindows([
+    { id: 21, gw_number: 18 }
+  ], {
+    now: () => Date.parse("2027-01-01T20:00:00Z"),
+    dbRequest: async path => {
+      calls.push(path);
+      if (path.startsWith("chapter_gameweek_finalizations?")) {
+        return [{ gameweek_id: 21, status: "OPEN" }];
+      }
+      if (path.startsWith("forest_challenge_assignments?")) {
+        return [{
+          id: 91,
+          challenge_id: 4,
+          deadline_at: "2027-01-01T18:30:00Z",
+          results_processed_at: "2026-12-31T12:50:09.605Z"
+        }];
+      }
+      if (path.startsWith("forest_challenge_schedule?")) {
+        return [{ challenge_id: 4, deadline_at: "2027-01-01T18:30:00Z" }];
+      }
+      throw new Error("Unexpected request: " + path);
+    },
+    callRpc: async name => {
+      calls.push("rpc:" + name);
+      throw new Error("Closure and snapshot must not run for premature results");
+    }
+  });
+
+  assert.deepEqual(outcomes, [{
+    gw_number: 18,
+    status: "CHALLENGE_RESULTS_PROCESSED_BEFORE_DEADLINE_REVIEW_REQUIRED"
+  }]);
+  assert.equal(calls.some(item => String(item).startsWith("rpc:")), false);
+});
+
 test("treatment snapshot waits until all scheduled challenge results are processed", async () => {
   const calls = [];
   const outcomes = await closeEligibleTreatmentWindows([

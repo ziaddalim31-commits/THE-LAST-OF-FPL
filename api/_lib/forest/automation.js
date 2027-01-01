@@ -685,6 +685,22 @@ async function closeEligibleTreatmentWindows(gameweeks, dependencies = {}) {
       outcomes.push({ gw_number: gwNumber, status: "WAITING_FOR_CHALLENGE_RESULTS" });
       continue;
     }
+    const hasInvalidWindow = assignmentWindows.some(row => {
+      const deadlineAt = new Date(row.deadline_at).getTime();
+      const processedAt = new Date(row.results_processed_at).getTime();
+      return !Number.isFinite(deadlineAt) || !Number.isFinite(processedAt);
+    });
+    if (hasInvalidWindow) {
+      outcomes.push({ gw_number: gwNumber, status: "CHALLENGE_DEADLINE_OR_PROCESSING_TIME_UNAVAILABLE" });
+      continue;
+    }
+    const processedBeforeDeadline = assignmentWindows.some(row =>
+      new Date(row.results_processed_at).getTime() < new Date(row.deadline_at).getTime()
+    );
+    if (processedBeforeDeadline) {
+      outcomes.push({ gw_number: gwNumber, status: "CHALLENGE_RESULTS_PROCESSED_BEFORE_DEADLINE_REVIEW_REQUIRED" });
+      continue;
+    }
     const deadline = latestValidDeadline(assignmentWindows) || latestValidDeadline(scheduledWindows);
     if (!deadline || !Number.isFinite(deadline.getTime()) || now() < deadline.getTime()) {
       outcomes.push({ gw_number: gwNumber, status: "TREATMENT_WINDOW_OPEN" });
