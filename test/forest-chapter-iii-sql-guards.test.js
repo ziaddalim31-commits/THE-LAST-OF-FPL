@@ -24,10 +24,14 @@ test("configured challenge bonus points and resources are awarded to every achie
   const end = sql.indexOf("$function$;", start);
   const body = sql.slice(start, end);
   const achievedBlock = body.slice(body.indexOf("if v_item.achieved then"), body.indexOf("if v_item.competitive_win then"));
+  assert.match(achievedBlock, /reward_achievement_points/);
   assert.match(achievedBlock, /reward_bonus_points/);
   assert.match(achievedBlock, /forest_award_resource/);
   assert.match(achievedBlock, /:entry:/);
   assert.doesNotMatch(achievedBlock, /competitive_win/);
+  const competitiveBlock = body.slice(body.indexOf("if v_item.competitive_win then"));
+  assert.match(competitiveBlock, /reward_competitive_win_points/);
+  assert.doesNotMatch(competitiveBlock, /, 3,/);
 });
 
 test("treatment closure and snapshot both enforce elapsed deadlines and valid processing timestamps", () => {
