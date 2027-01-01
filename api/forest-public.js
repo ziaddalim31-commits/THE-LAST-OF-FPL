@@ -300,8 +300,7 @@ module.exports = async function handler(req, res) {
             results_processed_at: assignment.results_processed_at || null
           } : null,
           // Only include results if assignment exists AND results have been processed
-          results: (assignment && assignment.results_processed_at &&
-            (status === "COMPLETED" || correction))
+          results: (assignment && assignment.results_processed_at && status === "COMPLETED")
             ? (resultsByAssignment.get(Number(assignment.id)) || [])
             : []
         };
