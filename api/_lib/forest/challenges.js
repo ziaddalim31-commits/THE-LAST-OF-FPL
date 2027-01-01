@@ -13,7 +13,7 @@ const {
   resolveForestGameweek
 } = require("../forest-admin");
 
-function enrichChallengeEntries(entries, playerMap, assignment) {
+function enrichChallengeEntries(entries, playerMap, assignment, correction = null) {
   const proposedResults = new Map();
   if (Array.isArray(assignment?.results_payload)) {
     for (const result of assignment.results_payload) {
@@ -22,17 +22,24 @@ function enrichChallengeEntries(entries, playerMap, assignment) {
       }
     }
   }
+  const correctedResults = new Map();
+  if (Array.isArray(correction?.corrected_results)) {
+    for (const result of correction.corrected_results) {
+      if (result && Number.isInteger(Number(result.player_id))) correctedResults.set(Number(result.player_id), result);
+    }
+  }
   return entries.map((entry) => {
     const proposed = proposedResults.get(Number(entry.id));
+    const corrected = correctedResults.get(Number(entry.player_id));
     return {
       entry_id: entry.id,
       player_id: entry.player_id,
       player_name: playerMap.get(String(entry.player_id)) || null,
       eligibility_status_at_entry: entry.eligibility_status_at_entry,
-      entry_status: entry.entry_status,
-      achieved: typeof entry.achieved === "boolean" ? entry.achieved : (proposed?.achieved === true),
-      competitive_win: typeof entry.competitive_win === "boolean" ? entry.competitive_win : (proposed?.competitive_win === true),
-      achievement_evidence: proposed?.achievement_evidence || null,
+      entry_status: corrected ? (corrected.achieved ? "ACHIEVED" : "FAILED") : entry.entry_status,
+      achieved: corrected ? corrected.achieved === true : (typeof entry.achieved === "boolean" ? entry.achieved : (proposed?.achieved === true)),
+      competitive_win: corrected ? corrected.competitive_win === true : (typeof entry.competitive_win === "boolean" ? entry.competitive_win : (proposed?.competitive_win === true)),
+      achievement_evidence: proposed?.achievement_evidence || (corrected?.achieved ? { summary_ar: "مجموع نقاط اللاعبين الأربعة في الاحتياط بلغ 7 نقاط أو أكثر (الشرط 7)", players: [] } : null),
       result_recorded_at: entry.result_recorded_at,
       result_recorded_by: entry.result_recorded_by
     };
@@ -137,7 +144,19 @@ module.exports = async function handler(req, res) {
         return send(res, 502, { error: "FOREST_CHALLENGE_ENTRIES_LOAD_FAILED" });
       }
 
-      const enrichedEntries = enrichChallengeEntries(entries, playerMap, assignment);
+      let correction = null;
+      try {
+        const corrections = await supabaseRequest(
+          "forest_challenge_result_corrections?select=correction_code,corrected_results,created_at,actor_user_id&assignment_id=eq." + assignment.id
+        );
+        if (Array.isArray(corrections) && corrections.length === 1) correction = corrections[0];
+      } catch (error) {
+        // Before the audited-repair migration is installed, keep the existing
+        // challenge response available. The correction table is read-only here.
+        correction = null;
+      }
+
+      const enrichedEntries = enrichChallengeEntries(entries, playerMap, assignment, correction);
 
       challengeItems.push({
         assignment: {
@@ -155,7 +174,9 @@ module.exports = async function handler(req, res) {
           challenge_id: challenge.id,
           challenge_code: challenge.challenge_code,
           title: challenge.title,
-          description: challenge.description,
+          description: correction?.correction_code === "GW18_BENCH_OF_LEGENDS_TOTAL_POINTS_V1"
+            ? "مجموع نقاط اللاعبين الأربعة في الاحتياط يجب أن يبلغ 7 نقاط على الأقل."
+            : challenge.description,
           challenge_type: challenge.challenge_type,
           reward_medkits: challenge.reward_medkits,
           reward_antidotes: challenge.reward_antidotes,
