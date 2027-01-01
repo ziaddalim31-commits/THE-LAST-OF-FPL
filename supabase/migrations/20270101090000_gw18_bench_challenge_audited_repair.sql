@@ -197,6 +197,16 @@ begin
         p_actor_user_id,p_actor_label,
         jsonb_build_object('assignment_id',p_assignment_id,'correction_code','GW18_BENCH_OF_LEGENDS_TOTAL_POINTS_V1')
       );
+      -- Challenge-specific resource rewards apply to every achiever, matching
+      -- forest_process_challenge_results(), not only the competitive winner.
+      if v_challenge.reward_antidotes > 0 then
+        v_resource_result:=public.forest_award_resource(
+          v_entry.player_id,'ANTIDOTE',v_challenge.reward_antidotes,
+          'FOREST_CHALLENGE',p_assignment_id,v_assignment.gameweek_id,
+          'forest:gw18:bench-repair:v1:entry:'||v_entry.entry_id,
+          p_actor_user_id,p_actor_label
+        );
+      end if;
     end if;
     if v_entry.competitive_win then
       insert into public.survival_points_ledger(
@@ -210,14 +220,6 @@ begin
         p_actor_user_id,p_actor_label,
         jsonb_build_object('assignment_id',p_assignment_id,'correction_code','GW18_BENCH_OF_LEGENDS_TOTAL_POINTS_V1')
       );
-      if v_challenge.reward_antidotes > 0 then
-        v_resource_result:=public.forest_award_resource(
-          v_entry.player_id,'ANTIDOTE',v_challenge.reward_antidotes,
-          'FOREST_CHALLENGE',p_assignment_id,v_assignment.gameweek_id,
-          'forest:gw18:bench-repair:v1:entry:'||v_entry.entry_id,
-          p_actor_user_id,p_actor_label
-        );
-      end if;
     end if;
   end loop;
 
